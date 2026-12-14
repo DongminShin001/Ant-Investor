@@ -1,1 +1,35 @@
-# Ant-Investor
+# 🐜 Ant Investor
+
+Stock moves explained simply, for everyday ("ant") investors. See **why a stock
+went up or down today** in one sentence (Easy) or with the full drivers
+(Advanced), next to a Fear & Greed, macro and economic-calendar panel.
+
+- **How it works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **What we are building, phase by phase:** [ROADMAP.md](ROADMAP.md)
+
+> Not financial advice. For education and entertainment only.
+
+## Run locally
+
+Web app (Node 22):
+
+```bash
+cd apps/web
+npm install
+npm run dev          # http://localhost:3000
+npm run lint && npm run typecheck && npm run build
+```
+
+Pipeline (Python 3.12+):
+
+```bash
+cd pipeline
+python -m venv .venv && source .venv/bin/activate
+pip install -e '.[dev]'
+ruff check . && mypy ant_pipeline tests && pytest
+```
+
+Database: apply `supabase/migrations/*.sql` in order with the Supabase CLI
+(`supabase db push`) or paste them into the Supabase SQL editor.
+
+Secrets: copy `.env.example` to `.env` for local runs. Never commit real keys.
