@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import type { MoveKind } from "@/lib/analysis";
+import { fmtDay } from "@/lib/format";
 import type { Candle, MoveEvent } from "@/lib/types";
+import { KindBadge } from "./Badges";
 import { Change } from "./Change";
-import { ModeToggle, type Mode } from "./ModeToggle";
+import { ModeToggle, type Mode, type ModeLabels } from "./ModeToggle";
 import { PriceChart } from "./PriceChart";
 
 /**
@@ -16,16 +19,26 @@ function daysBetween(a: string, b: string) {
   return Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000);
 }
 
-function formatDate(time: string) {
-  return new Date(`${time}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+export interface StockViewLabels {
+  whyTitle: string;
+  whyHint: string;
+  markersHint: string;
+  proLock: string;
+  mode: ModeLabels;
+  kinds: Record<MoveKind, string>;
 }
 
-export function StockView({ candles, events }: { candles: Candle[]; events: MoveEvent[] }) {
+export function StockView({
+  candles,
+  events,
+  intl,
+  labels,
+}: {
+  candles: Candle[];
+  events: MoveEvent[];
+  intl: string;
+  labels: StockViewLabels;
+}) {
   const [selected, setSelected] = useState<string | null>(events[0]?.time ?? null);
   const [mode, setMode] = useState<Mode>("easy");
   const lastDay = candles[candles.length - 1].time;
@@ -38,15 +51,15 @@ export function StockView({ candles, events }: { candles: Candle[]; events: Move
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <PriceChart candles={candles} events={events} selected={selected} onSelect={select} />
+      <PriceChart candles={candles} events={events} selected={selected} onSelect={select} intl={intl} hint={labels.markersHint} />
 
       <section className="flex min-h-0 flex-col rounded-xl border border-border bg-panel">
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <div>
-            <h2 className="text-sm font-semibold">Why it moved</h2>
-            <p className="text-xs text-faint">Every big-move day, explained</p>
+            <h2 className="text-sm font-semibold">{labels.whyTitle}</h2>
+            <p className="text-xs text-faint">{labels.whyHint}</p>
           </div>
-          <ModeToggle mode={mode} onChange={setMode} />
+          <ModeToggle mode={mode} onChange={setMode} labels={labels.mode} />
         </div>
         <ol className="max-h-[440px] flex-1 divide-y divide-border overflow-y-auto">
           {events.map((e) => {
@@ -58,8 +71,8 @@ export function StockView({ candles, events }: { candles: Candle[]; events: Move
                   onClick={() => setSelected(e.time)}
                   className={`w-full px-4 py-3 text-left transition ${active ? "bg-panel-2" : "hover:bg-panel-2/60"}`}
                 >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className={active ? "font-semibold text-accent" : "text-muted"}>{formatDate(e.time)}</span>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className={active ? "font-semibold text-accent" : "text-muted"}>{fmtDay(e.time, intl)}</span>
                     <Change pct={e.changePct} pill />
                   </div>
                   {locked ? (
@@ -68,11 +81,16 @@ export function StockView({ candles, events }: { candles: Candle[]; events: Move
                         {e.easy}
                       </p>
                       <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-accent">
-                        🔒 Full history with Ant Pro
+                        🔒 {labels.proLock}
                       </span>
                     </div>
                   ) : (
-                    <p className="mt-2 text-sm leading-relaxed">{mode === "easy" ? e.easy : e.advanced}</p>
+                    <>
+                      <div className="mt-2">
+                        <KindBadge kind={e.kind} label={labels.kinds[e.kind]} />
+                      </div>
+                      <p className="mt-1.5 text-sm leading-relaxed">{mode === "easy" ? e.easy : e.advanced}</p>
+                    </>
                   )}
                 </button>
               </li>

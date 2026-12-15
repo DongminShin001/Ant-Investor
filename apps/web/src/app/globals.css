@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
-/* Dark trading-style palette. Korean convention: red = up, blue = down.
-   Chart colors live in src/lib/theme.ts and must match these. */
+/* Themes: <html data-theme="dark|light|warm"> (dark is the default).
+   Up/down colors: Korean & Chinese show rises in red, others in green.
+   <html data-updown="red|green"> overrides the language default.
+   The canvas chart reads these variables at runtime (src/lib/chart-colors.ts). */
 :root {
+  --red: #f23645;
+  --blue: #2f7bff;
+  --green: #089981;
+
   --background: #0b0e14;
   --panel: #131823;
   --panel-2: #1a2030;
@@ -10,11 +16,51 @@
   --foreground: #e6e9ef;
   --muted: #8b93a7;
   --faint: #5b6378;
-  --accent: #f5b041; /* ant amber */
-  --up: #f23645;
-  --down: #2f7bff;
-  --up-soft: rgb(242 54 69 / 0.12);
-  --down-soft: rgb(47 123 255 / 0.12);
+  --accent: #f5b041;
+  --grid: #1c2231;
+  color-scheme: dark;
+
+  --up: var(--green);
+  --down: var(--red);
+}
+
+html[data-theme="light"] {
+  --background: #f5f6f8;
+  --panel: #ffffff;
+  --panel-2: #eef0f4;
+  --border: #e1e4ea;
+  --foreground: #131722;
+  --muted: #5d6576;
+  --faint: #9098a9;
+  --accent: #c27c0e;
+  --grid: #eef0f4;
+  color-scheme: light;
+}
+
+html[data-theme="warm"] {
+  --background: #15110d;
+  --panel: #1f1914;
+  --panel-2: #2a221b;
+  --border: #3a2f25;
+  --foreground: #f3ead9;
+  --muted: #b3a48c;
+  --faint: #7d6f5b;
+  --accent: #f0a640;
+  --grid: #2a221b;
+  color-scheme: dark;
+}
+
+html:is([lang="ko"], [lang="zh"]) {
+  --up: var(--red);
+  --down: var(--blue);
+}
+html[data-updown="red"] {
+  --up: var(--red);
+  --down: var(--blue);
+}
+html[data-updown="green"] {
+  --up: var(--green);
+  --down: var(--red);
 }
 
 @theme inline {
@@ -28,14 +74,9 @@
   --color-accent: var(--accent);
   --color-up: var(--up);
   --color-down: var(--down);
-  --color-up-soft: var(--up-soft);
-  --color-down-soft: var(--down-soft);
-  --font-sans: var(--font-inter), -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-sans: var(--font-inter), var(--font-deva), -apple-system, "Apple SD Gothic Neo", "Malgun Gothic",
+    "PingFang SC", "Microsoft YaHei", "Noto Sans KR", "Noto Sans SC", sans-serif;
   --font-mono: var(--font-mono-num), ui-monospace, monospace;
-}
-
-html {
-  color-scheme: dark;
 }
 
 body {
@@ -48,6 +89,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.bg-up-soft {
+  background: color-mix(in srgb, var(--up) 14%, transparent);
+}
+.bg-down-soft {
+  background: color-mix(in srgb, var(--down) 14%, transparent);
+}
+
 @keyframes tape {
   from {
     transform: translateX(0);
@@ -58,7 +106,7 @@ body {
 }
 
 .tape {
-  animation: tape 40s linear infinite;
+  animation: tape 45s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

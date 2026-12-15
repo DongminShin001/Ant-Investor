@@ -1,9 +1,12 @@
-import { SAMPLE_CALENDAR, SAMPLE_MACRO, SAMPLE_MOOD } from "@/lib/sample-data";
+import Link from "next/link";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { fmtMarketTime } from "@/lib/format";
+import { SAMPLE_CALENDAR, SAMPLE_MACRO, SAMPLE_MOOD_SCORE } from "@/lib/sample-data";
 
-function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+export function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border border-border bg-panel p-4">
-      <div className="mb-3 flex items-baseline justify-between">
+      <div className="mb-3 flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold">{title}</h3>
         {hint && <span className="text-[10px] uppercase tracking-wider text-faint">{hint}</span>}
       </div>
@@ -12,20 +15,16 @@ function Panel({ title, hint, children }: { title: string; hint?: string; childr
   );
 }
 
-const MOOD_STEPS = ["Scared", "Nervous", "Calm", "Confident", "Overexcited"];
-
-export function MoodMeter() {
-  const { score, label } = SAMPLE_MOOD;
+export function MoodMeter({ dict }: { dict: Dictionary }) {
+  const score = SAMPLE_MOOD_SCORE;
   // Semicircle gauge: score 0..100 maps to angle 180°..0°.
   const angle = Math.PI * (1 - score / 100);
-  const cx = 100;
-  const cy = 100;
-  const r = 80;
-  const nx = cx + Math.cos(angle) * (r - 12);
-  const ny = cy - Math.sin(angle) * (r - 12);
+  const [cx, cy, r] = [100, 100, 80];
+  const nx = cx + Math.cos(angle) * (r - 14);
+  const ny = cy - Math.sin(angle) * (r - 14);
   return (
-    <Panel title="Ant Mood Meter" hint="sample">
-      <svg viewBox="0 0 200 112" className="mx-auto w-full max-w-[240px]" role="img" aria-label={`Market mood ${score} of 100: ${label}`}>
+    <Panel title={dict.mood.title} hint={dict.common.sample}>
+      <svg viewBox="0 0 200 112" className="mx-auto w-full max-w-[220px]" role="img" aria-label={`${score}/100 ${dict.sample.moodLabel}`}>
         <defs>
           <linearGradient id="mood" x1="0" x2="1">
             <stop offset="0%" stopColor="var(--down)" />
@@ -39,31 +38,29 @@ export function MoodMeter() {
       </svg>
       <div className="-mt-1 text-center">
         <div className="num text-3xl font-bold">{score}</div>
-        <div className="text-sm font-semibold text-accent">{label}</div>
-        <div className="mt-2 flex justify-between text-[10px] text-faint">
-          {MOOD_STEPS.map((s) => (
+        <div className="text-sm font-semibold text-accent">{dict.sample.moodLabel}</div>
+        <div className="mt-2 flex justify-between gap-1 text-[10px] text-faint">
+          {dict.mood.steps.map((s) => (
             <span key={s}>{s}</span>
           ))}
         </div>
-        <p className="mt-3 text-left text-xs text-muted">
-          Our own score from market swings (VIX), momentum and how many stocks are rising.
-        </p>
+        <p className="mt-3 text-left text-xs text-muted">{dict.mood.about}</p>
       </div>
     </Panel>
   );
 }
 
-export function MacroPanel() {
+export function MacroPanel({ dict }: { dict: Dictionary }) {
   return (
-    <Panel title="Macro at a glance" hint="sample">
+    <Panel title={dict.macro.title} hint={dict.common.sample}>
       <ul className="space-y-3">
         {SAMPLE_MACRO.map((m) => (
-          <li key={m.name}>
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="text-muted">{m.name}</span>
-              <span className="num font-semibold">{m.value}</span>
+          <li key={m.key}>
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <span className="text-muted">{dict.sample.macro[m.key].name}</span>
+              <span className="num shrink-0 font-semibold">{m.value}</span>
             </div>
-            <p className="text-xs text-faint">{m.note}</p>
+            <p className="text-xs text-faint">{dict.sample.macro[m.key].note}</p>
           </li>
         ))}
       </ul>
@@ -77,36 +74,51 @@ const IMPACT_STYLE = {
   low: "bg-panel-2 text-muted",
 };
 
-export function CalendarPanel() {
+export function CalendarPanel({ dict, intl }: { dict: Dictionary; intl: string }) {
   return (
-    <Panel title="This week's calendar" hint="sample">
+    <Panel title={dict.calendar.title} hint={dict.common.sample}>
       <ul className="divide-y divide-border">
-        {SAMPLE_CALENDAR.map((e) => (
-          <li key={e.event} className="flex items-center gap-3 py-2 text-sm first:pt-0 last:pb-0">
-            <div className="w-14 shrink-0 text-xs">
-              <div className="font-semibold">{e.day}</div>
-              <div className="text-faint">{e.time}</div>
-            </div>
-            <span className="flex-1">{e.event}</span>
-            <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${IMPACT_STYLE[e.impact]}`}>
-              {e.impact}
-            </span>
-          </li>
-        ))}
+        {SAMPLE_CALENDAR.map((e) => {
+          const t = fmtMarketTime(e.date, intl);
+          return (
+            <li key={e.key} className="flex items-center gap-3 py-2 text-sm first:pt-0 last:pb-0">
+              <div className="w-16 shrink-0 text-xs">
+                <div className="font-semibold">{t.day}</div>
+                <div className="text-faint">{t.time}</div>
+              </div>
+              <span className="flex-1">{dict.sample.calendar[e.key]}</span>
+              <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${IMPACT_STYLE[e.impact]}`}>
+                {dict.calendar.impact[e.impact]}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </Panel>
   );
 }
 
-export function ProTeaser() {
+export function TodaysWord({ dict, locale }: { dict: Dictionary; locale: string }) {
+  const term = dict.learn.terms.shortCovering;
+  return (
+    <Panel title={`🎓 ${dict.home.todaysWord}`}>
+      <p className="font-semibold">{term.term}</p>
+      <p className="mt-1 text-sm text-muted">{term.short}</p>
+      <Link href={`/${locale}/learn`} className="mt-2 inline-block text-xs font-semibold text-accent hover:underline">
+        {dict.home.learnMore} →
+      </Link>
+    </Panel>
+  );
+}
+
+export function ProTeaser({ dict }: { dict: Dictionary }) {
   return (
     <section className="rounded-xl border border-accent/30 bg-accent/5 p-4">
-      <h3 className="text-sm font-semibold text-accent">Ant Pro · coming soon</h3>
+      <h3 className="text-sm font-semibold text-accent">{dict.pro.title}</h3>
       <ul className="mt-2 space-y-1 text-xs text-muted">
-        <li>• Full &quot;why it moved&quot; history on every chart</li>
-        <li>• Unlimited watchlist + instant big-move alerts</li>
-        <li>• Morning brief of your stocks</li>
-        <li>• No ads</li>
+        {dict.pro.items.map((it) => (
+          <li key={it}>• {it}</li>
+        ))}
       </ul>
     </section>
   );

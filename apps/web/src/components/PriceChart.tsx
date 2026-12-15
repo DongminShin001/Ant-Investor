@@ -11,7 +11,7 @@ import {
   type Time,
 } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
-import { chartTheme as t } from "@/lib/theme";
+import { useChartColors, withAlpha } from "@/lib/chart-colors";
 import type { Candle, MoveEvent } from "@/lib/types";
 
 const RANGES = [
@@ -29,56 +29,63 @@ export function PriceChart({
   events,
   selected,
   onSelect,
+  intl,
+  hint,
 }: {
   candles: Candle[];
   events: MoveEvent[];
   selected: string | null;
   onSelect: (time: string) => void;
+  intl: string;
+  hint: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const onSelectRef = useRef(onSelect);
   const [range, setRange] = useState<RangeLabel>("1Y");
+  const colors = useChartColors();
 
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
 
-  // Build the chart once per data set.
+  // Build the chart; rebuilt when data or theme colors change.
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || !colors) return;
     const chart = createChart(el, {
       autoSize: true,
+      localization: { locale: intl },
       layout: {
-        background: { type: ColorType.Solid, color: t.background },
-        textColor: t.text,
+        background: { type: ColorType.Solid, color: colors.background },
+        textColor: colors.text,
         fontFamily: "inherit",
         attributionLogo: true,
       },
-      grid: { vertLines: { color: t.grid }, horzLines: { color: t.grid } },
-      rightPriceScale: { borderColor: t.border },
-      timeScale: { borderColor: t.border },
+      grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
+      rightPriceScale: { borderColor: colors.border },
+      timeScale: { borderColor: colors.border },
       crosshair: { mode: 0 },
     });
     chartRef.current = chart;
 
     const price = chart.addSeries(CandlestickSeries, {
-      upColor: t.up,
-      downColor: t.down,
+      upColor: colors.up,
+      downColor: colors.down,
       borderVisible: false,
-      wickUpColor: t.up,
-      wickDownColor: t.down,
+      wickUpColor: colors.up,
+      wickDownColor: colors.down,
     });
     price.setData(candles.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })));
 
-    const volume = chart.addSeries(HistogramSeries, {
-      priceFormat: { type: "volume" },
-      priceScaleId: "vol",
-    });
+    const volume = chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceScaleId: "vol" });
     chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     volume.setData(
-      candles.map((c) => ({ time: c.time, value: c.volume, color: c.close >= c.open ? t.upVolume : t.downVolume })),
+      candles.map((c) => ({
+        time: c.time,
+        value: c.volume,
+        color: withAlpha(c.close >= c.open ? colors.up : colors.down, 0.35),
+      })),
     );
 
     createSeriesMarkers(
@@ -89,7 +96,7 @@ export function PriceChart({
           time: e.time,
           position: e.changePct >= 0 ? ("aboveBar" as const) : ("belowBar" as const),
           shape: e.changePct >= 0 ? ("arrowDown" as const) : ("arrowUp" as const),
-          color: t.accent,
+          color: colors.accent,
           text: `${e.changePct >= 0 ? "+" : ""}${e.changePct.toFixed(1)}%`,
         })),
     );
@@ -105,19 +112,16 @@ export function PriceChart({
       chart.remove();
       chartRef.current = null;
     };
-  }, [candles, events]);
+  }, [candles, events, colors, intl]);
 
-  // Apply the chosen range.
+  // Apply the chosen range (also after a rebuild).
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
     const days = RANGES.find((r) => r.label === range)!.days;
-    if (!Number.isFinite(days)) {
-      chart.timeScale().fitContent();
-    } else {
-      chart.timeScale().setVisibleLogicalRange({ from: candles.length - days, to: candles.length - 1 });
-    }
-  }, [range, candles]);
+    if (!Number.isFinite(days)) chart.timeScale().fitContent();
+    else chart.timeScale().setVisibleLogicalRange({ from: candles.length - days, to: candles.length - 1 });
+  }, [range, candles, colors]);
 
   // Jump to a selected event if it is outside the visible range.
   useEffect(() => {
@@ -149,10 +153,10 @@ export function PriceChart({
           ))}
         </div>
         <span className="hidden text-xs text-faint sm:inline">
-          <span className="text-accent">●</span> markers = big-move days · tap one to see why
+          <span className="text-accent">▼</span> {hint}
         </span>
       </div>
-      <div ref={box} className="h-[360px] w-full sm:h-[440px]" />
+      <div ref={box} className="h-[320px] w-full sm:h-[440px]" />
     </div>
   );
 }

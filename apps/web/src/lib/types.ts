@@ -32,11 +32,5 @@ export interface MoveEvent {
   changePct: number;
   easy: string;
   advanced: string;
-}
-
-export interface StockDetail {
-  summary: StockSummary;
-  sector: string;
-  candles: Candle[];
-  events: MoveEvent[];
+  kind: import("./analysis").MoveKind;
 }
