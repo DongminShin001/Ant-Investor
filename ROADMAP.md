@@ -31,8 +31,8 @@ investment advice in most countries).
 - [ ] **You:** create Supabase, Google AI Studio, Groq, Finnhub, FRED, Sentry accounts and add keys to GitHub Secrets
 
 ## Phase 3: Web UI
-- [ ] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
-- [ ] Stock detail page: long-term daily candle chart (TradingView Lightweight Charts, with its attribution) and **"why it moved" markers** on big-move days
+- [x] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
+- [x] Stock detail page: long-term daily candle chart (TradingView Lightweight Charts, with its attribution) and **"why it moved" markers** on big-move days
 - [ ] Easy/Advanced views on real data (read from Supabase, cached pages)
 - [ ] Supabase Auth (sign-in), moved from Phase 4 because the watchlist needs it
 - [ ] Watchlist ("My stocks"): free up to 3 tickers

@@ -1,28 +1,68 @@
 @import "tailwindcss";
 
-/* Light, friendly palette. Dark mode comes later (Phase 3). */
+/* Dark trading-style palette. Korean convention: red = up, blue = down.
+   Chart colors live in src/lib/theme.ts and must match these. */
 :root {
-  --background: #f7f8fa;
-  --foreground: #1f2430;
-  --card: #ffffff;
-  --muted: #6b7280;
-  --up: #e5484d; /* Korean convention: red = up */
-  --down: #3b82f6; /* blue = down */
+  --background: #0b0e14;
+  --panel: #131823;
+  --panel-2: #1a2030;
+  --border: #232a3a;
+  --foreground: #e6e9ef;
+  --muted: #8b93a7;
+  --faint: #5b6378;
+  --accent: #f5b041; /* ant amber */
+  --up: #f23645;
+  --down: #2f7bff;
+  --up-soft: rgb(242 54 69 / 0.12);
+  --down-soft: rgb(47 123 255 / 0.12);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
   --color-up: var(--up);
   --color-down: var(--down);
+  --color-up-soft: var(--up-soft);
+  --color-down-soft: var(--down-soft);
+  --font-sans: var(--font-inter), -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: var(--font-mono-num), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
-    "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tape {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.tape {
+  animation: tape 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tape {
+    animation: none;
+  }
 }

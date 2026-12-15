@@ -45,7 +45,7 @@ Pipeline flow: fetch (yfinance, Finnhub, FRED, own "Ant Mood Meter" score — ne
 
 yfinance is prototype-only (its terms forbid commercial use); it must be replaced by FMP/Polygon before ads launch in Phase 4, so keep fetchers behind a small interface.
 
-Web: Next.js on Vercel reads from Supabase into cached pages that refresh every few minutes, so the DB is hit once per refresh, not per visitor. Every card shows "updated X min ago". Easy/Advanced toggle is client-side only (both versions come from the same AI call). Currently the page uses `src/lib/sample-data.ts` instead of real data.
+Web: Next.js on Vercel reads from Supabase into cached pages that refresh every few minutes, so the DB is hit once per refresh, not per visitor. Every card shows "updated X min ago". Easy/Advanced toggle is client-side only (both versions come from the same AI call). Currently all pages use generated data from `src/lib/sample-data.ts` (seeded, deterministic) and a site-wide "sample data" banner; keep that banner until real data is wired. Dark theme tokens live in `src/app/globals.css`, and the canvas chart (TradingView Lightweight Charts, attribution required) reads matching colors from `src/lib/theme.ts`. Red = up, blue = down (Korean convention).
 
 Cross-boundary contract: `StockSummary` in `pipeline/ant_pipeline/schemas.py` mirrors `apps/web/src/lib/types.ts` — **keep them in sync** when changing either (web uses camelCase and adds price/name/updatedAt fields). Pydantic models are strict (`extra="forbid"`); AI output that fails validation must be retried, then logged and alerted, never saved.
 
