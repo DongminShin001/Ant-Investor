@@ -42,7 +42,7 @@ export function Dashboard({ stocks }: { stocks: StockSummary[] }) {
       </section>
 
       <aside className="space-y-4">
-        {["Fear & Greed", "Macro at a glance", "Economic calendar"].map((t) => (
+        {["Ant Mood Meter", "Macro at a glance", "Economic calendar"].map((t) => (
           <div
             key={t}
             className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-black/5"

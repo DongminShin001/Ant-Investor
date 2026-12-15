@@ -1,6 +1,6 @@
 import type { StockSummary } from "./types";
 
-// Placeholder data until Phase 2 fills the Redis cache.
+// Placeholder data until Phase 2 fills Supabase with real summaries.
 export const SAMPLE_STOCKS: StockSummary[] = [
   {
     ticker: "NVDA",
