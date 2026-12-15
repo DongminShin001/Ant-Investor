@@ -46,6 +46,9 @@ investment advice in most countries).
 - [x] "Today's move check-up": what kind of move (news, short covering, bounce, uptrend buying, market-wide, low volume, profit-taking) and the signals behind it
 - [x] "Ant school" glossary page
 - [ ] Easy/Advanced views on real data (read from Supabase, cached pages)
+- [ ] Sources & evidence under every explanation: news headlines with links, the numbers used, why we chose the move type, freshness, "report a wrong explanation"
+- [ ] Ticker search
+- [ ] Design pass from `docs/DESIGN_BRIEF.md` (icon set, simpler home, empty/loading/stale states, logo)
 - [ ] Supabase Auth (sign-in), moved from Phase 4 because the watchlist needs it
 - [ ] Watchlist ("My stocks"): free up to 3 tickers
 - [ ] Side panel: Ant Mood Meter, macro, economic calendar
@@ -91,3 +94,4 @@ investment advice in most countries).
   - Added the move check-up (what kind of move: short covering, volume-backed, market-wide, etc.), trend-as-weather and the Ant school glossary. Signals are rule-based, so they cost nothing per visitor; the pipeline computes them in Phase 2.
   - Added en/ko/zh/hi: UI text in dictionary files (fast, no runtime translation); AI summaries generated per language in the pipeline batch, so cost grows with languages, not visitors.
   - Added themes and per-language up/down colors; mobile-first layout for the later Expo app.
+- 2026-12-14: Added sources & evidence (trust is the product), ticker search and a design pass; wrote `docs/DESIGN_BRIEF.md` for design work.
