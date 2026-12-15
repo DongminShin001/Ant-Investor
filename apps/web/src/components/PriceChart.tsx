@@ -97,6 +97,7 @@ export function PriceChart({
           position: e.changePct >= 0 ? ("aboveBar" as const) : ("belowBar" as const),
           shape: e.changePct >= 0 ? ("arrowDown" as const) : ("arrowUp" as const),
           color: colors.accent,
+          size: 1.4,
           text: `${e.changePct >= 0 ? "+" : ""}${e.changePct.toFixed(1)}%`,
         })),
     );
@@ -136,7 +137,7 @@ export function PriceChart({
   }, [selected, candles]);
 
   return (
-    <div className="rounded-xl border border-border bg-panel">
+    <div className="overflow-hidden rounded-2xl border border-border bg-panel shadow-card">
       <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
         <div className="flex gap-1" role="group" aria-label="Chart range">
           {RANGES.map((r) => (
@@ -152,11 +153,9 @@ export function PriceChart({
             </button>
           ))}
         </div>
-        <span className="hidden text-xs text-faint sm:inline">
-          <span className="text-accent">▼</span> {hint}
-        </span>
+        <span className="hidden text-xs text-faint sm:inline">{hint}</span>
       </div>
-      <div ref={box} className="h-[320px] w-full sm:h-[440px]" />
+      <div ref={box} className="h-[300px] w-full sm:h-[460px]" />
     </div>
   );
 }

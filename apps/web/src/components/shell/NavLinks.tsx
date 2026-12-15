@@ -1,13 +1,15 @@
 "use client";
 
+import { GraduationCap, Home, PieChart, Settings, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+const ICONS = { home: Home, index: PieChart, learn: GraduationCap, settings: Settings } satisfies Record<string, LucideIcon>;
 
 export interface NavItem {
   href: string;
   label: string;
-  icon: string;
-  soon?: string;
+  icon: keyof typeof ICONS;
 }
 
 function isActive(pathname: string, href: string) {
@@ -20,24 +22,21 @@ export function TopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
     <nav className="hidden items-center gap-1 text-sm md:flex">
-      {items.map((it) =>
-        it.soon ? (
-          <span key={it.href} className="flex items-center gap-1.5 px-3 py-1.5 text-faint" title={it.soon}>
-            {it.label}
-            <span className="rounded bg-panel-2 px-1 text-[10px]">{it.soon}</span>
-          </span>
-        ) : (
+      {items.map((it) => {
+        const active = isActive(pathname, it.href);
+        return (
           <Link
             key={it.href}
             href={it.href}
-            className={`rounded-md px-3 py-1.5 transition ${
-              isActive(pathname, it.href) ? "bg-panel-2 font-semibold text-foreground" : "text-muted hover:text-foreground"
+            aria-current={active ? "page" : undefined}
+            className={`rounded-lg px-3 py-2 font-medium transition ${
+              active ? "bg-panel-2 text-foreground" : "text-muted hover:bg-panel-2/60 hover:text-foreground"
             }`}
           >
             {it.label}
           </Link>
-        ),
-      )}
+        );
+      })}
     </nav>
   );
 }
@@ -49,23 +48,20 @@ export function BottomTabs({ items }: { items: NavItem[] }) {
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="grid grid-cols-4">
         {items.map((it) => {
-          const active = !it.soon && isActive(pathname, it.href);
-          const body = (
-            <>
-              <span aria-hidden className="text-lg leading-none">{it.icon}</span>
-              <span>{it.label}</span>
-            </>
-          );
-          const cls = `flex flex-col items-center gap-1 py-2 text-[11px] ${active ? "text-accent" : it.soon ? "text-faint" : "text-muted"}`;
+          const active = isActive(pathname, it.href);
+          const Icon = ICONS[it.icon];
           return (
             <li key={it.href}>
-              {it.soon ? (
-                <span className={cls} title={it.soon}>{body}</span>
-              ) : (
-                <Link href={it.href} className={cls} aria-current={active ? "page" : undefined}>
-                  {body}
-                </Link>
-              )}
+              <Link
+                href={it.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium ${
+                  active ? "text-foreground" : "text-faint"
+                }`}
+              >
+                <Icon className={`h-5 w-5 ${active ? "text-accent" : ""}`} strokeWidth={active ? 2.4 : 2} aria-hidden />
+                {it.label}
+              </Link>
             </li>
           );
         })}

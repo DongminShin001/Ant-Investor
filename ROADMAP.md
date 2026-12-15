@@ -29,38 +29,48 @@ investment advice in most countries).
 - [ ] Keep every day's "why it moved" summary as history, so big-move days can be marked on the chart
 - [ ] Change detection wired to real data (only re-analyze movers and new news)
 - [ ] Move check-up signals per big-move day, computed in the pipeline (port `apps/web/src/lib/analysis.ts`): volume vs 20-day average, 200-day trend, RSI, whole-market move, short interest (FINRA / yfinance)
-- [ ] AI writes each summary in all site languages (en, ko, zh, hi) in the same batch call, stored per language
+- [ ] AI writes each summary in all site languages (en, ko) in the same batch call, stored per language
 - [ ] Batches of ~20 tickers processed in the cron job, each with retries; failed batches logged and alerted, never block the rest
 - [ ] AI: Gemini Flash batched, Groq fallback; Pydantic validation + sanity rules
 - [ ] Grounded summaries: the fetched headlines go into the prompt, every driver must cite one of them, and a ticker with no matching news gets "no clear news" instead of a guess
+- [ ] Data accuracy (see `docs/ARCHITECTURE.md`, "Data accuracy"):
+  - [ ] Split/dividend-adjusted prices; cross-check the close against a second source, hold the run on >0.5% disagreement
+  - [ ] Sector ETF and index moves per day, so "market-wide" vs "this stock only" is measured, not guessed
+  - [ ] Earnings calendar (Finnhub) so earnings days are labeled as such
+  - [ ] Fundamentals (P/E, 5-year P/E average, revenue growth, margin, debt/equity) for value check and company health; FMP free tier
+  - [ ] Short interest from FINRA (twice-monthly), shown with its "as of" date
+  - [ ] News relevance filter and dedupe (ticker must be the subject, not a mention); keep source + URL + time per headline
+  - [ ] AI at temperature 0, cites headline IDs; a second rule check rejects drivers that contradict the numbers (e.g. "on heavy volume" when volume < 1x)
+  - [ ] Weekly human spot-check of 20 random explanations, logged with an accuracy score
 - [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
 - [ ] **You:** create Supabase, Google AI Studio, Groq, Finnhub, FRED, Sentry accounts and add keys to GitHub Secrets
 
 ## Phase 3: Web UI
 - [x] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
 - [x] Stock detail page: long-term daily candle chart (TradingView Lightweight Charts, with its attribution) and **"why it moved" markers** on big-move days
-- [x] Languages: English, Korean, Chinese, Hindi (`/en`, `/ko`, `/zh`, `/hi`, auto-picked from the browser), UI text in dictionaries, no runtime machine translation
-- [x] Themes (Midnight, Daylight, Ant hill) and up/down colors (red-up for ko/zh, green-up for en/hi, user can override)
+- [x] Languages: English and Korean (`/en`, `/ko`, auto-picked from the browser), UI text in dictionaries, no runtime machine translation
+- [x] Themes (match device, light, dark, Ant hill) and up/down colors (red-up for ko, green-up for en, user can override)
 - [x] Mobile-first layout with a bottom tab bar (same structure the Expo app will use)
 - [x] "Big picture" card: long-term trend as weather (sunny/cloudy/rainy), distance from the 200-day average, 52-week range
 - [x] "Today's move check-up": what kind of move (news, short covering, bounce, uptrend buying, market-wide, low volume, profit-taking) and the signals behind it
 - [x] "Ant school" glossary page
 - [ ] Easy/Advanced views on real data (read from Supabase, cached pages)
-- [ ] Sources & evidence under every explanation: news headlines with links, the numbers used, why we chose the move type, freshness, "report a wrong explanation"
-- [ ] Ticker search
-- [ ] Design pass from `docs/DESIGN_BRIEF.md` (icon set, simpler home, empty/loading/stale states, logo)
-- [ ] Supabase Auth (sign-in), moved from Phase 4 because the watchlist needs it
-- [ ] Watchlist ("My stocks"): free up to 3 tickers
+- [x] Sources & evidence under every explanation ("Why we think so"): headline, the numbers used, why we chose the move type, freshness (sample data; links and "report a wrong explanation" come with real data)
+- [ ] "Report a wrong explanation" button wired to a Supabase table
+- [x] Ticker search (header box on desktop, `/search` on mobile)
+- [x] Design pass from `docs/DESIGN_BRIEF.md`: one icon set (lucide), simpler home, loading/error/stale states, logo, AA contrast, bigger chart markers
+- [x] **My index**: build your own mini S&P 500 (equal weight), compare with the S&P 500, monthly-buying (DCA) simulator; free up to 5 stocks, saved on the device until sign-in
+- [x] Value check (price vs its own history and P/E) and company health (growth, margin, debt) on the stock page, sample fundamentals for now
+- [ ] Supabase Auth (sign-in), so My index syncs across devices
 - [ ] Side panel: Ant Mood Meter, macro, economic calendar
 - [ ] Disclaimer page and Terms of Service
 
 ## Phase 4: Launch
 - [ ] Switch market data from yfinance to a licensed provider (FMP or Polygon) before ads go live
-- [ ] Native-speaker review of the Chinese and Hindi text
 - [ ] Domain, Vercel Pro
 - [ ] Google AdSense on the free tier
 - [ ] Morning brief: daily email of "your stocks that moved and why", built from the batch results (no per-user AI calls)
-- [ ] **Ant Pro**, Stripe ~$5.99/month: full "why it moved" history (free = last 30 days), unlimited watchlist, instant big-move alerts, no ads
+- [ ] **Ant Pro**, Stripe ~$5.99/month: full "why it moved" history (free = last 30 days), unlimited My index stocks, instant big-move alerts, no ads
 
 ## Phase 5: Mobile
 - [ ] Expo app reading the same data
@@ -95,3 +105,9 @@ investment advice in most countries).
   - Added en/ko/zh/hi: UI text in dictionary files (fast, no runtime translation); AI summaries generated per language in the pipeline batch, so cost grows with languages, not visitors.
   - Added themes and per-language up/down colors; mobile-first layout for the later Expo app.
 - 2026-12-14: Added sources & evidence (trust is the product), ticker search and a design pass; wrote `docs/DESIGN_BRIEF.md` for design work.
+- 2026-12-14: Redesign and long-term focus.
+  - Languages cut to English and Korean; Chinese and Hindi removed until a native speaker can review them (cheaper AI runs too).
+  - "My index" (build your own S&P 500, compare with the market, monthly-buying simulator) replaces the watchlist as the main personal feature: our motto is buying good companies steadily at fair prices, and an index makes that simple for beginners. Free up to 5 stocks, Pro unlimited.
+  - Added value check and company health; they need fundamentals (FMP) in the pipeline.
+  - Added data-accuracy work to Phase 2 so explanations can be trusted before launch.
+  - Done: sources & evidence UI, ticker search, design pass (icons, simpler home, states, logo, contrast). Theme now follows the device by default.

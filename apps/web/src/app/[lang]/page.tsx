@@ -1,51 +1,62 @@
 import { WEATHER_ICON } from "@/components/Badges";
-import { Movers } from "@/components/home/Movers";
-import { CalendarPanel, MacroPanel, MoodMeter, ProTeaser, TodaysWord } from "@/components/SidePanels";
+import { MoverList } from "@/components/home/MoverList";
+import { MyIndexTeaser } from "@/components/home/MyIndexTeaser";
+import { CalendarPanel, MacroPanel, MoodMeter, TodaysWord } from "@/components/SidePanels";
 import { UpdatedAgo } from "@/components/UpdatedAgo";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
-import type { MoveKind, Trend } from "@/lib/analysis";
-import { getSampleCards, SAMPLE_MARKET_TREND, SAMPLE_UPDATED_AT } from "@/lib/sample-data";
+import type { Trend } from "@/lib/analysis";
+import { getSampleCards, getSampleIndexData, SAMPLE_MARKET_TREND, SAMPLE_UPDATED_AT } from "@/lib/sample-data";
+
+/** Only the last year (+1 day) is needed for the home index card. */
+function lastYear(data: ReturnType<typeof getSampleIndexData>) {
+  const from = data.days.length - 253;
+  return {
+    days: data.days.slice(from),
+    benchmark: data.benchmark.slice(from),
+    stocks: data.stocks.map((s) => ({ ...s, closes: s.closes.slice(from) })),
+  };
+}
 
 export default async function TodayPage() {
   const { locale, dict } = await getI18n();
   const intl = LOCALE_META[locale].intl;
-  const trend = SAMPLE_MARKET_TREND;
-  const trendLong: Record<Trend, string> = { up: dict.weather.upLong, side: dict.weather.sideLong, down: dict.weather.downLong };
-  const kinds = Object.fromEntries(
-    Object.entries(dict.diag.kinds).map(([k, v]) => [k, v.label]),
-  ) as Record<MoveKind, string>;
+  const trend: Trend = SAMPLE_MARKET_TREND;
+  const Weather = WEATHER_ICON[trend];
+  const trendLong = { up: dict.weather.upLong, side: dict.weather.sideLong, down: dict.weather.downLong }[trend];
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6">
-      <h1 className="mb-5 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">{dict.brand.slogan}</h1>
+    <div className="mx-auto w-full max-w-6xl px-4 py-6">
+      <h1 className="mb-5 text-2xl font-extrabold leading-tight tracking-tight sm:text-[28px]">{dict.brand.slogan}</h1>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0 space-y-6">
-          {/* Market weather + one sentence */}
-          <section className="grid gap-3 sm:grid-cols-[220px_1fr]">
-            <div className="flex flex-col justify-between rounded-xl border border-border bg-gradient-to-br from-panel-2 to-panel p-5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-accent">{dict.home.marketWeather}</span>
-              <div className="mt-3 flex items-center gap-3">
-                <span aria-hidden className="text-5xl">{WEATHER_ICON[trend]}</span>
-                <div>
-                  <div className="text-lg font-bold">{dict.weather[trend]}</div>
-                  <div className="text-xs text-muted">{trendLong[trend]}</div>
-                </div>
-              </div>
-              <p className="mt-3 text-xs text-muted">{dict.sample.marketWeather}</p>
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0 space-y-4">
+          {/* 1. The market in one glance */}
+          <section className="rounded-2xl border border-border bg-panel p-5 shadow-card">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-muted">{dict.home.marketTitle}</h2>
+              <UpdatedAgo iso={SAMPLE_UPDATED_AT} intl={intl} />
             </div>
-            <div className="rounded-xl border border-border bg-panel p-5">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-accent">{dict.home.marketSentence}</span>
-                <UpdatedAgo iso={SAMPLE_UPDATED_AT} intl={intl} />
+            <div className="mt-3 flex items-start gap-4">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-bg/15">
+                <Weather className="h-8 w-8 text-accent" aria-hidden />
+              </span>
+              <div>
+                <p className="text-lg font-bold leading-snug sm:text-xl">{dict.sample.marketSentence}</p>
+                <p className="mt-1 text-sm text-muted">
+                  <span className="font-semibold text-foreground">
+                    {dict.weather[trend]} · {trendLong}.
+                  </span>{" "}
+                  {dict.sample.marketWeather}
+                </p>
               </div>
-              <p className="mt-2 text-lg font-medium leading-snug">{dict.sample.marketSentence}</p>
-              <h2 className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted">{dict.home.weekTitle}</h2>
+            </div>
+            <div className="mt-4 rounded-xl bg-panel-2 p-4">
+              <h3 className="text-xs font-semibold text-muted">{dict.home.weekTitle}</h3>
               <ol className="mt-2 space-y-1.5 text-sm">
                 {dict.sample.week.map((line, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="num text-accent">{i + 1}</span>
+                  <li key={i} className="flex gap-2.5">
+                    <span className="num mt-0.5 text-xs font-bold text-accent">{i + 1}</span>
                     <span>{line}</span>
                   </li>
                 ))}
@@ -53,24 +64,33 @@ export default async function TodayPage() {
             </div>
           </section>
 
-          <Movers
-            stocks={getSampleCards(dict)}
+          {/* 2. My index */}
+          <MyIndexTeaser
+            data={lastYear(getSampleIndexData())}
             locale={locale}
             intl={intl}
-            title={dict.home.moversTitle}
-            hint={dict.home.moversHint}
-            modeLabels={{ easy: dict.common.easy, advanced: dict.common.advanced, viewMode: dict.common.viewMode }}
-            cardLabels={{ kinds, weather: { up: dict.weather.up, side: dict.weather.side, down: dict.weather.down } }}
+            labels={{
+              ctaTitle: dict.home.indexCta.title,
+              ctaBody: dict.home.indexCta.body,
+              ctaButton: dict.home.indexCta.button,
+              title: dict.home.indexMini.title,
+              vsMarket: dict.home.indexMini.vsMarket,
+              open: dict.home.indexMini.open,
+            }}
           />
-          <p className="text-xs text-faint">{dict.common.notAdvice}</p>
+
+          {/* 3. Why things moved */}
+          <MoverList stocks={getSampleCards(dict)} dict={dict} locale={locale} intl={intl} />
+          <p className="px-1 text-xs text-faint">{dict.common.notAdvice}</p>
         </div>
 
-        <aside className="space-y-4">
+        {/* 4. Dashboard */}
+        <aside className="space-y-4" aria-label={dict.home.dashboardTitle}>
+          <h2 className="text-sm font-semibold text-muted lg:hidden">{dict.home.dashboardTitle}</h2>
           <MoodMeter dict={dict} />
           <MacroPanel dict={dict} />
           <CalendarPanel dict={dict} intl={intl} />
           <TodaysWord dict={dict} locale={locale} />
-          <ProTeaser dict={dict} />
         </aside>
       </div>
     </div>

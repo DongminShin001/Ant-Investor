@@ -58,37 +58,38 @@ without an explanation one tap away.
 
 ## 4. Languages and colors
 
-- **Languages:** English, Korean today, plus Chinese (Simplified) and Hindi (may be
-  turned off at launch). Design for text that is **30–40% longer** than English
-  (Hindi especially) and for Korean/Chinese/Devanagari fonts. Don't put text in
-  images.
+- **Languages:** English and Korean (Chinese and Hindi are paused until a native
+  speaker can review them). Design for text that is **30–40% longer** than English
+  and for Korean line breaking (`word-break: keep-all`). Don't put text in images.
 - **What gets translated:** fixed UI text (buttons, labels) lives in translation
   files. Live content (AI explanations, news) is written by the pipeline in each
   language. Numbers and dates are formatted per locale automatically.
 - **Up/down colors depend on the market culture:**
-  - Korean & Chinese: **red = up, blue = down**
-  - English & Hindi: **green = up, red = down**
+  - Korean: **red = up, blue = down**
+  - English: **green = up, red = down**
   - User can override in Settings. Never encode meaning by color alone: always
     pair with ▲/▼ and a sign (+/−).
-- **Themes:** Midnight (dark, default), Daylight (light), Ant hill (warm dark).
+- **Themes:** Match device (default: light or dark from the OS), Light, Dark, Ant hill (warm dark).
 
 ### Current tokens (globals.css)
 
-| Token | Midnight | Daylight | Ant hill |
-|---|---|---|---|
-| background | #0b0e14 | #f5f6f8 | #15110d |
-| panel | #131823 | #ffffff | #1f1914 |
-| panel-2 | #1a2030 | #eef0f4 | #2a221b |
-| border | #232a3a | #e1e4ea | #3a2f25 |
-| foreground | #e6e9ef | #131722 | #f3ead9 |
-| muted | #8b93a7 | #5d6576 | #b3a48c |
-| faint | #5b6378 | #9098a9 | #7d6f5b |
-| accent (ant amber) | #f5b041 | #c27c0e | #f0a640 |
+| Token | Dark | Light |
+|---|---|---|
+| background | #0b0e14 | #f4f5f7 |
+| panel | #131823 | #ffffff |
+| panel-2 | #1a2030 | #f0f2f5 |
+| border | #232a3a | #e3e6eb |
+| foreground | #e8ebf1 | #111827 |
+| muted | #a3abbd | #4b5563 |
+| faint | #7d869b | #646c7e |
+| accent (ant amber text) | #f5b041 | #9a5c00 |
+| accent-bg (buttons) | #f5b041 | #f5b041 (text on it: #1a1203) |
 
-Up/down: red #f23645, blue #2f7bff, green #089981.
-Fonts: Inter (text), JetBrains Mono (numbers, tabular), system fonts for Korean/Chinese,
-Noto Sans Devanagari for Hindi. Designers may propose a new palette/type scale as long
-as all three themes and both up/down conventions work.
+Up/down: dark red #f23645, blue #3d85ff, green #12a88f; light red #d01f2f, blue #1d5fd8,
+green #067a67. All text tokens pass WCAG AA on panel. Ant hill keeps its own warm set.
+Fonts: Inter (text), JetBrains Mono (numbers, tabular), system fonts for Korean.
+Icons: lucide (one set, no emoji). Designers may propose a new palette/type scale as
+long as every theme and both up/down conventions work.
 
 ---
 
@@ -147,8 +148,10 @@ language. Saved on device now, synced to account after sign-in.
 
 ### 5.6 Coming screens (design ahead)
 - **Sign-in / sign-up** (Supabase Auth: email + Google/Apple), Phase 3.
-- **My stocks (watchlist):** free up to 3 tickers, Pro unlimited; each row like a
-  mover card; empty state that teaches.
+- **My index (built, sample data):** pick up to 5 stocks (Pro unlimited) to make
+  your own equal-weight "mini S&P 500"; line chart vs the S&P 500 (1Y/3Y), holdings
+  with weather + value badges, and a monthly-buying (DCA) simulator. Saved on the
+  device until sign-in.
 - **Ant Pro paywall / pricing page** (Stripe), Phase 4.
 - **Morning brief email:** "3 of your 12 stocks moved, here's why" (Phase 4).
 - **Big-move alert** (email/push): ticker, %, move type, one sentence, link.
@@ -218,14 +221,19 @@ Explanations can be missing for quiet stocks (show "No big move today").
 
 ## 9. States every component needs
 
-Loading (skeleton), empty (no movers / no news / empty watchlist), stale data
+Loading (skeleton), empty (no movers / no news / empty My index), stale data
 (older than expected → warning), error, locked (Pro), sample data, signed-out vs
-signed-in, free vs Pro, long text in Hindi, very large and very small numbers,
+signed-in, free vs Pro, long Korean text, very large and very small numbers,
 negative/positive/zero change.
 
 ---
 
 ## 10. Honest assessment of the current UI (what to improve)
+
+> Update 2026-12-14: the redesign PR addressed every point below (lucide icons, a
+> simpler home, search, My index onboarding, type scale, AA contrast, loading/error/
+> stale states, logo, larger chart markers, "Why we think so" evidence). Kept for
+> history.
 
 Good: consistent tokens, three themes, mobile tab bar, clear "why" text, chart markers.
 

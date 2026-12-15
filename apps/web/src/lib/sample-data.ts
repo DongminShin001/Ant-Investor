@@ -2,7 +2,16 @@
 // Prices are a seeded random walk; the "why" texts come from the dictionaries'
 // `reasons` section. The UI labels all of it as sample data.
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { bigPicture, diagnose, type BigPicture, type Check, type MoveKind } from "./analysis";
+import {
+  bigPicture,
+  diagnose,
+  health,
+  valueCheck,
+  type BigPicture,
+  type Check,
+  type Fundamentals,
+  type MoveKind,
+} from "./analysis";
 import type { Candle, MoveEvent } from "./types";
 
 const END_DATE = "2026-12-11"; // last sample trading day (a Friday)
@@ -30,12 +39,14 @@ interface StockSeed {
   vol: number; // typical daily move size, %
   baseVolume: number;
   shortInterestPct: number;
+  fundamentals: Fundamentals;
   events: EventSeed[]; // events[0] is today (daysAgo 0)
 }
 
 const SEEDS: StockSeed[] = [
   {
     ticker: "NVDA", name: "NVIDIA", sector: "semis", startPrice: 42, drift: 0.22, vol: 2.1, baseVolume: 240e6, shortInterestPct: 1.1,
+    fundamentals: { pe: 48, peAvg5y: 55, revenueGrowthPct: 62, profitMarginPct: 53, debtToEquity: 0.2 },
     events: [
       { daysAgo: 0, pct: 2.4, reason: "demandStrong", market: 0.4, news: true },
       { daysAgo: 9, pct: -5.2, reason: "regulation", market: -0.3, news: true },
@@ -48,6 +59,7 @@ const SEEDS: StockSeed[] = [
   },
   {
     ticker: "TSLA", name: "Tesla", sector: "autos", startPrice: 210, drift: 0.05, vol: 3.0, baseVolume: 95e6, shortInterestPct: 11.4,
+    fundamentals: { pe: 92, peAvg5y: 70, revenueGrowthPct: 3, profitMarginPct: 7, debtToEquity: 0.1 },
     events: [
       { daysAgo: 0, pct: -1.8, reason: "demandWorries", market: 0.4, news: true },
       { daysAgo: 15, pct: 6.9, reason: "shortSqueeze", market: 0.3, news: false },
@@ -59,6 +71,7 @@ const SEEDS: StockSeed[] = [
   },
   {
     ticker: "AAPL", name: "Apple", sector: "consumerTech", startPrice: 150, drift: 0.06, vol: 1.3, baseVolume: 55e6, shortInterestPct: 0.8,
+    fundamentals: { pe: 31, peAvg5y: 28, revenueGrowthPct: 5, profitMarginPct: 25, debtToEquity: 1.6 },
     events: [
       { daysAgo: 0, pct: 0.6, reason: "quietDay", market: 0.4, news: false },
       { daysAgo: 30, pct: 4.6, reason: "demandStrong", market: 0.3, news: true },
@@ -70,6 +83,7 @@ const SEEDS: StockSeed[] = [
   },
   {
     ticker: "MSFT", name: "Microsoft", sector: "software", startPrice: 280, drift: 0.08, vol: 1.3, baseVolume: 24e6, shortInterestPct: 0.7,
+    fundamentals: { pe: 34, peAvg5y: 33, revenueGrowthPct: 15, profitMarginPct: 36, debtToEquity: 0.3 },
     events: [
       { daysAgo: 0, pct: 1.1, reason: "analystUpgrade", market: 0.4, news: true },
       { daysAgo: 52, pct: 5.4, reason: "earningsBeat", market: 0.3, news: true },
@@ -80,6 +94,7 @@ const SEEDS: StockSeed[] = [
   },
   {
     ticker: "AMZN", name: "Amazon", sector: "ecommerce", startPrice: 120, drift: 0.09, vol: 1.8, baseVolume: 45e6, shortInterestPct: 0.9,
+    fundamentals: { pe: 38, peAvg5y: 62, revenueGrowthPct: 11, profitMarginPct: 10, debtToEquity: 0.5 },
     events: [
       { daysAgo: 0, pct: -0.9, reason: "demandWorries", market: 0.4, news: true, volMult: 0.6 },
       { daysAgo: 35, pct: 7.8, reason: "earningsBeat", market: 0.2, news: true },
@@ -89,6 +104,7 @@ const SEEDS: StockSeed[] = [
   },
   {
     ticker: "META", name: "Meta Platforms", sector: "social", startPrice: 180, drift: 0.16, vol: 2.0, baseVolume: 18e6, shortInterestPct: 1.3,
+    fundamentals: { pe: 26, peAvg5y: 24, revenueGrowthPct: 19, profitMarginPct: 37, debtToEquity: 0.3 },
     events: [
       { daysAgo: 0, pct: 3.2, reason: "analystUpgrade", market: 0.4, news: true },
       { daysAgo: 22, pct: -6.4, reason: "spendingWorries", market: -0.2, news: true },
@@ -194,6 +210,7 @@ function base(b: Built, dict: Dictionary) {
     advanced: reason.advanced,
     kind: today.kind,
     trend: b.big.trend,
+    value: valueCheck(b.candles, b.seed.fundamentals).level,
     updatedAt: SAMPLE_UPDATED_AT,
   };
 }
@@ -216,8 +233,18 @@ export function getSampleStock(ticker: string, dict: Dictionary) {
     easy: dict.reasons[e.seed.reason].easy,
     advanced: dict.reasons[e.seed.reason].advanced,
     kind: e.kind,
+    checks: e.checks,
+    headline: e.seed.news ? dict.reasons[e.seed.reason].headline || null : null,
   }));
-  return { ...base(b, dict), candles: b.candles, events, checks: b.events[0].checks, big: b.big };
+  return {
+    ...base(b, dict),
+    candles: b.candles,
+    events,
+    checks: b.events[0].checks,
+    big: b.big,
+    valueCheck: valueCheck(b.candles, b.seed.fundamentals),
+    health: health(b.seed.fundamentals),
+  };
 }
 
 export const SAMPLE_INDICES = [
@@ -230,6 +257,30 @@ export const SAMPLE_INDICES = [
   { key: "gold", value: 2715.3, changePct: 0.3 },
   { key: "oil", value: 68.9, changePct: -1.4 },
 ] as const;
+
+/** Ticker list for search. */
+export const SAMPLE_SEARCH = SEEDS.map((s) => ({ ticker: s.ticker, name: s.name }));
+
+/** Daily closes for every sample stock plus an S&P 500 benchmark, for "My index". */
+export function getSampleIndexData() {
+  const rand = mulberry32(seedOf("SPX"));
+  const days = tradingDays(END_DATE, HISTORY_DAYS);
+  const raw: number[] = [];
+  let p = 100;
+  for (let i = 0; i < days.length; i++) {
+    p *= 1 + (0.06 + (rand() - 0.5) * 1.8) / 100;
+    raw.push(p);
+  }
+  // Scale so the last value matches the index tape.
+  const k = SAMPLE_INDICES[0].value / raw[raw.length - 1];
+  return {
+    days,
+    benchmark: raw.map((v) => round(v * k)),
+    stocks: SEEDS.map((s) => ({ ticker: s.ticker, name: s.name, closes: BUILT.get(s.ticker)!.candles.map((c) => c.close) })),
+  };
+}
+
+export type IndexData = ReturnType<typeof getSampleIndexData>;
 
 export const SAMPLE_MOOD_SCORE = 64;
 export const SAMPLE_MARKET_TREND = "up" as const;

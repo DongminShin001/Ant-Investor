@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { BottomTabs } from "@/components/shell/NavLinks";
 import { Footer, Header, navItems } from "@/components/shell/Header";
 import { ThemeScript } from "@/components/shell/ThemeScript";
@@ -9,8 +9,7 @@ import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-num" });
-// Only Hindi pages need Devanagari; Korean and Chinese use the system fonts.
-const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-deva", preload: false });
+// Korean uses the system font (Apple SD Gothic Neo / Malgun Gothic / Noto Sans KR).
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -26,7 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0b0e14",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0e14" },
+  ],
   viewportFit: "cover",
 };
 
@@ -35,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${mono.variable} ${deva.variable} h-full antialiased`}
+      className={`${inter.variable} ${mono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

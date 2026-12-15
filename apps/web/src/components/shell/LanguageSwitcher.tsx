@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { LANG_COOKIE, LOCALE_META, LOCALES, type Locale } from "@/i18n/config";
+import { LANG_COOKIE, LOCALES, type Locale } from "@/i18n/config";
 
-/** Swap the /[lang] prefix of the current URL and remember the choice. */
+/** Swap the /[lang] prefix of the current URL. */
 export function switchLocalePath(pathname: string, to: Locale) {
   const parts = pathname.split("/");
   parts[1] = to;
@@ -14,28 +14,29 @@ export function rememberLocale(to: Locale) {
   document.cookie = `${LANG_COOKIE}=${to}; path=/; max-age=31536000; samesite=lax`;
 }
 
+const SHORT: Record<Locale, string> = { en: "EN", ko: "한" };
+
+/** Two-option language toggle. */
 export function LanguageSwitcher({ locale, label }: { locale: Locale; label: string }) {
   const pathname = usePathname();
   const router = useRouter();
   return (
-    <label className="relative flex items-center">
-      <span className="sr-only">{label}</span>
-      <span aria-hidden className="pointer-events-none absolute left-2 text-sm">🌐</span>
-      <select
-        value={locale}
-        onChange={(e) => {
-          const to = e.target.value as Locale;
-          rememberLocale(to);
-          router.push(switchLocalePath(pathname, to));
-        }}
-        className="appearance-none rounded-md border border-border bg-panel py-1 pl-7 pr-2 text-xs text-foreground"
-      >
-        {LOCALES.map((l) => (
-          <option key={l} value={l}>
-            {LOCALE_META[l].label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div role="radiogroup" aria-label={label} className="flex rounded-lg border border-border p-0.5 text-xs">
+      {LOCALES.map((l) => (
+        <button
+          key={l}
+          role="radio"
+          aria-checked={l === locale}
+          onClick={() => {
+            if (l === locale) return;
+            rememberLocale(l);
+            router.push(switchLocalePath(pathname, l));
+          }}
+          className={`min-w-8 rounded-md px-2 py-1 font-semibold ${l === locale ? "bg-panel-2 text-foreground" : "text-faint hover:text-foreground"}`}
+        >
+          {SHORT[l]}
+        </button>
+      ))}
+    </div>
   );
 }
