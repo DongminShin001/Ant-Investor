@@ -4,6 +4,10 @@ This is the agreed scope. **We only build what is on this list.** To add, drop o
 change something, edit this file in the same PR and add a line to the
 [change log](#change-log) with the date and the reason.
 
+**Guardrail:** we explain what happened and why. We never publish buy/sell signals,
+price targets, predictions or "copy this investor" picks (that is regulated
+investment advice in most countries).
+
 ## Phase 1: Foundation
 - [x] Monorepo: `apps/web` (Next.js + TS + Tailwind), `pipeline/` (Python), `supabase/` (SQL), `docs/`
 - [x] Web skeleton: Easy/Advanced toggle with sample cards, macro panel placeholders, "not financial advice" disclaimer
@@ -11,37 +15,61 @@ change something, edit this file in the same PR and add a line to the
 - [x] Supabase schema: tickers, price_snapshots, ai_summaries, macro_indicators, econ_calendar, users, subscriptions (with row-level security)
 - [x] CI on every PR: web lint/typecheck/build, pipeline ruff/mypy/pytest, migrations applied to Postgres
 - [x] README, `docs/ARCHITECTURE.md`, this roadmap, `.env.example`
-- [ ] **You:** turn on branch protection for `main` (require the CI checks to pass)
-- [ ] **You:** connect the repo to Vercel for preview deploys (root directory `apps/web`)
+- [x] **You:** turn on branch protection for `main` (require the CI checks to pass)
+- [x] **You:** connect the repo to Vercel for preview deploys (root directory `apps/web`)
 
 ## Phase 2: Pipeline
 - [ ] GitHub Actions cron (every 30 min in market hours, hourly or less otherwise)
-- [ ] Fetchers: yfinance (prices), Finnhub (news, calendar), FRED (macro), own Fear & Greed calc
+- [ ] Fetchers: yfinance (prices, prototype only), Finnhub (news, calendar), FRED (macro), own market mood score ("Ant Mood Meter")
+- [ ] Daily price history (OHLCV candles) per ticker, backfilled for several years, for long-term charts
+- [ ] Keep every day's "why it moved" summary as history, so big-move days can be marked on the chart
 - [ ] Change detection wired to real data (only re-analyze movers and new news)
-- [ ] Queue: Upstash QStash, ~20 tickers per job, retries + dead-letter
+- [ ] Batches of ~20 tickers processed in the cron job, each with retries; failed batches logged and alerted, never block the rest
 - [ ] AI: Gemini Flash batched, Groq fallback; Pydantic validation + sanity rules
-- [ ] Write Supabase (history) + Upstash Redis (latest); Sentry alerts
-- [ ] **You:** create Supabase, Upstash, Google AI Studio, Groq, Finnhub, FRED accounts and add keys to GitHub Secrets
+- [ ] Grounded summaries: the fetched headlines go into the prompt, every driver must cite one of them, and a ticker with no matching news gets "no clear news" instead of a guess
+- [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
+- [ ] **You:** create Supabase, Google AI Studio, Groq, Finnhub, FRED, Sentry accounts and add keys to GitHub Secrets
 
 ## Phase 3: Web UI
-- [ ] Easy/Advanced views on real data, stock cards "why it moved", detail page with chart
-- [ ] Side panel: Fear & Greed, macro, economic calendar
+- [x] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
+- [x] Stock detail page: long-term daily candle chart (TradingView Lightweight Charts, with its attribution) and **"why it moved" markers** on big-move days
+- [ ] Easy/Advanced views on real data (read from Supabase, cached pages)
+- [ ] Supabase Auth (sign-in), moved from Phase 4 because the watchlist needs it
+- [ ] Watchlist ("My stocks"): free up to 3 tickers
+- [ ] Side panel: Ant Mood Meter, macro, economic calendar
 - [ ] Disclaimer page and Terms of Service
 
 ## Phase 4: Launch
+- [ ] Switch market data from yfinance to a licensed provider (FMP or Polygon) before ads go live
 - [ ] Domain, Vercel Pro
-- [ ] Google AdSense
-- [ ] Supabase Auth (sign-in)
-- [ ] Stripe $5.99/month ad-free plan
+- [ ] Google AdSense on the free tier
+- [ ] Morning brief: daily email of "your stocks that moved and why", built from the batch results (no per-user AI calls)
+- [ ] **Ant Pro**, Stripe ~$5.99/month: full "why it moved" history (free = last 30 days), unlimited watchlist, instant big-move alerts, no ads
 
 ## Phase 5: Mobile
-- [ ] Expo app reading the same cache
+- [ ] Expo app reading the same data
 - [ ] AdMob, in-app subscription
 - [ ] App Store / Play Store submission
 
 ## Phase 6: Growth
+- [ ] "Ants vs Whales" (Pro): insider trades (SEC Form 4) and big-fund holdings (13F) explained simply
+- [ ] Earnings explained (Pro): plain-words preview before and recap after each earnings report
 - [ ] Automated YouTube Shorts generator (script → TTS → chart → FFmpeg → upload)
-- [ ] Upgrade market data to FMP or Polygon for commercial use
+- [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
 - 2026-12-14: Roadmap created (Phase 1 PR).
+- 2026-12-14: Design review before Phase 2.
+  - Dropped Upstash QStash and Redis from Phases 2-3: ~25 batches per run fit in one cron job with retries, and pages are cached so Supabase is read once per refresh, not per visitor. Fewer services and keys. Re-add in Phase 6 only if needed.
+  - Moved the licensed market-data switch from Phase 6 to Phase 4: yfinance's terms do not allow commercial use, and ads make the site commercial.
+  - Added grounded summaries: validation checks the shape of AI output, not its truth, and a wrong "why it moved" is the biggest trust risk.
+  - Added a stale-data alert and "updated X min ago": GitHub Actions cron can run late or skip runs.
+  - Renamed our Fear & Greed score to "Ant Mood Meter": "Fear & Greed Index" is CNN's brand name.
+  - Marked the Phase 1 branch protection and Vercel items done.
+- 2026-12-14: Product direction for paid users.
+  - Compete on "why", not on live data: daily candles and delayed prices are enough for long-term investors and keep data cheap and cacheable.
+  - Added long-term charts with "why it moved" markers (main hook; full history is Pro), daily price history in the pipeline, and the UI makeover, pulled forward so the site looks like a real product before real data arrives.
+  - Added watchlist (Phase 3, so sign-in moves from Phase 4 to 3) and the morning brief (Phase 4) for daily retention.
+  - Replaced the ad-free plan with the Ant Pro bundle: ad-free alone rarely converts.
+  - Added Ants vs Whales and Earnings explained to Phase 6 (new data sources).
+  - Added the no-signals guardrail.

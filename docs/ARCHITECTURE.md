@@ -1,7 +1,7 @@
 # Ant Investor architecture
 
 Ant Investor explains, in plain words, **why a stock went up or down today**, plus a
-small macro panel (Fear & Greed, key indicators, economic calendar). It has an
+small macro panel (Ant Mood Meter, key indicators, economic calendar). It has an
 **Easy** view for beginners and an **Advanced** view with the details.
 
 The one rule behind the whole design:
@@ -25,60 +25,54 @@ flowchart LR
         YF[yfinance<br/>prices, volume]
         FH[Finnhub<br/>news, econ calendar]
         FRED[FRED<br/>CPI, rates, yields]
-        FG[Own Fear & Greed calc<br/>VIX, momentum, breadth]
+        MM[Ant Mood Meter<br/>VIX, momentum, breadth]
     end
 
     CD{"2. Change detection<br/>moved ≥2%? volume spike?<br/>new news? older than 24h?"}
     REUSE[Reuse last summary<br/>no AI call]
 
-    subgraph Queue["3. Queue (Upstash QStash)"]
-        J1[Batch of ~20 tickers]
-        J2[Batch of ~20 tickers]
-        DLQ[(Dead-letter queue)]
-    end
-
-    subgraph AI["4. Summarize"]
-        GEM[Gemini Flash<br/>one call per batch]
+    subgraph AI["3. Summarize, ~20 tickers per batch"]
+        GEM[Gemini Flash<br/>one call per batch<br/>headlines in the prompt]
         GROQ[Groq<br/>fallback]
-        VAL[Pydantic validation<br/>+ sanity rules]
+        VAL[Pydantic validation<br/>+ sanity + grounding rules]
+        FAIL[Log + Sentry alert<br/>keep last good summary]
     end
 
-    subgraph Store["5. Store"]
-        SB[(Supabase Postgres<br/>history)]
-        RD[(Upstash Redis<br/>latest snapshot)]
+    subgraph Store["4. Store"]
+        SB[(Supabase Postgres<br/>history + latest)]
     end
 
-    subgraph Serve["6. Serve"]
-        WEB[Next.js on Vercel<br/>static pages, refreshed every few min]
+    subgraph Serve["5. Serve"]
+        WEB[Next.js on Vercel<br/>cached pages, refreshed every few min]
         CDN((Vercel CDN))
         APP[Expo mobile app]
     end
 
     USERS([Visitors])
 
-    CRON --> YF & FH & FRED & FG --> CD
+    CRON --> YF & FH & FRED & MM --> CD
     CD -- no --> REUSE
-    CD -- yes --> J1 & J2
-    J1 & J2 --> GEM
+    CD -- yes --> GEM
     GEM -- error / rate limit --> GROQ
     GEM & GROQ --> VAL
-    VAL -- invalid after retries --> DLQ
-    VAL -- valid --> SB & RD
-    RD --> WEB --> CDN --> USERS
-    RD --> APP --> USERS
+    VAL -- invalid after retries --> FAIL
+    VAL -- valid --> SB
+    SB --> WEB --> CDN --> USERS
+    SB --> APP --> USERS
 ```
 
 ## Step by step
 
 | Step | What happens | Why this way |
 |---|---|---|
-| **Schedule** | GitHub Actions cron starts the pipeline every 30 min during US market hours and hourly or less often otherwise (nights, weekends). | Free for public repos and generous for private ones. No server to run. |
-| **1. Fetch** | Python pulls prices/volume (yfinance), news and the economic calendar (Finnhub), macro series (FRED), and the inputs for our own Fear & Greed score. | All have free tiers. yfinance is fine for a prototype; for a paid product we move to FMP or Polygon (Phase 6). |
+| **Schedule** | GitHub Actions cron starts the pipeline every 30 min during US market hours and hourly or less often otherwise (nights, weekends). Cron can start late or skip a run, so a Sentry alert fires when the newest data is older than expected. | Free for public repos and generous for private ones. No server to run. |
+| **1. Fetch** | Python pulls prices/volume (yfinance), news and the economic calendar (Finnhub), macro series (FRED), and the inputs for our own market mood score, the **Ant Mood Meter**. | All have free tiers. yfinance is for the prototype only: its terms forbid commercial use, so we switch to FMP or Polygon before ads go live (Phase 4). |
 | **2. Change detection** | `pipeline/ant_pipeline/change_detection.py` decides per ticker: re-analyze only if the price moved ≥2% since the last summary, volume is ≥2x its 20-day average, there is new news, or the summary is >24h old. | **Biggest cost saver.** On a normal day most stocks are quiet and keep yesterday's summary. |
-| **3. Queue** | Tickers that need work are split into batches of ~20 (`batching.py`) and put on Upstash QStash. Each batch is retried automatically; after repeated failures it goes to a dead-letter queue instead of being lost. | One slow or failing batch never blocks the rest, and a crash in the middle is recoverable. |
-| **4. Summarize** | A worker sends each batch to **Gemini Flash in one call** and asks for strict JSON. If Gemini errors or hits its rate limit, it falls back to **Groq**. The JSON is checked against `schemas.py` (Pydantic): wrong tickers, missing fields, made-up sentiment values or over-long text are rejected and retried. | 20 stocks per call means ~20x fewer AI calls. Validation means bad AI output never reaches users. |
-| **5. Store** | Valid summaries go to **Supabase Postgres** (full history, for charts and the "why it moved" timeline) and the latest snapshot goes to **Upstash Redis**. | Postgres is the source of truth; Redis is a fast, cheap read cache. |
-| **6. Serve** | The Next.js site on Vercel reads only from Redis and is rendered as static pages that refresh every few minutes (ISR). Vercel's CDN serves those pages to every visitor. The mobile app (Phase 5) reads the same cache. | A visitor costs one CDN hit, not a database query or AI call. |
+| **3. Summarize** | Tickers that need work are split into batches of ~20 (`batching.py`). Each batch goes to **Gemini Flash in one call**, with that ticker's fetched headlines in the prompt, asking for strict JSON. On error or rate limit it falls back to **Groq**. The JSON is checked against `schemas.py` (Pydantic): wrong tickers, missing fields, made-up sentiment values, over-long text, or drivers that don't cite a fetched headline are rejected and retried. A ticker with no relevant news gets "no clear news" rather than a guess. A batch that still fails is logged and alerted; the last good summary stays up. | 20 stocks per call means ~20x fewer AI calls. ~25 batches fit easily in one cron run, so no separate queue is needed. Grounding keeps the AI from inventing reasons. |
+| **4. Store** | Valid summaries go to **Supabase Postgres**, which holds both the full history (charts, "why it moved" timeline) and the latest rows the site shows. | One source of truth, one set of keys. |
+| **5. Serve** | The Next.js site on Vercel reads from Supabase and renders cached pages that refresh every few minutes. Vercel's CDN serves those pages to every visitor, and each card shows "updated X min ago". The mobile app (Phase 5) reads the same tables. | A visitor costs one CDN hit, not a database query or AI call: Supabase is read once per page refresh. |
+
+A Redis cache or a QStash queue can be added later (Phase 6) if Supabase reads or run times ever become a problem.
 
 ## Easy vs Advanced
 
@@ -97,9 +91,8 @@ Rough monthly picture. **Prices change; check each provider's pricing page befor
 |---|---|---|---|
 | GitHub Actions cron | Free | Free | No |
 | Gemini Flash / Groq | Free tier | Free tier or a few dollars | **No** (runs on a schedule) |
-| yfinance / Finnhub / FRED | Free | Free, then ~$20-30 for FMP/Polygon | No |
-| Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (only writes from the pipeline) |
-| Upstash Redis + QStash | Free tier | Free or a few dollars | Barely (pages are cached, so Redis is read once per refresh, not per visitor) |
+| yfinance / Finnhub / FRED | Free | ~$20-30 for FMP/Polygon (required before ads) | No |
+| Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (pages are cached, so it is read once per refresh, not per visitor) |
 | Vercel | Hobby (free) | **Pro (~$20)**, required for anything commercial such as ads | **Yes, slowly:** bandwidth. Pro includes a large monthly transfer allowance; beyond it you pay per GB. |
 
 **Do I pay more when 1,000 or 100,000 people visit?** Not for AI, data or the
@@ -112,7 +105,6 @@ the browser) keeps that low, and ad revenue grows with the same traffic.
 - API keys live only in GitHub Actions Secrets and Vercel env vars, never in the repo. See `.env.example` for the list.
 - The pipeline writes with Supabase's `service_role` key (server only).
 - The web app uses the `anon` key, and row-level security makes market tables read-only and user tables visible only to their owner (`supabase/migrations/`).
-- The web app gets a **read-only** Redis token.
 
 ## Repo layout
 

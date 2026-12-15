@@ -1,37 +1,49 @@
-import type { StockSummary } from "@/lib/types";
+import Link from "next/link";
+import type { CardData } from "@/lib/sample-data";
+import { Change } from "./Change";
+import { Sparkline } from "./Sparkline";
 
-export function StockCard({
-  stock,
-  mode,
-}: {
-  stock: StockSummary;
-  mode: "easy" | "advanced";
-}) {
+export function StockCard({ stock, mode }: { stock: CardData; mode: "easy" | "advanced" }) {
   const up = stock.changePct >= 0;
   return (
-    <article className="rounded-2xl bg-card p-5 shadow-sm ring-1 ring-black/5">
-      <header className="flex items-baseline justify-between">
-        <div>
-          <h3 className="text-lg font-semibold">{stock.ticker}</h3>
-          <p className="text-sm text-muted">{stock.name}</p>
+    <Link
+      href={`/stock/${stock.ticker}`}
+      className="group block rounded-xl border border-border bg-panel p-4 transition hover:border-faint hover:bg-panel-2"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="font-bold tracking-wide">{stock.ticker}</span>
+            <span className="truncate text-xs text-muted">{stock.name}</span>
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="num text-lg font-semibold">${stock.price.toFixed(2)}</span>
+            <Change pct={stock.changePct} />
+          </div>
         </div>
-        <span
-          className={`text-lg font-bold ${up ? "text-up" : "text-down"}`}
-        >
-          {up ? "▲" : "▼"} {Math.abs(stock.changePct).toFixed(1)}%
+        <Sparkline values={stock.spark} up={up} />
+      </div>
+
+      <p className="mt-3 text-sm leading-relaxed">
+        <span className="mr-1.5 rounded bg-panel-2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent group-hover:bg-background">
+          Why
         </span>
-      </header>
-      <p className="mt-3">{stock.easySummary}</p>
+        {stock.easySummary}
+      </p>
+
       {mode === "advanced" && (
-        <div className="mt-3 border-t border-black/5 pt-3 text-sm">
+        <div className="mt-3 border-t border-border pt-3 text-sm">
           <p className="text-muted">{stock.advancedSummary}</p>
-          <ul className="mt-2 list-disc pl-5">
+          <ul className="mt-2 space-y-1">
             {stock.drivers.map((d) => (
-              <li key={d}>{d}</li>
+              <li key={d} className="flex gap-2 text-muted">
+                <span className="text-accent">•</span>
+                {d}
+              </li>
             ))}
           </ul>
         </div>
       )}
-    </article>
+    </Link>
   );
 }

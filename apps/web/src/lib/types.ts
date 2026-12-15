@@ -15,3 +15,28 @@ export interface StockSummary {
   sentiment: Sentiment;
   updatedAt: string; // ISO 8601
 }
+
+/** One daily candle. `time` is a trading day, YYYY-MM-DD. */
+export interface Candle {
+  time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+/** A big-move day with its "why it moved" summary, shown as a chart marker. */
+export interface MoveEvent {
+  time: string; // YYYY-MM-DD, matches a Candle
+  changePct: number;
+  easy: string;
+  advanced: string;
+}
+
+export interface StockDetail {
+  summary: StockSummary;
+  sector: string;
+  candles: Candle[];
+  events: MoveEvent[];
+}

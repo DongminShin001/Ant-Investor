@@ -2,7 +2,7 @@
 
 Stock moves explained simply, for everyday ("ant") investors. See **why a stock
 went up or down today** in one sentence (Easy) or with the full drivers
-(Advanced), next to a Fear & Greed, macro and economic-calendar panel.
+(Advanced), next to a market mood, macro and economic-calendar panel.
 
 - **How it works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - **What we are building, phase by phase:** [ROADMAP.md](ROADMAP.md)
