@@ -1,14 +1,34 @@
 import Link from "next/link";
+import type { MoveKind, Trend } from "@/lib/analysis";
+import { fmtUsd } from "@/lib/format";
 import type { CardData } from "@/lib/sample-data";
+import { KindBadge, WEATHER_ICON } from "./Badges";
 import { Change } from "./Change";
 import { Sparkline } from "./Sparkline";
 
-export function StockCard({ stock, mode }: { stock: CardData; mode: "easy" | "advanced" }) {
+export interface CardLabels {
+  kinds: Record<MoveKind, string>;
+  weather: Record<Trend, string>;
+}
+
+export function StockCard({
+  stock,
+  mode,
+  href,
+  intl,
+  labels,
+}: {
+  stock: CardData;
+  mode: "easy" | "advanced";
+  href: string;
+  intl: string;
+  labels: CardLabels;
+}) {
   const up = stock.changePct >= 0;
   return (
     <Link
-      href={`/stock/${stock.ticker}`}
-      className="group block rounded-xl border border-border bg-panel p-4 transition hover:border-faint hover:bg-panel-2"
+      href={href}
+      className="group flex flex-col gap-3 rounded-xl border border-border bg-panel p-4 transition hover:border-faint hover:bg-panel-2"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -17,33 +37,22 @@ export function StockCard({ stock, mode }: { stock: CardData; mode: "easy" | "ad
             <span className="truncate text-xs text-muted">{stock.name}</span>
           </div>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="num text-lg font-semibold">${stock.price.toFixed(2)}</span>
+            <span className="num text-lg font-semibold">{fmtUsd(stock.price, intl)}</span>
             <Change pct={stock.changePct} />
           </div>
         </div>
         <Sparkline values={stock.spark} up={up} />
       </div>
 
-      <p className="mt-3 text-sm leading-relaxed">
-        <span className="mr-1.5 rounded bg-panel-2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent group-hover:bg-background">
-          Why
+      <div className="flex flex-wrap items-center gap-1.5">
+        <KindBadge kind={stock.kind} label={labels.kinds[stock.kind]} />
+        <span className="inline-flex items-center gap-1 rounded-md bg-panel-2 px-1.5 py-0.5 text-[11px] text-muted group-hover:bg-background">
+          <span aria-hidden>{WEATHER_ICON[stock.trend]}</span>
+          {labels.weather[stock.trend]}
         </span>
-        {stock.easySummary}
-      </p>
+      </div>
 
-      {mode === "advanced" && (
-        <div className="mt-3 border-t border-border pt-3 text-sm">
-          <p className="text-muted">{stock.advancedSummary}</p>
-          <ul className="mt-2 space-y-1">
-            {stock.drivers.map((d) => (
-              <li key={d} className="flex gap-2 text-muted">
-                <span className="text-accent">•</span>
-                {d}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <p className="text-sm leading-relaxed">{mode === "easy" ? stock.easy : stock.advanced}</p>
     </Link>
   );
 }

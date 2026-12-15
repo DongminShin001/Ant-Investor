@@ -4,6 +4,10 @@ This is the agreed scope. **We only build what is on this list.** To add, drop o
 change something, edit this file in the same PR and add a line to the
 [change log](#change-log) with the date and the reason.
 
+**Positioning:** "Stop staring at charts. See the big picture." A guide for beginner
+("ant") investors who find Investing.com and TradingView too complex. Long-term first
+(delayed data is fine), with plain-language "why" and "what kind of move" for every big day.
+
 **Guardrail:** we explain what happened and why. We never publish buy/sell signals,
 price targets, predictions or "copy this investor" picks (that is regulated
 investment advice in most countries).
@@ -24,6 +28,8 @@ investment advice in most countries).
 - [ ] Daily price history (OHLCV candles) per ticker, backfilled for several years, for long-term charts
 - [ ] Keep every day's "why it moved" summary as history, so big-move days can be marked on the chart
 - [ ] Change detection wired to real data (only re-analyze movers and new news)
+- [ ] Move check-up signals per big-move day, computed in the pipeline (port `apps/web/src/lib/analysis.ts`): volume vs 20-day average, 200-day trend, RSI, whole-market move, short interest (FINRA / yfinance)
+- [ ] AI writes each summary in all site languages (en, ko, zh, hi) in the same batch call, stored per language
 - [ ] Batches of ~20 tickers processed in the cron job, each with retries; failed batches logged and alerted, never block the rest
 - [ ] AI: Gemini Flash batched, Groq fallback; Pydantic validation + sanity rules
 - [ ] Grounded summaries: the fetched headlines go into the prompt, every driver must cite one of them, and a ticker with no matching news gets "no clear news" instead of a guess
@@ -33,6 +39,12 @@ investment advice in most countries).
 ## Phase 3: Web UI
 - [x] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
 - [x] Stock detail page: long-term daily candle chart (TradingView Lightweight Charts, with its attribution) and **"why it moved" markers** on big-move days
+- [x] Languages: English, Korean, Chinese, Hindi (`/en`, `/ko`, `/zh`, `/hi`, auto-picked from the browser), UI text in dictionaries, no runtime machine translation
+- [x] Themes (Midnight, Daylight, Ant hill) and up/down colors (red-up for ko/zh, green-up for en/hi, user can override)
+- [x] Mobile-first layout with a bottom tab bar (same structure the Expo app will use)
+- [x] "Big picture" card: long-term trend as weather (sunny/cloudy/rainy), distance from the 200-day average, 52-week range
+- [x] "Today's move check-up": what kind of move (news, short covering, bounce, uptrend buying, market-wide, low volume, profit-taking) and the signals behind it
+- [x] "Ant school" glossary page
 - [ ] Easy/Advanced views on real data (read from Supabase, cached pages)
 - [ ] Supabase Auth (sign-in), moved from Phase 4 because the watchlist needs it
 - [ ] Watchlist ("My stocks"): free up to 3 tickers
@@ -41,6 +53,7 @@ investment advice in most countries).
 
 ## Phase 4: Launch
 - [ ] Switch market data from yfinance to a licensed provider (FMP or Polygon) before ads go live
+- [ ] Native-speaker review of the Chinese and Hindi text
 - [ ] Domain, Vercel Pro
 - [ ] Google AdSense on the free tier
 - [ ] Morning brief: daily email of "your stocks that moved and why", built from the batch results (no per-user AI calls)
@@ -73,3 +86,8 @@ investment advice in most countries).
   - Replaced the ad-free plan with the Ant Pro bundle: ad-free alone rarely converts.
   - Added Ants vs Whales and Earnings explained to Phase 6 (new data sources).
   - Added the no-signals guardrail.
+- 2026-12-14: Beginner-guide positioning, languages, themes.
+  - Slogan and positioning: long-term "big picture" for beginners, the niche that complex tools leave open; fits our delayed data.
+  - Added the move check-up (what kind of move: short covering, volume-backed, market-wide, etc.), trend-as-weather and the Ant school glossary. Signals are rule-based, so they cost nothing per visitor; the pipeline computes them in Phase 2.
+  - Added en/ko/zh/hi: UI text in dictionary files (fast, no runtime translation); AI summaries generated per language in the pipeline batch, so cost grows with languages, not visitors.
+  - Added themes and per-language up/down colors; mobile-first layout for the later Expo app.

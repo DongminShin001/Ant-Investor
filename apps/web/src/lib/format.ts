@@ -1,0 +1,33 @@
+// Locale-aware number and date formatting (built-in Intl, no library).
+
+export const fmtUsd = (n: number, intl: string) =>
+  new Intl.NumberFormat(intl, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol" }).format(n);
+
+export const fmtNum = (n: number, intl: string, digits = 2) =>
+  new Intl.NumberFormat(intl, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+
+export const fmtSignedPct = (n: number, intl: string, digits = 1) =>
+  new Intl.NumberFormat(intl, {
+    style: "percent",
+    signDisplay: "exceptZero",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(n / 100);
+
+/** A trading day (YYYY-MM-DD) as a short localized date. */
+export const fmtDay = (time: string, intl: string) =>
+  new Date(`${time}T00:00:00Z`).toLocaleDateString(intl, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+/** An ISO time as weekday + time in US Eastern (market time). */
+export const fmtMarketTime = (iso: string, intl: string) => {
+  const d = new Date(iso);
+  return {
+    day: d.toLocaleDateString(intl, { weekday: "short", timeZone: "America/New_York" }),
+    time: d.toLocaleTimeString(intl, { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }),
+  };
+};

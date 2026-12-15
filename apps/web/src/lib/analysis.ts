@@ -1,0 +1,127 @@
+// Rule-based signals behind "the big picture" and "today's move check-up".
+// Pure functions of price history plus a little context, so the pipeline can
+// compute the same thing in Python later (Phase 2) and store the result.
+// These describe what happened; they are never buy/sell signals.
+import type { Candle } from "./types";
+
+export type Trend = "up" | "side" | "down";
+
+export type MoveKind =
+  | "news"
+  | "shortCover"
+  | "oversoldBounce"
+  | "trendUp"
+  | "market"
+  | "lowVolume"
+  | "profitTaking"
+  | "normal";
+
+export type CheckStatus = "strong" | "weak" | "warn" | "neutral";
+
+export interface Check {
+  key: "volume" | "news" | "market" | "trend" | "rsi" | "short";
+  status: CheckStatus;
+  /** Raw numbers; the UI turns them into localized text. */
+  value: number | boolean;
+}
+
+export interface MoveContext {
+  hasNews: boolean;
+  marketMovePct: number;
+  shortInterestPct: number;
+}
+
+function sma(candles: Candle[], end: number, n: number): number | null {
+  if (end + 1 < n) return null;
+  let sum = 0;
+  for (let i = end - n + 1; i <= end; i++) sum += candles[i].close;
+  return sum / n;
+}
+
+/** Simple 14-day RSI ending at `end`. */
+export function rsi(candles: Candle[], end: number, n = 14): number | null {
+  if (end < n) return null;
+  let gain = 0;
+  let loss = 0;
+  for (let i = end - n + 1; i <= end; i++) {
+    const d = candles[i].close - candles[i - 1].close;
+    if (d >= 0) gain += d;
+    else loss -= d;
+  }
+  if (loss === 0) return 100;
+  return 100 - 100 / (1 + gain / loss);
+}
+
+export interface BigPicture {
+  trend: Trend;
+  vsMa200Pct: number;
+  /** Months since the price last crossed its 200-day average. */
+  monthsOnSide: number;
+  aboveMa200: boolean;
+  low52: number;
+  high52: number;
+  /** 0 = at the 52-week low, 1 = at the 52-week high. */
+  pos52: number;
+  change1yPct: number;
+}
+
+export function bigPicture(candles: Candle[], end = candles.length - 1): BigPicture {
+  const close = candles[end].close;
+  const ma200 = sma(candles, end, 200) ?? close;
+  const ma50 = sma(candles, end, 50) ?? close;
+  const above = close >= ma200;
+  const trend: Trend = above && ma50 > ma200 ? "up" : !above && ma50 < ma200 ? "down" : "side";
+
+  let days = 0;
+  for (let i = end; i >= 199; i--) {
+    const m = sma(candles, i, 200)!;
+    if (candles[i].close >= m !== above) break;
+    days++;
+  }
+
+  const year = candles.slice(Math.max(0, end - 251), end + 1);
+  const low52 = Math.min(...year.map((c) => c.low));
+  const high52 = Math.max(...year.map((c) => c.high));
+  return {
+    trend,
+    vsMa200Pct: (close / ma200 - 1) * 100,
+    monthsOnSide: Math.floor(days / 21),
+    aboveMa200: above,
+    low52,
+    high52,
+    pos52: high52 > low52 ? (close - low52) / (high52 - low52) : 0.5,
+    change1yPct: (close / year[0].close - 1) * 100,
+  };
+}
+
+/** Check-up for the move on day `i` (compared with the days before it). */
+export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind: MoveKind; checks: Check[] } {
+  const pct = (candles[i].close / candles[i - 1].close - 1) * 100;
+  const avgVol = candles.slice(Math.max(0, i - 20), i).reduce((s, c) => s + c.volume, 0) / Math.min(20, i);
+  const volRatio = candles[i].volume / avgVol;
+  const rsiBefore = rsi(candles, i - 1) ?? 50;
+  const bp = bigPicture(candles, i - 1);
+  const up = pct > 0;
+  const sameDirAsMarket = Math.sign(ctx.marketMovePct) === Math.sign(pct);
+
+  let kind: MoveKind;
+  if (Math.abs(ctx.marketMovePct) >= 1 && sameDirAsMarket && Math.abs(pct) < 2 * Math.abs(ctx.marketMovePct)) kind = "market";
+  else if (up && ctx.shortInterestPct >= 10 && volRatio >= 2 && !ctx.hasNews) kind = "shortCover";
+  else if (up && rsiBefore < 30) kind = "oversoldBounce";
+  else if (!up && rsiBefore > 70 && !ctx.hasNews) kind = "profitTaking";
+  else if (ctx.hasNews && volRatio >= 1.5) kind = "news";
+  else if (up && volRatio >= 1.5 && bp.trend === "up") kind = "trendUp";
+  else if (volRatio < 0.8) kind = "lowVolume";
+  else if (!up && !ctx.hasNews && bp.trend === "up" && volRatio >= 1.5) kind = "profitTaking";
+  else kind = "normal";
+
+  const checks: Check[] = [
+    { key: "volume", value: volRatio, status: volRatio >= 1.5 ? "strong" : volRatio < 0.8 ? "weak" : "neutral" },
+    { key: "news", value: ctx.hasNews, status: ctx.hasNews ? "strong" : "neutral" },
+    { key: "market", value: ctx.marketMovePct, status: Math.abs(ctx.marketMovePct) >= 1 ? "warn" : "neutral" },
+    { key: "trend", value: bp.aboveMa200, status: bp.aboveMa200 ? "strong" : "weak" },
+    { key: "rsi", value: rsiBefore, status: rsiBefore > 70 || rsiBefore < 30 ? "warn" : "neutral" },
+    { key: "short", value: ctx.shortInterestPct, status: ctx.shortInterestPct >= 10 ? "warn" : "neutral" },
+  ];
+  return { kind, checks };
+}

@@ -1,0 +1,9 @@
+// Runs before first paint so the saved theme never flashes the default one.
+export const THEME_KEY = "ant-theme";
+export const UPDOWN_KEY = "ant-updown";
+
+const script = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("${THEME_KEY}");if(t)d.dataset.theme=t;var u=localStorage.getItem("${UPDOWN_KEY}");if(u)d.dataset.updown=u;}catch(e){}})();`;
+
+export function ThemeScript() {
+  return <script dangerouslySetInnerHTML={{ __html: script }} />;
+}
