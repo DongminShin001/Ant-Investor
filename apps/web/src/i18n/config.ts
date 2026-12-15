@@ -1,5 +1,6 @@
 // Supported languages. Add a locale here and a dictionary in ./dictionaries.
-export const LOCALES = ["en", "ko", "zh", "hi"] as const;
+// Chinese and Hindi were built once and removed until we can review them (see ROADMAP).
+export const LOCALES = ["en", "ko"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
@@ -9,8 +10,6 @@ export const hasLocale = (value: string): value is Locale =>
 export const LOCALE_META: Record<Locale, { label: string; intl: string }> = {
   en: { label: "English", intl: "en-US" },
   ko: { label: "한국어", intl: "ko-KR" },
-  zh: { label: "中文", intl: "zh-CN" },
-  hi: { label: "हिन्दी", intl: "hi-IN" },
 };
 
 /** Cookie the proxy reads to remember the chosen language. */

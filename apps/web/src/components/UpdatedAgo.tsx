@@ -1,6 +1,10 @@
 "use client";
 
+import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
+
+/** Data older than this during the week is flagged as possibly out of date. */
+const STALE_HOURS = 72;
 
 function format(iso: string, now: number, intl: string): string {
   const mins = Math.round((new Date(iso).getTime() - now) / 60000);
@@ -10,8 +14,22 @@ function format(iso: string, now: number, intl: string): string {
   return new Date(iso).toLocaleDateString(intl, { month: "short", day: "numeric" });
 }
 
-/** "Delayed · 12 min ago" in the reader's language. Computed after mount so server and client HTML match. */
-export function UpdatedAgo({ iso, intl, prefix }: { iso: string; intl: string; prefix?: string }) {
+/**
+ * "Delayed · 12 min ago" in the reader's language, with a warning when data is stale.
+ * Computed after mount so server and client HTML match. Sample data never warns.
+ */
+export function UpdatedAgo({
+  iso,
+  intl,
+  prefix,
+  staleLabel,
+}: {
+  iso: string;
+  intl: string;
+  prefix?: string;
+  /** Pass to enable the stale warning (real data only). */
+  staleLabel?: string;
+}) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -19,10 +37,13 @@ export function UpdatedAgo({ iso, intl, prefix }: { iso: string; intl: string; p
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
   }, []);
+  const stale = staleLabel && now !== null && now - new Date(iso).getTime() > STALE_HOURS * 3_600_000;
   return (
-    <span className="text-xs text-faint">
+    <span className={`inline-flex items-center gap-1 text-xs ${stale ? "text-up" : "text-faint"}`}>
+      <Clock className="h-3 w-3" aria-hidden />
       {prefix ? `${prefix} · ` : ""}
       {now === null ? "…" : format(iso, now, intl)}
+      {stale ? ` · ${staleLabel}` : ""}
     </span>
   );
 }

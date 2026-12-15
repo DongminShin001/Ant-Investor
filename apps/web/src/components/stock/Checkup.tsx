@@ -1,17 +1,26 @@
+import { Activity, BarChart3, Flame, Globe2, Newspaper, TrendingDown, type LucideIcon } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmt } from "@/i18n/config";
-import type { Check, CheckStatus, MoveKind } from "@/lib/analysis";
+import type { Check, CheckStatus } from "@/lib/analysis";
 import { fmtNum, fmtSignedPct } from "@/lib/format";
-import { KindBadge } from "../Badges";
 
-const STATUS_ICON: Record<CheckStatus, { icon: string; cls: string }> = {
-  strong: { icon: "●", cls: "text-accent" },
-  weak: { icon: "○", cls: "text-faint" },
-  warn: { icon: "▲", cls: "text-up" },
-  neutral: { icon: "–", cls: "text-muted" },
+const CHECK_ICON: Record<Check["key"], LucideIcon> = {
+  volume: BarChart3,
+  news: Newspaper,
+  market: Globe2,
+  trend: Activity,
+  rsi: Flame,
+  short: TrendingDown,
 };
 
-function valueText(c: Check, dict: Dictionary, intl: string): string {
+const STATUS_DOT: Record<CheckStatus, string> = {
+  strong: "bg-accent-bg",
+  weak: "bg-faint",
+  warn: "bg-up",
+  neutral: "bg-border",
+};
+
+export function valueText(c: Check, dict: Dictionary, intl: string): string {
   const v = dict.diag.values;
   switch (c.key) {
     case "volume":
@@ -31,7 +40,7 @@ function valueText(c: Check, dict: Dictionary, intl: string): string {
   }
 }
 
-/** Glossary entry that explains each check. */
+/** Glossary entry that explains each signal. */
 const CHECK_TERM: Record<Check["key"], keyof Dictionary["learn"]["terms"]> = {
   volume: "volume",
   news: "earnings",
@@ -41,44 +50,35 @@ const CHECK_TERM: Record<Check["key"], keyof Dictionary["learn"]["terms"]> = {
   short: "shortCovering",
 };
 
-/** "Today's move check-up": what kind of move, and the signals behind it. */
-export function Checkup({ kind, checks, dict, intl }: { kind: MoveKind; checks: Check[]; dict: Dictionary; intl: string }) {
-  const k = dict.diag.kinds[kind];
+/** The six signals behind today's move, each with a one-tap explanation. */
+export function Checkup({ checks, dict, intl }: { checks: Check[]; dict: Dictionary; intl: string }) {
   return (
-    <section className="rounded-xl border border-border bg-panel p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold">{dict.stock.checkupTitle}</h2>
-        <span className="text-[10px] uppercase tracking-wider text-faint">{dict.common.sample}</span>
-      </div>
+    <section className="rounded-2xl border border-border bg-panel p-5 shadow-card">
+      <h2 className="font-bold">{dict.stock.checkupTitle}</h2>
       <p className="text-xs text-faint">{dict.stock.checkupHint}</p>
-
-      <div className="mt-3 rounded-lg bg-panel-2 p-3">
-        <KindBadge kind={kind} label={k.label} />
-        <p className="mt-2 text-sm leading-relaxed">{k.explain}</p>
-      </div>
-
-      <ul className="mt-3 grid gap-x-4 sm:grid-cols-2">
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {checks.map((c) => {
-          const s = STATUS_ICON[c.status];
+          const Icon = CHECK_ICON[c.key];
           const term = dict.learn.terms[CHECK_TERM[c.key]];
           return (
-            <li key={c.key} className="border-b border-border py-2 last:border-0 sm:[&:nth-last-child(2)]:border-0">
-              <details className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-sm">
-                  <span aria-hidden className={`w-3 text-center ${s.cls}`}>{s.icon}</span>
+            <li key={c.key}>
+              <details className="group rounded-xl bg-panel-2 px-3 py-2.5">
+                <summary className="flex cursor-pointer list-none items-center gap-2.5 text-sm">
+                  <span className="relative">
+                    <Icon className="h-4 w-4 text-muted" aria-hidden />
+                    <span className={`absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full ${STATUS_DOT[c.status]}`} />
+                  </span>
                   <span className="text-muted">{dict.diag.checks[c.key]}</span>
-                  <span className="ml-auto text-right font-medium">{valueText(c, dict, intl)}</span>
-                  <span aria-hidden className="text-faint transition group-open:rotate-90">›</span>
+                  <span className="ml-auto text-right font-semibold">{valueText(c, dict, intl)}</span>
                 </summary>
-                <p className="mt-1 pl-5 text-xs text-faint">
-                  <strong className="text-muted">{term.term}:</strong> {term.short}
+                <p className="mt-2 border-t border-border pt-2 text-xs text-muted">
+                  <strong className="text-foreground">{term.term}.</strong> {term.short}
                 </p>
               </details>
             </li>
           );
         })}
       </ul>
-      <p className="mt-3 text-[11px] text-faint">{dict.common.notAdvice}</p>
     </section>
   );
 }

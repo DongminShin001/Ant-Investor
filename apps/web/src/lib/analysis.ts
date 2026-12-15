@@ -125,3 +125,49 @@ export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind
   ];
   return { kind, checks };
 }
+
+// ---------- Long-term value and company health ----------
+
+export type ValueLevel = "cheap" | "usual" | "pricey";
+
+export interface Fundamentals {
+  pe: number;
+  peAvg5y: number;
+  revenueGrowthPct: number;
+  profitMarginPct: number;
+  debtToEquity: number;
+}
+
+export interface ValueCheck {
+  level: ValueLevel;
+  vsAvg1yPct: number;
+  fromHighPct: number;
+  pe: number;
+  peAvg5y: number;
+}
+
+/** Price compared with the company's own history. Descriptive only, never "buy now". */
+export function valueCheck(candles: Candle[], f: Fundamentals): ValueCheck {
+  const year = candles.slice(-252);
+  const close = candles[candles.length - 1].close;
+  const avg = year.reduce((s, c) => s + c.close, 0) / year.length;
+  const high = Math.max(...year.map((c) => c.high));
+  const peGap = f.pe / f.peAvg5y - 1;
+  const priceGap = close / avg - 1;
+  // Both P/E and price vs average must agree for a non-"usual" label.
+  const level: ValueLevel =
+    peGap <= -0.1 && priceGap <= 0.05 ? "cheap" : peGap >= 0.15 && priceGap >= 0.1 ? "pricey" : "usual";
+  return { level, vsAvg1yPct: priceGap * 100, fromHighPct: (close / high - 1) * 100, pe: f.pe, peAvg5y: f.peAvg5y };
+}
+
+export type HealthStatus = "good" | "ok" | "weak";
+
+export function health(f: Fundamentals) {
+  const grade = (v: number, good: number, ok: number, higherIsBetter = true): HealthStatus =>
+    higherIsBetter ? (v >= good ? "good" : v >= ok ? "ok" : "weak") : v <= good ? "good" : v <= ok ? "ok" : "weak";
+  return {
+    growth: { value: f.revenueGrowthPct, status: grade(f.revenueGrowthPct, 10, 0) },
+    margin: { value: f.profitMarginPct, status: grade(f.profitMarginPct, 15, 5) },
+    debt: { value: f.debtToEquity, status: grade(f.debtToEquity, 0.5, 1.5, false) },
+  };
+}

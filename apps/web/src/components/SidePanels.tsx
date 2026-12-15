@@ -5,10 +5,10 @@ import { SAMPLE_CALENDAR, SAMPLE_MACRO, SAMPLE_MOOD_SCORE } from "@/lib/sample-d
 
 export function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-border bg-panel p-4">
+    <section className="rounded-2xl border border-border bg-panel p-5 shadow-card">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold">{title}</h3>
-        {hint && <span className="text-[10px] uppercase tracking-wider text-faint">{hint}</span>}
+        <h3 className="text-sm font-bold">{title}</h3>
+        {hint && <span className="rounded bg-panel-2 px-1.5 py-0.5 text-[10px] font-medium text-faint">{hint}</span>}
       </div>
       {children}
     </section>
@@ -101,25 +101,12 @@ export function CalendarPanel({ dict, intl }: { dict: Dictionary; intl: string }
 export function TodaysWord({ dict, locale }: { dict: Dictionary; locale: string }) {
   const term = dict.learn.terms.shortCovering;
   return (
-    <Panel title={`🎓 ${dict.home.todaysWord}`}>
+    <Panel title={dict.home.todaysWord}>
       <p className="font-semibold">{term.term}</p>
       <p className="mt-1 text-sm text-muted">{term.short}</p>
       <Link href={`/${locale}/learn`} className="mt-2 inline-block text-xs font-semibold text-accent hover:underline">
-        {dict.home.learnMore} →
+        {dict.home.learnMore}
       </Link>
     </Panel>
-  );
-}
-
-export function ProTeaser({ dict }: { dict: Dictionary }) {
-  return (
-    <section className="rounded-xl border border-accent/30 bg-accent/5 p-4">
-      <h3 className="text-sm font-semibold text-accent">{dict.pro.title}</h3>
-      <ul className="mt-2 space-y-1 text-xs text-muted">
-        {dict.pro.items.map((it) => (
-          <li key={it}>• {it}</li>
-        ))}
-      </ul>
-    </section>
   );
 }

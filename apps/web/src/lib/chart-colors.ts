@@ -34,7 +34,12 @@ export function useChartColors(): ChartColors | null {
     update();
     const obs = new MutationObserver(update);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-updown"] });
-    return () => obs.disconnect();
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", update);
+    return () => {
+      obs.disconnect();
+      mq.removeEventListener("change", update);
+    };
   }, []);
   return colors;
 }

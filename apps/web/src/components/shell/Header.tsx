@@ -1,40 +1,54 @@
+import { Search } from "lucide-react";
 import Link from "next/link";
-import type { Locale } from "@/i18n/config";
+import { LOCALE_META, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { SAMPLE_INDICES } from "@/lib/sample-data";
 import { fmtNum } from "@/lib/format";
-import { LOCALE_META } from "@/i18n/config";
+import { SAMPLE_INDICES, SAMPLE_SEARCH } from "@/lib/sample-data";
 import { Change } from "../Change";
+import { Logo } from "../Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { TopNav, type NavItem } from "./NavLinks";
+import { SearchBox } from "./SearchBox";
 
 export function navItems(locale: Locale, dict: Dictionary): NavItem[] {
   return [
-    { href: `/${locale}`, label: dict.nav.today, icon: "📈" },
-    { href: `/${locale}/learn`, label: dict.nav.learn, icon: "🎓" },
-    { href: `/${locale}/my`, label: dict.nav.myStocks, icon: "⭐", soon: dict.nav.soon },
-    { href: `/${locale}/settings`, label: dict.nav.settings, icon: "⚙️" },
+    { href: `/${locale}`, label: dict.nav.today, icon: "home" },
+    { href: `/${locale}/my`, label: dict.nav.myIndex, icon: "index" },
+    { href: `/${locale}/learn`, label: dict.nav.learn, icon: "learn" },
+    { href: `/${locale}/settings`, label: dict.nav.settings, icon: "settings" },
   ];
 }
 
 export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
-      <div className="bg-accent/10 px-4 py-1 text-center text-[11px] text-accent">{dict.common.sampleBanner}</div>
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
-        <Link href={`/${locale}`} className="flex shrink-0 items-center gap-2">
-          <span aria-hidden className="text-2xl">🐜</span>
-          <span className="leading-tight">
-            <span className="block font-extrabold tracking-tight">{dict.meta.title}</span>
-            <span className="hidden text-[10px] text-muted lg:block">{dict.brand.slogan}</span>
-          </span>
+      <div className="bg-accent-bg/15 px-4 py-1 text-center text-[11px] font-medium text-accent">{dict.common.sampleBanner}</div>
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
+        <Link href={`/${locale}`} className="shrink-0" aria-label={dict.meta.title}>
+          <Logo title={dict.meta.title} slogan={dict.brand.slogan} />
         </Link>
         <TopNav items={navItems(locale, dict)} />
         <div className="ml-auto flex items-center gap-2">
-          <span className="hidden text-[11px] text-faint xl:inline">{dict.common.notRealtime}</span>
+          <div className="hidden lg:block">
+            <SearchBox
+              compact
+              items={SAMPLE_SEARCH}
+              locale={locale}
+              placeholder={`${dict.nav.search}…`}
+              noResults={dict.search.noResults}
+              popular={dict.search.popular}
+            />
+          </div>
+          <Link
+            href={`/${locale}/search`}
+            aria-label={dict.nav.search}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-panel-2 lg:hidden"
+          >
+            <Search className="h-5 w-5" />
+          </Link>
           <LanguageSwitcher locale={locale} label={dict.settings.language} />
           <span
-            className="hidden rounded-full border border-accent/40 px-3 py-1 text-xs font-semibold text-accent sm:inline"
+            className="hidden rounded-lg bg-accent-bg px-3 py-1.5 text-xs font-bold text-on-accent sm:inline"
             title={dict.nav.soon}
           >
             {dict.nav.pro}
@@ -51,12 +65,12 @@ function TickerTape({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const items = [...SAMPLE_INDICES, ...SAMPLE_INDICES];
   const intl = LOCALE_META[locale].intl;
   return (
-    <div className="overflow-hidden border-t border-border bg-panel">
+    <div className="overflow-hidden border-t border-border">
       <div className="tape flex w-max gap-8 px-4 py-1.5 text-xs">
         {items.map((idx, i) => (
           <span key={i} className="flex items-center gap-2 whitespace-nowrap" aria-hidden={i >= SAMPLE_INDICES.length}>
             <span className="text-muted">{dict.sample.indices[idx.key]}</span>
-            <span className="num">{fmtNum(idx.value, intl)}</span>
+            <span className="num font-medium">{fmtNum(idx.value, intl)}</span>
             <Change pct={idx.changePct} />
           </span>
         ))}
@@ -67,9 +81,9 @@ function TickerTape({ locale, dict }: { locale: Locale; dict: Dictionary }) {
 
 export function Footer({ dict }: { dict: Dictionary }) {
   return (
-    <footer className="border-t border-border px-4 pb-24 pt-6 text-xs text-faint md:pb-6">
-      <div className="mx-auto max-w-7xl space-y-2">
-        <p>{dict.footer.disclaimer}</p>
+    <footer className="border-t border-border px-4 pb-24 pt-8 text-xs text-faint md:pb-8">
+      <div className="mx-auto max-w-6xl space-y-2">
+        <p className="max-w-3xl leading-relaxed">{dict.footer.disclaimer}</p>
         <p>
           <a href="https://www.tradingview.com/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
             {dict.footer.charts}

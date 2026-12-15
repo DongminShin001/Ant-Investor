@@ -5,6 +5,7 @@ went up or down today** in one sentence (Easy) or with the full drivers
 (Advanced), next to a market mood, macro and economic-calendar panel.
 
 - **How it works:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Design brief (screens, data, rules):** [docs/DESIGN_BRIEF.md](docs/DESIGN_BRIEF.md)
 - **What we are building, phase by phase:** [ROADMAP.md](ROADMAP.md)
 
 > Not financial advice. For education and entertainment only.

@@ -100,6 +100,23 @@ database, because visitors only read cached results. The one thing that grows is
 web bandwidth on Vercel. Keeping pages light (no heavy images, charts drawn in
 the browser) keeps that low, and ad revenue grows with the same traffic.
 
+## Data accuracy
+
+Trust is the product, so every number and every "why" must be checkable. The rules:
+
+| Area | What we do | Why |
+|---|---|---|
+| Prices | Use split/dividend-adjusted daily closes. Cross-check each close against a second source (FMP vs yfinance during the prototype, later two licensed feeds); if they differ by >0.5%, keep yesterday's data and alert. | A bad split adjustment shows a fake -75% "crash". |
+| Context | Store daily moves of the S&P 500, Nasdaq and the stock's sector ETF (XLK, XLY, ...). | "Market-wide" vs "only this stock" becomes a measurement, not an AI guess. |
+| Events | Earnings calendar and dividend/split dates from Finnhub. | An earnings-day move is labeled as such even if headlines are slow. |
+| Fundamentals | P/E, 5-year P/E average, revenue growth, profit margin, debt/equity from FMP, refreshed after each quarterly report. Shown with the "as of" quarter. | Value check and company health depend on them. |
+| Short interest | FINRA twice-monthly data, always shown with its "as of" date. | It is never real-time; saying so avoids false precision. |
+| News | Keep only headlines where the ticker is the subject (title or first sentence), dedupe near-identical stories, keep source, URL and timestamp. Only news from the 24h before the move counts. | Irrelevant or late news is the main cause of wrong "why" answers. |
+| AI | Temperature 0. Prompt contains the numbers and numbered headlines; each driver must cite a headline ID. A rule check after validation rejects drivers that contradict the numbers (e.g. "heavy volume" when volume < 1x, "market-wide" when the index moved < 0.3%). No headline = "no clear news". | Grounding plus a numeric sanity check catches most made-up reasons. |
+| Move type | Chosen by rules (`analysis.ts`, moving to Python), not by the AI, so the badge is reproducible. The AI only writes the words. | Same inputs always give the same label. |
+| Freshness | Every row stores `as_of`; the UI shows "updated X ago" and a stale warning after 72h. Sentry alerts when the newest data is older than expected. | Old data shown as new is worse than no data. |
+| Feedback | "Report a wrong explanation" writes to a Supabase table; reports are reviewed weekly with 20 random spot-checks, and the accuracy rate is tracked. | Measures whether the rules above work. |
+
 ## Security
 
 - API keys live only in GitHub Actions Secrets and Vercel env vars, never in the repo. See `.env.example` for the list.

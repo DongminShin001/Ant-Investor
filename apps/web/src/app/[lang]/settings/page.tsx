@@ -12,7 +12,8 @@ export default async function SettingsPage() {
   const s = dict.settings;
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6">
-      <h1 className="mb-6 text-2xl font-extrabold tracking-tight">⚙️ {s.title}</h1>
+      <h1 className="mb-5 text-2xl font-extrabold tracking-tight">{s.title}</h1>
+      <div className="rounded-2xl border border-border bg-panel p-5 shadow-card">
       <SettingsForm
         locale={locale}
         labels={{
@@ -25,6 +26,7 @@ export default async function SettingsPage() {
           savedLocally: s.savedLocally,
         }}
       />
+      </div>
     </div>
   );
 }

@@ -3,11 +3,9 @@ import { lang } from "next/root-params";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "./config";
 import { en, type Dictionary } from "./dictionaries/en";
-import { hi } from "./dictionaries/hi";
 import { ko } from "./dictionaries/ko";
-import { zh } from "./dictionaries/zh";
 
-const DICTIONARIES: Record<Locale, Dictionary> = { en, ko, zh, hi };
+const DICTIONARIES: Record<Locale, Dictionary> = { en, ko };
 
 export type { Dictionary };
 

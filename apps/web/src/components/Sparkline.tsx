@@ -1,4 +1,4 @@
-/** Tiny server-rendered trend line for the last ~30 closes. */
+/** Tiny server-rendered trend line for the last ~30 closes, colored by the 30-day direction. */
 export function Sparkline({ values, up }: { values: number[]; up: boolean }) {
   const w = 120;
   const h = 36;
