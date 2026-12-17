@@ -137,16 +137,16 @@ export function PriceChart({
   }, [selected, candles]);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-panel shadow-card">
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-        <div className="flex gap-1" role="group" aria-label="Chart range">
+    <div className="flex flex-col overflow-hidden rounded-3xl border border-border bg-panel">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+        <div className="flex gap-1 rounded-full bg-panel-2 p-1" role="group" aria-label="Chart range">
           {RANGES.map((r) => (
             <button
               key={r.label}
               onClick={() => setRange(r.label)}
               aria-pressed={range === r.label}
-              className={`rounded px-2.5 py-1 text-xs font-semibold transition ${
-                range === r.label ? "bg-panel-2 text-foreground" : "text-muted hover:text-foreground"
+              className={`num min-h-9 rounded-full px-3 text-xs font-bold transition ${
+                range === r.label ? "bg-panel text-foreground" : "text-muted hover:text-foreground"
               }`}
             >
               {r.label}
@@ -155,7 +155,7 @@ export function PriceChart({
         </div>
         <span className="hidden text-xs text-faint sm:inline">{hint}</span>
       </div>
-      <div ref={box} className="h-[300px] w-full sm:h-[460px]" />
+      <div ref={box} className="min-h-[300px] w-full flex-1 sm:min-h-[460px]" />
     </div>
   );
 }

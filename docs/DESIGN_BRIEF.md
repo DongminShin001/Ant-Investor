@@ -73,8 +73,28 @@ without an explanation one tap away.
 
 ### Current tokens (globals.css)
 
-| Token | Dark | Light |
+"Calm weather report" design (Dec 2026). Light is the main look; dark and Ant hill keep their own sets.
+
+| Token | Light | Dark |
 |---|---|---|
+| background | #f3f5f7 | #0e1116 |
+| panel | #ffffff | #171b22 |
+| panel-2 | #eef1f4 | #1f242d |
+| border | #e2e6eb | #2a303a |
+| foreground | #12161c | #e9ecf0 |
+| muted | #3b4450 | #b9c1cb |
+| faint | #5b6573 | #8f99a6 |
+| accent (text) | #7a5200 | #f2b705 |
+| accent-bg (sun yellow) | #f2b705 | #f2b705 |
+| soft / on-soft (chips) | #fff4d1 / #6b4700 | #3a2f10 / #f5cf5a |
+| cream (journal, Pro rows) | #fff9e6 | #2a2412 |
+| ink / on-ink (banner, Pro card) | #12161c / #e9ecf0 | #050608 / #e9ecf0 |
+
+Up/down: light red #c42b25, blue #2160c4, green #067a67; dark red #f2554e, blue #5b9bff, green #2fb38f.
+Fonts (self-hosted from npm): Noto Sans KR for text, Space Grotesk for numbers and tickers (`.num`).
+Icons: lucide (one set, no emoji). Cards are rounded-3xl with a 1px border and no shadow.
+
+---|---|---|
 | background | #0b0e14 | #f4f5f7 |
 | panel | #131823 | #ffffff |
 | panel-2 | #1a2030 | #f0f2f5 |

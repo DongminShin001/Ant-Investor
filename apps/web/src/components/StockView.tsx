@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock } from "lucide-react";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { MoveKind } from "@/lib/analysis";
 import { fmtDay } from "@/lib/format";
@@ -25,6 +26,7 @@ export interface StockViewLabels {
   whyHint: string;
   markersHint: string;
   proLock: string;
+  proHref: string;
   mode: ModeLabels;
   kinds: Record<MoveKind, string>;
 }
@@ -57,10 +59,10 @@ export function StockView({
     <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
       <PriceChart candles={candles} events={events} selected={selected} onSelect={select} intl={intl} hint={labels.markersHint} />
 
-      <section className="flex min-h-0 flex-col rounded-2xl border border-border bg-panel shadow-card">
-        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+      <section className="flex min-h-0 flex-col rounded-3xl border border-border bg-panel">
+        <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">
           <div>
-            <h2 className="font-bold">{labels.whyTitle}</h2>
+            <h2 className="text-lg font-black">{labels.whyTitle}</h2>
             <p className="text-xs text-faint">{labels.whyHint}</p>
           </div>
           <ModeToggle mode={mode} onChange={setMode} labels={labels.mode} />
@@ -82,9 +84,14 @@ export function StockView({
                     <p className="select-none text-sm blur-sm" aria-hidden>
                       {e.easy}
                     </p>
-                    <span className="absolute inset-0 flex items-center justify-center gap-1.5 text-xs font-semibold text-accent">
-                      <Lock className="h-3.5 w-3.5" aria-hidden /> {labels.proLock}
-                    </span>
+                    <Link
+                      href={labels.proHref}
+                      className="absolute inset-0 flex items-center justify-center gap-1.5 text-xs font-bold text-foreground"
+                    >
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-panel px-3 py-1.5">
+                        <Lock className="h-3.5 w-3.5" aria-hidden /> {labels.proLock}
+                      </span>
+                    </Link>
                   </div>
                 ) : (
                   <div className="space-y-2 px-4 pb-3 pt-2">

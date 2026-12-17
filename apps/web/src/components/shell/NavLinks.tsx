@@ -21,7 +21,7 @@ function isActive(pathname: string, href: string) {
 export function TopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <nav className="hidden items-center gap-1 text-sm md:flex">
+    <nav className="hidden items-center gap-1 text-[15px] md:flex">
       {items.map((it) => {
         const active = isActive(pathname, it.href);
         return (
@@ -29,8 +29,8 @@ export function TopNav({ items }: { items: NavItem[] }) {
             key={it.href}
             href={it.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-lg px-3 py-2 font-medium transition ${
-              active ? "bg-panel-2 text-foreground" : "text-muted hover:bg-panel-2/60 hover:text-foreground"
+            className={`rounded-full px-3.5 py-2.5 transition ${
+              active ? "bg-ink font-bold text-on-ink" : "font-medium text-muted hover:bg-panel-2 hover:text-foreground"
             }`}
           >
             {it.label}
@@ -55,11 +55,11 @@ export function BottomTabs({ items }: { items: NavItem[] }) {
               <Link
                 href={it.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium ${
-                  active ? "text-foreground" : "text-faint"
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium ${
+                  active ? "font-bold text-foreground" : "text-faint"
                 }`}
               >
-                <Icon className={`h-5 w-5 ${active ? "text-accent" : ""}`} strokeWidth={active ? 2.4 : 2} aria-hidden />
+                <Icon className={`h-6 w-6 ${active ? "text-foreground" : ""}`} strokeWidth={active ? 2.4 : 2} aria-hidden />
                 {it.label}
               </Link>
             </li>

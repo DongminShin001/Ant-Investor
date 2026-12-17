@@ -25,7 +25,7 @@ export function Logo({ title, slogan }: { title: string; slogan?: string }) {
     <span className="flex items-center gap-2.5">
       <LogoMark />
       <span className="leading-tight">
-        <span className="block text-[15px] font-extrabold tracking-tight">{title}</span>
+        <span className="block text-lg font-black tracking-tight">{title}</span>
         {slogan && <span className="hidden text-[11px] text-muted lg:block">{slogan}</span>}
       </span>
     </span>

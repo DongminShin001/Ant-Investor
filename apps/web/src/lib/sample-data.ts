@@ -209,6 +209,8 @@ function base(b: Built, dict: Dictionary) {
     easy: reason.easy,
     advanced: reason.advanced,
     kind: today.kind,
+    /** Number of news sources behind today's explanation (0 = judged from the numbers). */
+    sources: today.seed.news ? 1 : 0,
     trend: b.big.trend,
     value: valueCheck(b.candles, b.seed.fundamentals).level,
     updatedAt: SAMPLE_UPDATED_AT,
@@ -216,10 +218,7 @@ function base(b: Built, dict: Dictionary) {
 }
 
 export function getSampleCards(dict: Dictionary) {
-  return SEEDS.map((s) => {
-    const b = BUILT.get(s.ticker)!;
-    return { ...base(b, dict), spark: b.candles.slice(-30).map((c) => c.close) };
-  });
+  return SEEDS.map((s) => base(BUILT.get(s.ticker)!, dict));
 }
 
 export type CardData = ReturnType<typeof getSampleCards>[number];
@@ -256,7 +255,11 @@ export const SAMPLE_INDICES = [
   { key: "us10y", value: 4.12, changePct: 0.9 },
   { key: "gold", value: 2715.3, changePct: 0.3 },
   { key: "oil", value: 68.9, changePct: -1.4 },
+  { key: "usdkrw", value: 1455.2, changePct: -0.48 },
 ] as const;
+
+/** The three indices the home page shows; the rest live under "big numbers". */
+export const HOME_INDEX_KEYS = ["sp500", "nasdaq", "usdkrw"] as const;
 
 /** Ticker list for search. */
 export const SAMPLE_SEARCH = SEEDS.map((s) => ({ ticker: s.ticker, name: s.name }));
@@ -285,16 +288,4 @@ export type IndexData = ReturnType<typeof getSampleIndexData>;
 export const SAMPLE_MOOD_SCORE = 64;
 export const SAMPLE_MARKET_TREND = "up" as const;
 
-export const SAMPLE_MACRO = [
-  { key: "cpi", value: "2.7%" },
-  { key: "fed", value: "3.75–4.00%" },
-  { key: "jobs", value: "4.2%" },
-  { key: "t10", value: "4.12%" },
-] as const;
-
-export const SAMPLE_CALENDAR = [
-  { date: "2026-12-15T13:30:00Z", key: "cpi", impact: "high" },
-  { date: "2026-12-16T19:00:00Z", key: "fed", impact: "high" },
-  { date: "2026-12-17T13:30:00Z", key: "claims", impact: "medium" },
-  { date: "2026-12-18T15:00:00Z", key: "sentiment", impact: "low" },
-] as const;
+// Macro numbers, the calendar and the big-picture archive live in market-sample.ts.

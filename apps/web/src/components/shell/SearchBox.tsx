@@ -45,8 +45,8 @@ export function SearchBox({
   };
 
   return (
-    <div className={`relative ${compact ? "w-64" : "w-full"}`}>
-      <div className="flex items-center gap-2 rounded-xl border border-border bg-panel px-3 focus-within:border-accent">
+    <div className={`relative ${compact ? "w-56" : "w-full"}`}>
+      <div className="flex items-center gap-2 rounded-full border border-border bg-panel px-4 focus-within:border-foreground">
         <Search className="h-4 w-4 shrink-0 text-faint" aria-hidden />
         <input
           role="combobox"
@@ -69,7 +69,7 @@ export function SearchBox({
             else if (e.key === "Enter" && results[active]) go(results[active].ticker);
             else if (e.key === "Escape") setOpen(false);
           }}
-          className={`w-full bg-transparent outline-none placeholder:text-faint ${compact ? "h-9 text-sm" : "h-12 text-base"}`}
+          className={`w-full bg-transparent outline-none placeholder:text-faint ${compact ? "h-10 text-sm" : "h-12 text-base"}`}
         />
         {q && (
           <button onClick={() => setQ("")} aria-label="Clear" className="text-faint hover:text-foreground">
@@ -82,7 +82,7 @@ export function SearchBox({
         <div
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-border bg-panel shadow-xl"
+          className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-border bg-panel shadow-xl"
         >
           {!query && <div className="px-3 pt-3 text-xs font-semibold text-faint">{popular}</div>}
           {results.length === 0 ? (
@@ -102,7 +102,7 @@ export function SearchBox({
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel-2 text-[10px] font-bold">
                       {r.ticker.slice(0, 4)}
                     </span>
-                    <span className="font-semibold">{r.ticker}</span>
+                    <span className="num font-bold">{r.ticker}</span>
                     <span className="truncate text-muted">{r.name}</span>
                   </Link>
                 </li>

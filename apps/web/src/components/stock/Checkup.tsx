@@ -53,8 +53,8 @@ const CHECK_TERM: Record<Check["key"], keyof Dictionary["learn"]["terms"]> = {
 /** The six signals behind today's move, each with a one-tap explanation. */
 export function Checkup({ checks, dict, intl }: { checks: Check[]; dict: Dictionary; intl: string }) {
   return (
-    <section className="rounded-2xl border border-border bg-panel p-5 shadow-card">
-      <h2 className="font-bold">{dict.stock.checkupTitle}</h2>
+    <section className="rounded-3xl border border-border bg-panel p-6">
+      <h2 className="text-lg font-black">{dict.stock.checkupTitle}</h2>
       <p className="text-xs text-faint">{dict.stock.checkupHint}</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {checks.map((c) => {
@@ -62,7 +62,7 @@ export function Checkup({ checks, dict, intl }: { checks: Check[]; dict: Diction
           const term = dict.learn.terms[CHECK_TERM[c.key]];
           return (
             <li key={c.key}>
-              <details className="group rounded-xl bg-panel-2 px-3 py-2.5">
+              <details className="group rounded-2xl bg-panel-2 px-4 py-3">
                 <summary className="flex cursor-pointer list-none items-center gap-2.5 text-sm">
                   <span className="relative">
                     <Icon className="h-4 w-4 text-muted" aria-hidden />

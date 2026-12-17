@@ -26,16 +26,16 @@ export function MyIndexTeaser({ data, locale, intl, labels }: { data: IndexData;
     return (
       <Link
         href={`/${locale}/my`}
-        className="group flex items-center gap-4 rounded-2xl border border-accent/30 bg-gradient-to-br from-accent-bg/15 to-panel p-5 shadow-card transition hover:border-accent"
+        className="group flex items-center gap-4 rounded-3xl border border-border bg-cream p-5 transition hover:border-foreground sm:p-6"
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-bg text-on-accent">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-accent-bg">
           <PieChart className="h-6 w-6" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-bold">{labels.ctaTitle}</span>
+          <span className="block text-lg font-black">{labels.ctaTitle}</span>
           <span className="mt-0.5 block text-sm text-muted">{labels.ctaBody}</span>
         </span>
-        <span className="hidden shrink-0 items-center gap-1 rounded-xl bg-accent-bg px-4 py-2 text-sm font-bold text-on-accent sm:flex">
+        <span className="hidden min-h-11 shrink-0 items-center gap-1 rounded-full bg-ink px-5 text-sm font-bold text-on-ink sm:flex">
           {labels.ctaButton} <ArrowRight className="h-4 w-4" />
         </span>
       </Link>
@@ -46,8 +46,8 @@ export function MyIndexTeaser({ data, locale, intl, labels }: { data: IndexData;
   const mine = pctReturn(basketSeries(picked.map((s) => s.closes), start));
   const market = pctReturn(normalize(data.benchmark, start));
   return (
-    <Link href={`/${locale}/my`} className="flex items-center gap-4 rounded-2xl border border-border bg-panel p-5 shadow-card hover:border-faint">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-panel-2 text-accent">
+    <Link href={`/${locale}/my`} className="flex items-center gap-4 rounded-3xl border border-border bg-panel p-5 hover:border-foreground sm:p-6">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-accent-bg">
         <PieChart className="h-6 w-6" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">

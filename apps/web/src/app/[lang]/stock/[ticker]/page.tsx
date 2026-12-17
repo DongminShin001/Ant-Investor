@@ -3,9 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { KindBadge, WeatherBadge } from "@/components/Badges";
+import { KindBadge } from "@/components/Badges";
 import { Change } from "@/components/Change";
-import { TickerAvatar } from "@/components/home/MoverList";
 import { AddToIndexButton } from "@/components/stock/AddToIndexButton";
 import { Checkup } from "@/components/stock/Checkup";
 import { Evidence } from "@/components/stock/Evidence";
@@ -55,44 +54,48 @@ async function StockContent({ ticker }: { ticker: string }) {
   );
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-6">
-      <Link href={`/${locale}`} className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
+    <div className="mx-auto w-full max-w-6xl space-y-7 px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
+      <Link href={`/${locale}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
         <ChevronLeft className="h-4 w-4" aria-hidden /> {dict.nav.today}
       </Link>
 
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <TickerAvatar ticker={s.ticker} />
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{s.name}</h1>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-muted">
-              <span className="font-semibold">{s.ticker}</span>
-              <span>{s.sector}</span>
-              <WeatherBadge trend={s.trend} label={dict.weather[s.trend]} />
-            </div>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="num rounded-md bg-ink px-2.5 py-1 text-[15px] font-bold text-on-ink">{s.ticker}</span>
+            <span className="text-[15px] text-faint">{s.sector}</span>
+          </div>
+          <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-[44px]">{s.name}</h1>
+        </div>
+        <div className="flex flex-col items-start gap-3 sm:items-end">
+          <div className="flex flex-wrap items-baseline gap-3">
+            <span className="num text-4xl font-bold tracking-tight sm:text-5xl">{fmtUsd(s.price, intl)}</span>
+            <span className="text-lg">
+              <Change pct={s.changePct} />
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <UpdatedAgo iso={s.updatedAt} intl={intl} prefix={dict.common.delayed} />
+            <AddToIndexButton
+              ticker={s.ticker}
+              labels={{ add: dict.stock.addToIndex, added: dict.stock.inIndex, full: dict.stock.indexFull }}
+            />
           </div>
         </div>
-        <AddToIndexButton
-          ticker={s.ticker}
-          labels={{ add: dict.stock.addToIndex, added: dict.stock.inIndex, full: dict.stock.indexFull }}
-        />
       </div>
 
-      <div className="flex flex-wrap items-baseline gap-3">
-        <span className="num text-4xl font-bold tracking-tight">{fmtUsd(s.price, intl)}</span>
-        <Change pct={s.changePct} pill />
-        <UpdatedAgo iso={s.updatedAt} intl={intl} prefix={dict.common.delayed} />
-      </div>
+      {/* Long-term weather first */}
+      <BigPictureCard big={s.big} price={s.price} dict={dict} intl={intl} locale={locale} />
 
       {/* Today: what happened, what kind of move, and the evidence */}
-      <section className="space-y-3 rounded-2xl border border-border bg-panel p-5 shadow-card">
+      <section className="space-y-3 rounded-3xl border border-border bg-panel p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-sm font-semibold text-muted">{dict.stock.today}</h2>
+          <h2 className="text-sm font-bold text-faint">{dict.stock.today}</h2>
           <KindBadge kind={s.kind} label={kinds[s.kind]} size="md" />
         </div>
-        <p className="text-lg font-semibold leading-snug sm:text-xl">{s.easy}</p>
-        <p className="text-sm text-muted">{dict.diag.kinds[s.kind].explain}</p>
+        <p className="text-xl font-bold leading-snug sm:text-2xl">{s.easy}</p>
+        <p className="text-[15px] text-muted">{dict.diag.kinds[s.kind].explain}</p>
         <Evidence kind={today.kind} checks={today.checks} headline={today.headline} time={today.time} dict={dict} intl={intl} />
         <p className="text-xs text-faint">{dict.common.notAdvice}</p>
       </section>
@@ -108,15 +111,15 @@ async function StockContent({ ticker }: { ticker: string }) {
           whyHint: dict.stock.whyHint,
           markersHint: dict.stock.markersHint,
           proLock: dict.stock.proLock,
+          proHref: `/${locale}/pro`,
           mode: { easy: dict.common.easy, advanced: dict.common.advanced, viewMode: dict.common.viewMode },
           kinds,
         }}
       />
 
       {/* Long-term view */}
-      <h2 className="pt-4 text-lg font-bold">{dict.stock.longTerm}</h2>
-      <div className="grid gap-4 md:grid-cols-3">
-        <BigPictureCard big={s.big} price={s.price} dict={dict} intl={intl} />
+      <h2 className="pt-2 text-xl font-black tracking-tight sm:text-2xl">{dict.stock.longTerm}</h2>
+      <div className="grid gap-4 md:grid-cols-2">
         <ValueCard v={s.valueCheck} dict={dict} intl={intl} />
         <HealthCard h={s.health} dict={dict} intl={intl} />
       </div>

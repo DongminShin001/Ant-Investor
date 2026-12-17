@@ -1,99 +1,67 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { fmtMarketTime } from "@/lib/format";
-import { SAMPLE_CALENDAR, SAMPLE_MACRO, SAMPLE_MOOD_SCORE } from "@/lib/sample-data";
+import { SAMPLE_CALENDAR, SAMPLE_NUMBERS } from "@/lib/market-sample";
+import { KeyNumbersHome } from "./numbers/KeyNumbersHome";
+import { LocalDay, LocalTime } from "./LocalTime";
+import { Chip, MoreLink } from "./ui";
 
-export function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+export function Panel({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-panel p-5 shadow-card">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-bold">{title}</h3>
-        {hint && <span className="rounded bg-panel-2 px-1.5 py-0.5 text-[10px] font-medium text-faint">{hint}</span>}
+    <section className="space-y-4 rounded-3xl border border-border bg-panel p-6">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-[17px] font-bold">{title}</h3>
+        {action}
       </div>
       {children}
     </section>
   );
 }
 
-export function MoodMeter({ dict }: { dict: Dictionary }) {
-  const score = SAMPLE_MOOD_SCORE;
-  // Semicircle gauge: score 0..100 maps to angle 180°..0°.
-  const angle = Math.PI * (1 - score / 100);
-  const [cx, cy, r] = [100, 100, 80];
-  const nx = cx + Math.cos(angle) * (r - 14);
-  const ny = cy - Math.sin(angle) * (r - 14);
+/** Pinned "big numbers to know" (up to 4, chosen on /numbers). */
+export function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string }) {
+  const items = SAMPLE_NUMBERS.map((n) => ({
+    key: n.key,
+    name: dict.sample.macro[n.key].name,
+    note: dict.sample.macro[n.key].note,
+    value: n.value,
+  }));
   return (
-    <Panel title={dict.mood.title} hint={dict.common.sample}>
-      <svg viewBox="0 0 200 112" className="mx-auto w-full max-w-[220px]" role="img" aria-label={`${score}/100 ${dict.sample.moodLabel}`}>
-        <defs>
-          <linearGradient id="mood" x1="0" x2="1">
-            <stop offset="0%" stopColor="var(--down)" />
-            <stop offset="50%" stopColor="var(--accent)" />
-            <stop offset="100%" stopColor="var(--up)" />
-          </linearGradient>
-        </defs>
-        <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="url(#mood)" strokeWidth={12} strokeLinecap="round" />
-        <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="var(--foreground)" strokeWidth={3} strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r={5} fill="var(--foreground)" />
-      </svg>
-      <div className="-mt-1 text-center">
-        <div className="num text-3xl font-bold">{score}</div>
-        <div className="text-sm font-semibold text-accent">{dict.sample.moodLabel}</div>
-        <div className="mt-2 flex justify-between gap-1 text-[10px] text-faint">
-          {dict.mood.steps.map((s) => (
-            <span key={s}>{s}</span>
-          ))}
-        </div>
-        <p className="mt-3 text-left text-xs text-muted">{dict.mood.about}</p>
-      </div>
+    <Panel title={dict.macro.title} action={<MoreLink href={`/${locale}/numbers`}>{dict.home2.numbersMore}</MoreLink>}>
+      <KeyNumbersHome items={items} />
     </Panel>
   );
 }
 
-export function MacroPanel({ dict }: { dict: Dictionary }) {
+const IMPACT_TONE = { high: "alert", medium: "soft", low: "neutral" } as const;
+
+/** This week's releases, in the reader's time zone, each linking to its result page. */
+export function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; intl: string; locale: string }) {
   return (
-    <Panel title={dict.macro.title} hint={dict.common.sample}>
-      <ul className="space-y-3">
-        {SAMPLE_MACRO.map((m) => (
-          <li key={m.key}>
-            <div className="flex items-baseline justify-between gap-2 text-sm">
-              <span className="text-muted">{dict.sample.macro[m.key].name}</span>
-              <span className="num shrink-0 font-semibold">{m.value}</span>
-            </div>
-            <p className="text-xs text-faint">{dict.sample.macro[m.key].note}</p>
+    <Panel title={dict.calendar.title}>
+      <ul className="space-y-1">
+        {SAMPLE_CALENDAR.map((e) => (
+          <li key={e.key}>
+            <Link href={`/${locale}/calendar/${e.key}`} className="flex items-center gap-3.5 rounded-2xl py-2 hover:bg-panel-2/60">
+              <span
+                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
+                  e.impact === "high" ? "bg-ink text-on-ink" : "bg-panel-2"
+                }`}
+              >
+                <LocalDay iso={e.date} intl={intl} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-medium">{dict.sample.calendar[e.key]}</span>
+                <span className="block text-xs text-faint">
+                  <LocalTime iso={e.date} intl={intl} nyLabel={dict.time.ny} withDay={false} />
+                </span>
+              </span>
+              <Chip tone={IMPACT_TONE[e.impact]}>{dict.calendar.impact[e.impact]}</Chip>
+            </Link>
           </li>
         ))}
       </ul>
-    </Panel>
-  );
-}
-
-const IMPACT_STYLE = {
-  high: "bg-up-soft text-up",
-  medium: "bg-accent/15 text-accent",
-  low: "bg-panel-2 text-muted",
-};
-
-export function CalendarPanel({ dict, intl }: { dict: Dictionary; intl: string }) {
-  return (
-    <Panel title={dict.calendar.title} hint={dict.common.sample}>
-      <ul className="divide-y divide-border">
-        {SAMPLE_CALENDAR.map((e) => {
-          const t = fmtMarketTime(e.date, intl);
-          return (
-            <li key={e.key} className="flex items-center gap-3 py-2 text-sm first:pt-0 last:pb-0">
-              <div className="w-16 shrink-0 text-xs">
-                <div className="font-semibold">{t.day}</div>
-                <div className="text-faint">{t.time}</div>
-              </div>
-              <span className="flex-1">{dict.sample.calendar[e.key]}</span>
-              <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${IMPACT_STYLE[e.impact]}`}>
-                {dict.calendar.impact[e.impact]}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <p className="text-xs text-faint">{dict.time.note}</p>
     </Panel>
   );
 }
@@ -101,12 +69,32 @@ export function CalendarPanel({ dict, intl }: { dict: Dictionary; intl: string }
 export function TodaysWord({ dict, locale }: { dict: Dictionary; locale: string }) {
   const term = dict.learn.terms.shortCovering;
   return (
-    <Panel title={dict.home.todaysWord}>
-      <p className="font-semibold">{term.term}</p>
-      <p className="mt-1 text-sm text-muted">{term.short}</p>
-      <Link href={`/${locale}/learn`} className="mt-2 inline-block text-xs font-semibold text-accent hover:underline">
-        {dict.home.learnMore}
+    <section className="space-y-2.5 rounded-3xl border border-border bg-panel p-6">
+      <span className="text-sm font-bold text-accent">{dict.home.todaysWord}</span>
+      <h3 className="text-2xl font-black">{term.term}</h3>
+      <p className="text-[15px] leading-relaxed text-muted">{term.short}</p>
+      <Link href={`/${locale}/learn#shortCovering`} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold">
+        {dict.home.learnMore} <ArrowRight className="h-4 w-4" aria-hidden />
       </Link>
-    </Panel>
+    </section>
+  );
+}
+
+export function ProCard({ dict, locale }: { dict: Dictionary; locale: string }) {
+  return (
+    <Link href={`/${locale}/pro`} className="block space-y-4 rounded-3xl bg-ink p-7 text-on-ink">
+      <span className="flex items-center gap-2.5 text-sm font-bold text-accent-bg">
+        <span className="h-3 w-3 rounded-full bg-accent-bg" aria-hidden />
+        {dict.pro.title}
+      </span>
+      <ul className="space-y-2.5 text-[15px] leading-snug">
+        {dict.pro.items.map((it) => (
+          <li key={it}>{it}</li>
+        ))}
+      </ul>
+      <span className="inline-flex items-center gap-1 text-sm font-bold text-accent-bg">
+        {dict.home2.proCta} <ArrowRight className="h-4 w-4" aria-hidden />
+      </span>
+    </Link>
   );
 }

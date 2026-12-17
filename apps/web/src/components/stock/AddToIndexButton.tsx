@@ -19,8 +19,8 @@ export function AddToIndexButton({
       <button
         onClick={() => setFull(!toggleInIndex(tickers, ticker))}
         aria-pressed={inIndex}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition ${
-          inIndex ? "border border-border bg-panel text-foreground" : "bg-accent-bg text-on-accent hover:opacity-90"
+        className={`inline-flex min-h-12 items-center gap-1.5 rounded-2xl px-5 text-[15px] font-bold transition ${
+          inIndex ? "border border-border bg-panel text-foreground" : "bg-ink text-on-ink hover:opacity-90"
         }`}
       >
         {inIndex ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

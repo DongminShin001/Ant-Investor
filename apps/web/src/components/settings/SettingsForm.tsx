@@ -10,9 +10,9 @@ type Theme = "system" | "light" | "dark" | "warm";
 type UpDown = "auto" | "red" | "green";
 
 const SWATCH: Record<Theme, [string, string, string]> = {
-  system: ["#f4f5f7", "#0b0e14", "#f5b041"],
-  light: ["#f4f5f7", "#ffffff", "#f5b041"],
-  dark: ["#0b0e14", "#1a2030", "#f5b041"],
+  system: ["#f3f5f7", "#0e1116", "#f2b705"],
+  light: ["#f3f5f7", "#ffffff", "#f2b705"],
+  dark: ["#0e1116", "#1f242d", "#f2b705"],
   warm: ["#15110d", "#2a221b", "#f0a640"],
 };
 
@@ -74,7 +74,7 @@ export function SettingsForm({ locale, labels }: { locale: Locale; labels: Setti
   };
 
   const option = (active: boolean) =>
-    `min-h-11 rounded-xl border p-3 text-left text-sm font-medium transition ${active ? "border-accent bg-accent-bg/10" : "border-border bg-panel hover:border-faint"}`;
+    `min-h-12 rounded-2xl border p-3 text-left text-sm font-medium transition ${active ? "border-foreground bg-panel font-bold ring-1 ring-foreground" : "border-border bg-panel hover:border-foreground"}`;
 
   return (
     <div className="space-y-8">
@@ -101,7 +101,7 @@ export function SettingsForm({ locale, labels }: { locale: Locale; labels: Setti
           {(["auto", "red", "green"] as const).map((u) => (
             <button key={u} onClick={() => pickUpdown(u)} className={option(updown === u)} aria-pressed={updown === u}>
               <span className="mr-2 inline-flex gap-0.5 align-middle" aria-hidden>
-                {(u === "red" ? ["#f23645", "#3d85ff"] : u === "green" ? ["#12a88f", "#f23645"] : ["#9aa3b5", "#9aa3b5"]).map((c, i) => (
+                {(u === "red" ? ["#c42b25", "#2160c4"] : u === "green" ? ["#067a67", "#c42b25"] : ["#9aa3b5", "#9aa3b5"]).map((c, i) => (
                   <span key={i} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />
                 ))}
               </span>

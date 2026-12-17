@@ -21,7 +21,7 @@ export function LanguageSwitcher({ locale, label }: { locale: Locale; label: str
   const pathname = usePathname();
   const router = useRouter();
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-lg border border-border p-0.5 text-xs">
+    <div role="radiogroup" aria-label={label} className="flex rounded-full border border-border p-1 text-xs">
       {LOCALES.map((l) => (
         <button
           key={l}
@@ -32,7 +32,7 @@ export function LanguageSwitcher({ locale, label }: { locale: Locale; label: str
             rememberLocale(l);
             router.push(switchLocalePath(pathname, l));
           }}
-          className={`min-w-8 rounded-md px-2 py-1 font-semibold ${l === locale ? "bg-panel-2 text-foreground" : "text-faint hover:text-foreground"}`}
+          className={`min-h-8 min-w-9 rounded-full px-2.5 font-bold ${l === locale ? "bg-ink text-on-ink" : "text-faint hover:text-foreground"}`}
         >
           {SHORT[l]}
         </button>

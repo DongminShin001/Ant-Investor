@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { NumbersTable } from "@/components/numbers/NumbersTable";
+import { Page, PageTitle } from "@/components/ui";
+import { LOCALE_META } from "@/i18n/config";
+import { getI18n } from "@/i18n/dictionaries";
+import { SAMPLE_NUMBERS } from "@/lib/market-sample";
+import { SAMPLE_INDICES } from "@/lib/sample-data";
+import { Change } from "@/components/Change";
+import { fmtNum } from "@/lib/format";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n();
+  return { title: dict.numbers.title };
+}
+
+export default async function NumbersPage() {
+  const { locale, dict } = await getI18n();
+  const intl = LOCALE_META[locale].intl;
+  const n = dict.numbers;
+  return (
+    <Page>
+      <PageTitle title={n.title} intro={n.intro} />
+
+      {/* Every index (the home page shows only three). */}
+      <section className="space-y-3" aria-label={dict.home2.indicesTitle}>
+        <p className="text-sm text-faint">{dict.home2.indicesTitle}</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          {SAMPLE_INDICES.map((i) => (
+            <div key={i.key} className="space-y-1 rounded-2xl border border-border bg-panel px-4 py-3">
+              <div className="text-xs text-faint">{dict.sample.indices[i.key]}</div>
+              <div className="num font-semibold">{fmtNum(i.value, intl)}</div>
+              <div className="text-sm">
+                <Change pct={i.changePct} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <NumbersTable
+        numbers={SAMPLE_NUMBERS}
+        locale={locale}
+        intl={intl}
+        labels={{
+          categories: n.categories,
+          cols: n.cols,
+          pinnedCount: n.pinnedCount,
+          pin: n.pin,
+          unpin: n.unpin,
+          full: n.full,
+          daily: n.daily,
+          ny: dict.time.ny,
+          names: dict.sample.macro,
+        }}
+      />
+      <p className="text-xs text-faint">
+        {dict.common.sample} · {dict.time.note}
+      </p>
+    </Page>
+  );
+}

@@ -1,57 +1,66 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmtUsd } from "@/lib/format";
 import type { CardData } from "@/lib/sample-data";
-import { KindBadge, WeatherIcon } from "../Badges";
+import { KindBadge, WeatherBadge } from "../Badges";
 import { Change } from "../Change";
-import { Sparkline } from "../Sparkline";
+import { Card, SectionTitle } from "../ui";
 
 export function TickerAvatar({ ticker }: { ticker: string }) {
   return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-panel-2 text-[11px] font-bold tracking-tight">
+    <span className="num flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel-2 text-[11px] font-bold tracking-tight">
       {ticker.slice(0, 4)}
     </span>
   );
 }
 
-/** Today's movers as a calm list: one row per stock, the "why" right under the name. */
+/**
+ * Today's movers: name, price, and "why" with its long-term weather and sources.
+ * No daily sparkline on purpose: the long-term weather replaces the daily chart.
+ */
 export function MoverList({ stocks, dict, locale, intl }: { stocks: CardData[]; dict: Dictionary; locale: string; intl: string }) {
   const sorted = [...stocks].sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
+  const h = dict.home2;
   return (
-    <section className="rounded-2xl border border-border bg-panel shadow-card">
-      <div className="flex items-baseline justify-between px-4 pb-2 pt-4 sm:px-5">
-        <h2 className="text-lg font-bold">{dict.home.moversTitle}</h2>
-        <span className="text-xs text-faint">{dict.home.moversHint}</span>
+    <Card className="space-y-4 p-5 sm:p-8">
+      <SectionTitle title={dict.home.moversTitle} sub={h.moversSub} />
+      <div className="hidden grid-cols-[minmax(0,24fr)_minmax(0,18fr)_minmax(0,58fr)_16px] gap-4 border-b border-border pb-3 text-sm text-faint md:grid">
+        <span>{dict.home.moversHint}</span>
+        <span className="text-right">{dict.stock.today}</span>
+        <span className="pl-2">{dict.stock.whyTitle}</span>
+        <span />
       </div>
       <ul className="divide-y divide-border">
         {sorted.map((s) => (
           <li key={s.ticker}>
-            <Link href={`/${locale}/stock/${s.ticker}`} className="group flex gap-3 px-4 py-3.5 transition hover:bg-panel-2/60 sm:px-5">
-              <TickerAvatar ticker={s.ticker} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-semibold">{s.name}</span>
-                  <span className="text-xs text-faint">{s.ticker}</span>
-                  <WeatherIcon trend={s.trend} className="h-3.5 w-3.5" />
-                </div>
-                <p className="mt-0.5 line-clamp-2 text-sm text-muted">{s.easy}</p>
-                <div className="mt-1.5">
+            <Link
+              href={`/${locale}/stock/${s.ticker}`}
+              className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-4 md:grid-cols-[minmax(0,24fr)_minmax(0,18fr)_minmax(0,58fr)_16px] md:items-center"
+            >
+              <span className="flex min-w-0 flex-col">
+                <span className="num text-[17px] font-bold">{s.ticker}</span>
+                <span className="truncate text-sm text-faint">{s.name}</span>
+              </span>
+              <span className="flex flex-col items-end">
+                <span className="num font-semibold">{fmtUsd(s.price, intl)}</span>
+                <Change pct={s.changePct} />
+              </span>
+              <span className="col-span-2 flex min-w-0 flex-col gap-1.5 md:col-span-1 md:pl-2">
+                <span className="flex flex-wrap gap-1.5">
                   <KindBadge kind={s.kind} label={dict.diag.kinds[s.kind].label} />
-                </div>
-              </div>
-              <div className="hidden self-center md:block">
-                <Sparkline values={s.spark} up={s.spark[s.spark.length - 1] >= s.spark[0]} />
-              </div>
-              <div className="flex shrink-0 flex-col items-end justify-center gap-1">
-                <span className="num text-sm font-semibold">{fmtUsd(s.price, intl)}</span>
-                <Change pct={s.changePct} pill />
-              </div>
-              <ChevronRight className="hidden h-4 w-4 self-center text-faint group-hover:text-muted sm:block" aria-hidden />
+                  <WeatherBadge trend={s.trend} label={fmt(h.longWeather, { w: dict.weather[s.trend] })} />
+                </span>
+                <span className="text-[15px] leading-snug">{s.easy}</span>
+                <span className="text-xs text-faint">{s.sources > 0 ? fmt(h.sources, { n: s.sources }) : h.noNewsSource}</span>
+              </span>
+              <ChevronRight className="hidden h-4 w-4 text-faint group-hover:text-foreground md:block" aria-hidden />
             </Link>
           </li>
         ))}
       </ul>
-    </section>
+      <p className="text-xs text-faint">{dict.common.notAdvice}</p>
+    </Card>
   );
 }

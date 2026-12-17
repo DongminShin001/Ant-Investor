@@ -35,8 +35,8 @@ export function Evidence({
 }) {
   const e = dict.stock.evidence;
   return (
-    <details className="group rounded-xl border border-border" open={defaultOpen}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold">
+    <details className="group rounded-2xl border border-border" open={defaultOpen}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold">
         {e.title}
         <ChevronDown className="h-4 w-4 text-faint transition group-open:rotate-180" aria-hidden />
       </summary>
