@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import { BottomTabs } from "@/components/shell/NavLinks";
 import { Footer, Header, navItems } from "@/components/shell/Header";
 import { ThemeScript } from "@/components/shell/ThemeScript";
@@ -7,9 +6,7 @@ import { LOCALES, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import "../globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-num" });
-// Korean uses the system font (Apple SD Gothic Neo / Malgun Gothic / Noto Sans KR).
+// Fonts are self-hosted from npm (see globals.css): Noto Sans KR for text, Space Grotesk for numbers.
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -26,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f5f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0e14" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1116" },
   ],
   viewportFit: "cover",
 };
@@ -37,7 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${mono.variable} h-full antialiased`}
+      className="h-full antialiased"
       suppressHydrationWarning
     >
       <head>

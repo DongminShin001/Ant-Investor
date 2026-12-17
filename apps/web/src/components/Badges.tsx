@@ -15,7 +15,7 @@ import {
 import type { MoveKind, Trend, ValueLevel } from "@/lib/analysis";
 
 export const WEATHER_ICON: Record<Trend, LucideIcon> = { up: Sun, side: CloudSun, down: CloudRain };
-const WEATHER_TONE: Record<Trend, string> = { up: "text-accent", side: "text-muted", down: "text-down" };
+const WEATHER_TONE: Record<Trend, string> = { up: "text-accent-bg", side: "text-faint", down: "text-down" };
 
 export function WeatherIcon({ trend, className = "h-4 w-4" }: { trend: Trend; className?: string }) {
   const Icon = WEATHER_ICON[trend];
@@ -25,7 +25,7 @@ export function WeatherIcon({ trend, className = "h-4 w-4" }: { trend: Trend; cl
 /** Long-term trend shown as weather: sunny = uptrend, cloudy = sideways, rainy = downtrend. */
 export function WeatherBadge({ trend, label }: { trend: Trend; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-panel-2 px-2 py-0.5 text-xs font-medium text-muted">
+    <span className="inline-flex items-center gap-1 rounded-md bg-panel-2 px-2 py-0.5 text-xs font-medium text-muted">
       <WeatherIcon trend={trend} className="h-3.5 w-3.5" />
       {label}
     </span>
@@ -33,7 +33,7 @@ export function WeatherBadge({ trend, label }: { trend: Trend; label: string }) 
 }
 
 const KIND: Record<MoveKind, { icon: LucideIcon; cls: string }> = {
-  news: { icon: Newspaper, cls: "bg-accent-bg/15 text-accent" },
+  news: { icon: Newspaper, cls: "bg-soft text-on-soft" },
   shortCover: { icon: Zap, cls: "bg-up-soft text-up" },
   oversoldBounce: { icon: RotateCcw, cls: "bg-up-soft text-up" },
   trendUp: { icon: Rocket, cls: "bg-up-soft text-up" },
@@ -48,7 +48,7 @@ export function KindBadge({ kind, label, size = "sm" }: { kind: MoveKind; label:
   const { icon: Icon, cls } = KIND[kind];
   const sz = size === "md" ? "px-2.5 py-1 text-sm" : "px-2 py-0.5 text-xs";
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md font-semibold ${sz} ${cls}`}>
+    <span className={`inline-flex items-center gap-1 rounded-md font-bold ${sz} ${cls}`}>
       <Icon className={size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden />
       {label}
     </span>

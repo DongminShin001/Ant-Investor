@@ -1,67 +1,95 @@
 @import "tailwindcss";
+@import "@fontsource-variable/noto-sans-kr";
+@import "@fontsource-variable/space-grotesk";
 
-/* Themes: no data-theme = follow the device (light or dark).
+/* "Calm weather report" design.
+   Themes: no data-theme = follow the device (light or dark).
    <html data-theme="light|dark|warm"> forces one.
    Up/down: Korean shows rises in red, English in green; <html data-updown="red|green"> overrides.
-   The canvas chart reads these variables at runtime (src/lib/chart-colors.ts).
-   All text colors meet WCAG AA (4.5:1) on their panel color. */
+   The canvas chart reads these variables at runtime (src/lib/chart-colors.ts), so keep them as #rrggbb.
+   All text colors meet WCAG AA (4.5:1) on their panel color.
+   "ink" is the dark card used for the banner, the Pro card and the storm banner. */
 
 :root {
   /* Light */
-  --red: #d01f2f;
-  --blue: #1d5fd8;
+  --red: #c42b25;
+  --blue: #2160c4;
   --green: #067a67;
-  --background: #f4f5f7;
+  --background: #f3f5f7;
   --panel: #ffffff;
-  --panel-2: #f0f2f5;
-  --border: #e3e6eb;
-  --foreground: #111827;
-  --muted: #4b5563;
-  --faint: #646c7e;
-  --accent: #9a5c00;
-  --accent-bg: #f5b041;
-  --on-accent: #1a1203;
-  --grid: #f0f2f5;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --panel-2: #eef1f4;
+  --border: #e2e6eb;
+  --foreground: #12161c;
+  --muted: #3b4450;
+  --faint: #5b6573;
+  --ghost: #b8c1cc;
+  --accent: #7a5200;
+  --accent-bg: #f2b705;
+  --on-accent: #12161c;
+  --soft: #fff4d1;
+  --on-soft: #6b4700;
+  --cream: #fff9e6;
+  --ink: #12161c;
+  --on-ink: #e9ecf0;
+  --ink-muted: #b9c1cb;
+  --ink-line: #2b323c;
+  --grid: #eef1f4;
+  --shadow: none;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) {
-    --red: #f23645;
-    --blue: #3d85ff;
-    --green: #12a88f;
-    --background: #0b0e14;
-    --panel: #131823;
-    --panel-2: #1a2030;
-    --border: #232a3a;
-    --foreground: #e8ebf1;
-    --muted: #a3abbd;
-    --faint: #7d869b;
-    --accent: #f5b041;
-    --accent-bg: #f5b041;
-    --on-accent: #1a1203;
-    --grid: #1a2030;
+    --red: #f2554e;
+    --blue: #5b9bff;
+    --green: #2fb38f;
+    --background: #0e1116;
+    --panel: #171b22;
+    --panel-2: #1f242d;
+    --border: #2a303a;
+    --foreground: #e9ecf0;
+    --muted: #b9c1cb;
+    --faint: #8f99a6;
+    --ghost: #4a5260;
+    --accent: #f2b705;
+    --accent-bg: #f2b705;
+    --on-accent: #12161c;
+    --soft: #3a2f10;
+    --on-soft: #f5cf5a;
+    --cream: #2a2412;
+    --ink: #050608;
+    --on-ink: #e9ecf0;
+    --ink-muted: #a9b2be;
+    --ink-line: #22272f;
+    --grid: #1f242d;
     --shadow: none;
     color-scheme: dark;
   }
 }
 
 html[data-theme="dark"] {
-  --red: #f23645;
-  --blue: #3d85ff;
-  --green: #12a88f;
-  --background: #0b0e14;
-  --panel: #131823;
-  --panel-2: #1a2030;
-  --border: #232a3a;
-  --foreground: #e8ebf1;
-  --muted: #a3abbd;
-  --faint: #7d869b;
-  --accent: #f5b041;
-  --accent-bg: #f5b041;
-  --on-accent: #1a1203;
-  --grid: #1a2030;
+  --red: #f2554e;
+  --blue: #5b9bff;
+  --green: #2fb38f;
+  --background: #0e1116;
+  --panel: #171b22;
+  --panel-2: #1f242d;
+  --border: #2a303a;
+  --foreground: #e9ecf0;
+  --muted: #b9c1cb;
+  --faint: #8f99a6;
+  --ghost: #4a5260;
+  --accent: #f2b705;
+  --accent-bg: #f2b705;
+  --on-accent: #12161c;
+  --soft: #3a2f10;
+  --on-soft: #f5cf5a;
+  --cream: #2a2412;
+  --ink: #050608;
+  --on-ink: #e9ecf0;
+  --ink-muted: #a9b2be;
+  --ink-line: #22272f;
+  --grid: #1f242d;
   --shadow: none;
   color-scheme: dark;
 }
@@ -76,10 +104,18 @@ html[data-theme="warm"] {
   --border: #3a2f25;
   --foreground: #f3ead9;
   --muted: #c4b59c;
-  --faint: #9a8b74;
+  --faint: #a8987f;
+  --ghost: #574a3c;
   --accent: #f0a640;
   --accent-bg: #f0a640;
   --on-accent: #1a1203;
+  --soft: #3d2b14;
+  --on-soft: #f5c477;
+  --cream: #2b2116;
+  --ink: #0d0a07;
+  --on-ink: #f3ead9;
+  --ink-muted: #c4b59c;
+  --ink-line: #2a221b;
   --grid: #2a221b;
   --shadow: none;
   color-scheme: dark;
@@ -111,15 +147,22 @@ html[data-updown="green"] {
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
+  --color-ghost: var(--ghost);
   --color-accent: var(--accent);
   --color-accent-bg: var(--accent-bg);
   --color-on-accent: var(--on-accent);
+  --color-soft: var(--soft);
+  --color-on-soft: var(--on-soft);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-line: var(--ink-line);
   --color-up: var(--up);
   --color-down: var(--down);
   --shadow-card: var(--shadow);
-  --font-sans: var(--font-inter), -apple-system, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR",
-    sans-serif;
-  --font-mono: var(--font-mono-num), ui-monospace, monospace;
+  --font-sans: "Noto Sans KR Variable", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "Space Grotesk Variable", "Noto Sans KR Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -133,6 +176,14 @@ body {
   word-break: keep-all;
 }
 
+h1,
+h2,
+h3,
+p {
+  text-wrap: pretty;
+}
+
+/* Prices, percents, tickers. */
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -142,28 +193,14 @@ body {
 .bg-up-soft {
   background: color-mix(in srgb, var(--up) 12%, transparent);
 }
+.text-alert {
+  color: var(--red);
+}
+.bg-alert-soft {
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+}
 .bg-down-soft {
   background: color-mix(in srgb, var(--down) 12%, transparent);
-}
-
-@keyframes tape {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.tape {
-  animation: tape 50s linear infinite;
-}
-.tape:hover {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tape {
-    animation: none;
-  }
 }
 
 /* Hide scrollbars on horizontal chip rows. */

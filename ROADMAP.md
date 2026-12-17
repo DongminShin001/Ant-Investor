@@ -61,6 +61,16 @@ investment advice in most countries).
 - [x] Design pass from `docs/DESIGN_BRIEF.md`: one icon set (lucide), simpler home, loading/error/stale states, logo, AA contrast, bigger chart markers
 - [x] **My index**: build your own mini S&P 500 (equal weight), compare with the S&P 500, monthly-buying (DCA) simulator; free up to 5 stocks, saved on the device until sign-in
 - [x] Value check (price vs its own history and P/E) and company health (growth, margin, debt) on the stock page, sample fundamentals for now
+- [x] "Calm weather report" redesign (light-first palette, Noto Sans KR + Space Grotesk, self-hosted): market weather hero, 3 home indices (S&P 500, Nasdaq, USD/KRW), movers with long-term weather and sources instead of sparklines, ticker tape removed
+- [x] Big moves page (`/big-moves`): what happened, distance from the peak, past S&P 500 drops and recovery times, questions to ask, your own reasons; on big days the home page shows a banner instead of a separate tab
+- [x] Big picture archive (`/big-picture`): this week day by day, last week, month by month, year by year (sample data except past yearly returns)
+- [x] Big numbers page (`/numbers`): every macro number by category, star up to 4 to show on home (saved on the device)
+- [x] Calendar event pages (`/calendar/[event]`): upcoming / released / delayed states, expected vs actual, last release and market reaction, linked number
+- [x] Times in the reader's own time zone with New York time next to it
+- [x] "How we decide the weather" page (`/weather`), linked from every weather label
+- [x] My stocks (`/my`): weather first, returns in won for Korean readers, "why I bought" journal per stock (saved on the device)
+- [x] Sign-up flow on the device (`/start`): pick from the most-held US stocks, write why you bought, done (no account yet)
+- [x] Ant Pro plan page (`/pro`), marked "coming soon" (payments stay in Phase 4)
 - [ ] Supabase Auth (sign-in), so My index syncs across devices
 - [ ] Side panel: Ant Mood Meter, macro, economic calendar
 - [ ] Disclaimer page and Terms of Service
@@ -111,3 +121,10 @@ investment advice in most countries).
   - Added value check and company health; they need fundamentals (FMP) in the pipeline.
   - Added data-accuracy work to Phase 2 so explanations can be trusted before launch.
   - Done: sources & evidence UI, ticker search, design pass (icons, simpler home, states, logo, contrast). Theme now follows the device by default.
+- 2026-12-16: "Calm weather report" redesign from the Claude Design canvas.
+  - Replaced the dark trading-style look with a calm light-first design (dark and Ant hill themes kept). Fonts are now self-hosted from npm, so builds no longer need Google Fonts.
+  - Removed the scrolling index tape and the home sparklines: they invite daily chart watching, the opposite of our slogan. The home shows three indices; the rest moved to `/numbers`.
+  - Added big moves, the big-picture archive, the numbers page, calendar event pages, the weather rules page, local times and won returns: users said the schedule, numbers and "this week" blocks should connect and go deeper one tap away, while the home page stays simple.
+  - Added the investing journal and the device-only sign-up flow: writing down why you bought, and seeing it again on big-move days, is the main reason to come back (retention before sign-in exists).
+  - Added the Ant Pro plan page as a "coming soon" page; Stripe and the actual Pro features stay in Phase 4.
+  - Weather keeps the three levels in `lib/analysis.ts` (sunny / cloudy / rainy); a finer scale can come with real data.

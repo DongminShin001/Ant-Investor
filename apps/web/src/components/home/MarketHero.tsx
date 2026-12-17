@@ -1,0 +1,124 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { fmt } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import type { Trend } from "@/lib/analysis";
+import { fmtNum, fmtSignedPct } from "@/lib/format";
+import { SAMPLE_STORM } from "@/lib/market-sample";
+import { SAMPLE_INDICES, HOME_INDEX_KEYS, SAMPLE_MOOD_SCORE } from "@/lib/sample-data";
+import { Change } from "../Change";
+import { UpdatedAgo } from "../UpdatedAgo";
+import { Card, StepScale, WeatherGlyph } from "../ui";
+
+/** Shown at the top of the home page only on big-move days. */
+export function StormBanner({ locale, intl, dict }: { locale: string; intl: string; dict: Dictionary }) {
+  const s = dict.home2.storm;
+  return (
+    <Link
+      href={`/${locale}/big-moves`}
+      className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-ink px-6 py-6 text-on-ink sm:px-7"
+    >
+      <span className="flex items-center gap-4">
+        <WeatherGlyph trend="down" storm className="h-12 w-12" />
+        <span className="space-y-1">
+          <span className="block text-xl font-black">
+            {s.title} · S&amp;P 500 <span className="num">{fmtSignedPct(SAMPLE_STORM.sp500Pct, intl)}</span>
+          </span>
+          <span className="block text-sm text-ink-muted">
+            {fmt(s.sub, { from: dict.weather[SAMPLE_STORM.from], to: dict.weather[SAMPLE_STORM.to] })}
+          </span>
+        </span>
+      </span>
+      <span className="inline-flex min-h-11 items-center gap-1 rounded-full bg-accent-bg px-5 text-sm font-bold text-on-accent">
+        {s.cta} <ArrowRight className="h-4 w-4" aria-hidden />
+      </span>
+    </Link>
+  );
+}
+
+/** Market weather (left) and the Ant Mood Meter (right). */
+export function MarketHero({
+  trend,
+  dateIso,
+  locale,
+  intl,
+  dict,
+}: {
+  trend: Trend;
+  dateIso: string;
+  locale: string;
+  intl: string;
+  dict: Dictionary;
+}) {
+  const h = dict.home2;
+  const trendLong = { up: dict.weather.upLong, side: dict.weather.sideLong, down: dict.weather.downLong }[trend];
+  const date = new Date(dateIso).toLocaleDateString(intl, { month: "long", day: "numeric", timeZone: "America/New_York" });
+  const score = SAMPLE_MOOD_SCORE;
+  const steps = dict.mood.steps;
+  const active = Math.min(steps.length - 1, Math.floor(score / (100 / steps.length)));
+
+  return (
+    <Card className="flex flex-wrap">
+      <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-6 p-6 sm:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-bold text-accent">{fmt(h.weatherDate, { date })}</span>
+          <UpdatedAgo iso={dateIso} intl={intl} prefix={dict.common.delayed} />
+        </div>
+        <div className="flex flex-wrap items-center gap-6">
+          <WeatherGlyph trend={trend} className="h-20 w-20 sm:h-28 sm:w-28" />
+          <div className="space-y-1">
+            <p className="text-6xl font-black leading-none tracking-tighter sm:text-[88px]">{dict.weather[trend]}</p>
+            <p className="text-base font-medium text-muted sm:text-lg">{trendLong}</p>
+          </div>
+        </div>
+        <p className="text-lg font-medium leading-relaxed sm:text-[22px]">{dict.sample.marketSentence}</p>
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <p className="text-sm text-faint sm:text-[15px]">
+            {h.basis}: {dict.sample.marketWeather}
+          </p>
+          <Link href={`/${locale}/weather`} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:text-muted sm:text-[15px]">
+            {fmt(h.whyWeather, { weather: dict.weather[trend] })} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-5 border-t border-border p-6 sm:p-10 md:border-l md:border-t-0">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-base font-bold">{dict.mood.title}</h2>
+          <span className="text-xs text-faint">{dict.common.sample}</span>
+        </div>
+        <div className="flex items-baseline gap-3">
+          <span className="num text-6xl font-bold leading-none sm:text-7xl">{score}</span>
+          <span className="text-xl font-bold sm:text-2xl">{dict.sample.moodLabel}</span>
+        </div>
+        <StepScale steps={steps} active={active} marker={score} label={`${score}/100 ${dict.sample.moodLabel}`} />
+        <p className="text-sm leading-relaxed text-faint">{dict.mood.about}</p>
+      </div>
+    </Card>
+  );
+}
+
+/** Three index tiles: S&P 500, Nasdaq and the won-dollar rate. */
+export function IndexRow({ locale, intl, dict }: { locale: string; intl: string; dict: Dictionary }) {
+  const items = SAMPLE_INDICES.filter((i) => (HOME_INDEX_KEYS as readonly string[]).includes(i.key));
+  return (
+    <section className="space-y-3" aria-label={dict.home2.indicesTitle}>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-faint">
+        <span>{dict.home2.indicesTitle}</span>
+        <Link href={`/${locale}/numbers`} className="inline-flex min-h-11 items-center font-bold text-foreground hover:text-muted">
+          {dict.home2.indicesMore}
+        </Link>
+      </div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {items.map((i) => (
+          <div key={i.key} className="space-y-1 rounded-2xl border border-border bg-panel px-4 py-3">
+            <div className="truncate text-xs text-faint">{dict.sample.indices[i.key]}</div>
+            <div className="num text-base font-semibold sm:text-lg">{fmtNum(i.value, intl)}</div>
+            <div className="text-sm">
+              <Change pct={i.changePct} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

@@ -11,9 +11,9 @@ export default async function SettingsPage() {
   const { locale, dict } = await getI18n();
   const s = dict.settings;
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6">
-      <h1 className="mb-5 text-2xl font-extrabold tracking-tight">{s.title}</h1>
-      <div className="rounded-2xl border border-border bg-panel p-5 shadow-card">
+    <div className="mx-auto w-full max-w-2xl space-y-6 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
+      <h1 className="text-3xl font-black tracking-tight sm:text-[44px]">{s.title}</h1>
+      <div className="rounded-3xl border border-border bg-panel p-6 sm:p-8">
       <SettingsForm
         locale={locale}
         labels={{
@@ -27,6 +27,7 @@ export default async function SettingsPage() {
         }}
       />
       </div>
+      <p className="px-1 text-sm text-faint">{dict.time.note}</p>
     </div>
   );
 }
