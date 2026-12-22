@@ -1,9 +1,11 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NotReady } from "@/components/ContentStatus";
 import { JournalOnStormDay } from "@/components/journal/JournalNotes";
 import { Page, PageTitle, StepNum, WeatherGlyph } from "@/components/ui";
 import { getContent } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { fmtDay, fmtNum, fmtSignedPct } from "@/lib/format";
@@ -28,6 +30,13 @@ export default async function BigMovesPage() {
   const intl = LOCALE_META[locale].intl;
   const m = dict.bigMoves;
   const [storm, sentence] = await Promise.all([getContent("bigMove"), getContent("bigMoveSentence")]);
+  if (!storm)
+    return (
+      <Page>
+        <PageTitle title={m.title} intro={m.intro} />
+        <NotReady dict={dict} />
+      </Page>
+    );
   const marker = (Math.abs(storm.fromPeakPct) / SCALE) * 100;
   const fromPeak = fmtSignedPct(storm.fromPeakPct, intl);
 
@@ -39,7 +48,7 @@ export default async function BigMovesPage() {
       <section className="flex flex-wrap rounded-3xl bg-ink text-on-ink">
         <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-5 p-6 sm:p-10">
           <span className="text-sm font-bold text-accent-bg">
-            {m.scenario} · {fmtDay(storm.date, intl)}
+            {IS_SAMPLE ? m.scenario : m.latest} · {fmtDay(storm.date, intl)}
           </span>
           <div className="flex flex-wrap items-center gap-6">
             <WeatherGlyph trend="down" storm className="h-20 w-20 sm:h-24 sm:w-24" />
@@ -48,7 +57,7 @@ export default async function BigMovesPage() {
               <p className="text-base text-ink-muted">{m.stormSub}</p>
             </div>
           </div>
-          <p className="text-lg font-medium leading-relaxed text-white sm:text-xl">{sentence}</p>
+          <p className="text-lg font-medium leading-relaxed text-white sm:text-xl">{sentence?.date === storm.date ? sentence.text : dict.common.notReady}</p>
         </div>
         <dl className="flex min-w-0 flex-[2_1_300px] flex-col justify-center gap-5 border-t border-ink-line p-6 sm:p-10 md:border-l md:border-t-0">
           <div>

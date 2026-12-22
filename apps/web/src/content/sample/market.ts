@@ -13,7 +13,7 @@ export const sampleMarket = {
     { key: "oil", value: 68.9, changePct: -1.4 },
     { key: "usdkrw", value: 1455.2, changePct: -0.48 },
   ],
-  marketWeather: { trend: "up", aboveMa200: true, monthsOnSide: 7 },
+  marketWeather: { date: "2026-12-11", trend: "up", aboveMa200: true, monthsOnSide: 7 },
   moodScore: 64,
 
   numbers: [

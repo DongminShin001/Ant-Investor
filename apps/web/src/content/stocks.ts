@@ -3,62 +3,66 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { MoveEvent } from "@/lib/types";
 import { getContent, getPiece } from "./index";
 
-/** One card per stock, for lists. */
-export async function getStockCards(dict: Dictionary) {
+/** One card per stock, for lists. Stocks without a price or signals yet are left out. */
+export async function getStockCards(dict: Dictionary, only?: string) {
   const [tickers, prices, why, moveType, weather, health] = await Promise.all([
     getContent("tickers"),
-    getPiece("stockPrices"),
-    getContent("stockWhy"),
-    getContent("stockMoveType"),
-    getContent("stockWeather"),
-    getContent("stockHealth"),
+    getPiece("stockPrices", only),
+    getContent("stockWhy", only),
+    getContent("stockMoveType", only),
+    getContent("stockWeather", only),
+    getContent("stockHealth", only),
   ]);
-  return tickers.map(({ ticker, name, sector }) => {
-    const today = why[ticker][0];
-    return {
-      ticker,
-      name,
-      sector: dict.sectors[sector],
-      ...prices.value[ticker],
-      easy: today.easy,
-      advanced: today.advanced,
-      kind: moveType[ticker][0].kind,
-      /** Number of news sources behind today's explanation (0 = judged from the numbers). */
-      sources: today.headline ? 1 : 0,
-      trend: weather[ticker].trend,
-      value: health[ticker].valueCheck.level,
-      updatedAt: prices.updatedAt,
-    };
+  return (tickers ?? []).flatMap(({ ticker, name, sector }) => {
+    const price = prices?.value[ticker];
+    const move = moveType?.[ticker]?.[0];
+    const big = weather?.[ticker];
+    if (!prices || !price || !move || !big || (only && ticker !== only)) return [];
+    // Only an explanation of this very day counts; an older one would explain another move.
+    const today = why?.[ticker]?.find((w) => w.time === move.time);
+    return [
+      {
+        ticker,
+        name,
+        sector: dict.sectors[sector],
+        ...price,
+        easy: today?.easy ?? dict.stock.whyPending,
+        kind: move.kind,
+        /** News sources behind today's explanation (0 = judged from the numbers, null = no explanation yet). */
+        sources: today ? (today.headline ? 1 : 0) : null,
+        trend: big.trend,
+        value: health?.[ticker]?.valueCheck.level ?? null,
+        updatedAt: prices.updatedAt,
+      },
+    ];
   });
 }
 
 export type CardData = Awaited<ReturnType<typeof getStockCards>>[number];
 
-/** Everything the stock page shows, or undefined for a ticker we don't cover. */
-export async function getStock(ticker: string, dict: Dictionary) {
-  const card = (await getStockCards(dict)).find((c) => c.ticker === ticker.toUpperCase());
-  if (!card) return undefined;
-  const [history, why, moveType, weather, health] = await Promise.all([
-    getContent("stockHistory"),
-    getContent("stockWhy"),
-    getContent("stockMoveType"),
-    getContent("stockWeather"),
-    getContent("stockHealth"),
+/** Everything the stock page shows, or undefined for a ticker we don't cover (yet). */
+export async function getStock(tickerInUrl: string, dict: Dictionary) {
+  const ticker = tickerInUrl.toUpperCase();
+  const [[card], history, why, moveType, weather, health] = await Promise.all([
+    getStockCards(dict, ticker),
+    getContent("stockHistory", ticker),
+    getContent("stockWhy", ticker),
+    getContent("stockMoveType", ticker),
+    getContent("stockWeather", ticker),
+    getContent("stockHealth", ticker),
   ]);
+  const candles = history?.[ticker];
+  const moves = moveType?.[ticker];
+  const big = weather?.[ticker];
+  if (!card || !candles?.length || !moves || !big) return undefined;
   // Matched by date, so an explanation can never land on another day's move.
-  const words = new Map(why[card.ticker].map((w) => [w.time, w]));
-  const events: MoveEvent[] = moveType[card.ticker].flatMap((m) => {
+  const words = new Map(why?.[ticker]?.map((w) => [w.time, w]));
+  const events: MoveEvent[] = moves.flatMap((m) => {
     const w = words.get(m.time);
     return w ? [{ ...m, ...w }] : [];
   });
-  return {
-    ...card,
-    candles: history[card.ticker],
-    events,
-    checks: moveType[card.ticker][0].checks,
-    big: weather[card.ticker],
-    ...health[card.ticker],
-  };
+  const today = { headline: null, headlineSource: null, ...moves[0], ...words.get(moves[0].time) };
+  return { ...card, candles, events, today, big, health: health?.[ticker] ?? null };
 }
 
 /** Daily closes for every stock plus the S&P 500, for "My index". */
@@ -68,11 +72,27 @@ export async function getIndexData() {
     getContent("stockHistory"),
     getContent("marketHistory"),
   ]);
+  if (!tickers || !history || !market) return null;
   return {
     days: market.days,
     benchmark: market.closes,
-    stocks: tickers.map(({ ticker, name }) => ({ ticker, name, closes: history[ticker].map((c) => c.close) })),
+    stocks: tickers.flatMap(({ ticker, name }) => {
+      const closes = alignCloses(market.days, history[ticker] ?? []);
+      return closes ? [{ ticker, name, closes }] : [];
+    }),
   };
 }
 
-export type IndexData = Awaited<ReturnType<typeof getIndexData>>;
+export type IndexData = NonNullable<Awaited<ReturnType<typeof getIndexData>>>;
+
+/** One close per market day; a missing day keeps the close before it. Null if the stock is younger than the period. */
+function alignCloses(days: string[], candles: { time: string; close: number }[]): number[] | null {
+  const byDay = new Map(candles.map((c) => [c.time, c.close]));
+  const closes: number[] = [];
+  for (const day of days) {
+    const close = byDay.get(day) ?? closes[closes.length - 1];
+    if (close === undefined) return null;
+    closes.push(close);
+  }
+  return closes;
+}

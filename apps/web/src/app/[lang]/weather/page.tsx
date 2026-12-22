@@ -15,14 +15,14 @@ const LEVELS: Trend[] = ["up", "side", "down"];
 export default async function WeatherRulesPage() {
   const { locale, dict } = await getI18n();
   const r = dict.weatherRules;
-  const { trend } = await getContent("marketWeather");
+  const market = await getContent("marketWeather");
   return (
     <Page>
       <PageTitle title={r.title} intro={r.intro} />
 
       <div className="grid gap-3 md:grid-cols-3">
         {LEVELS.map((t) => {
-          const now = t === trend;
+          const now = t === market?.trend;
           return (
             <section
               key={t}

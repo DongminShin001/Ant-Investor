@@ -2,7 +2,7 @@
 import type { SampleText } from "./text.en";
 
 export const textKo: SampleText = {
-  marketSentence: "반도체 수요 소식이 약한 소매 지표를 상쇄하며 기술주가 소폭 상승을 이끌었어요.",
+  marketSentence: { date: "2026-12-11", text: "반도체 수요 소식이 약한 소매 지표를 상쇄하며 기술주가 소폭 상승을 이끌었어요." },
   weekTakeaways: [
     "시장은 여전히 장기 상승 흐름이에요. 이번 주 하락은 작았어요.",
     "상승은 대부분 반도체주가 이끌었어요. 다른 업종은 대체로 제자리였어요.",
@@ -14,10 +14,10 @@ export const textKo: SampleText = {
     jobs: "고용 시장은 아직 꽤 탄탄함",
   },
   calendarRecaps: {
-    cpi: "물가가 예상보다 조금 높게 나와 주가는 살짝 내리고 금리는 올랐어요.",
-    fed: "연준은 예상대로 금리를 동결했어요.",
-    claims: "청구 건수가 낮게 유지됐어요. 고용 시장은 아직 탄탄해요.",
-    sentiment: "소비 심리가 조금 좋아졌어요.",
+    cpi: { date: "2026-11-12", text: "물가가 예상보다 조금 높게 나와 주가는 살짝 내리고 금리는 올랐어요." },
+    fed: { date: "2026-10-28", text: "연준은 예상대로 금리를 동결했어요." },
+    claims: { date: "2026-12-10", text: "청구 건수가 낮게 유지됐어요. 고용 시장은 아직 탄탄해요." },
+    sentiment: { date: "2026-11-20", text: "소비 심리가 조금 좋아졌어요." },
   },
   weekLines: {
     days: {
@@ -39,8 +39,8 @@ export const textKo: SampleText = {
     "2026-10": "금리가 오르며 한 달 내내 흔들렸어요. 장기 흐름은 유지됐어요.",
     "2026-09": "금리 인하 기대감에 대부분의 업종이 함께 올랐어요.",
   },
-  yearLine: "지금까지는 샘플 데이터예요.",
-  bigMoveSentence: "예상보다 높은 물가 지표에 금리 인상 걱정이 커지며 S&P 500이 하루에 4.2% 내렸어요.",
+  yearLine: { year: 2026, text: "지금까지는 샘플 데이터예요." },
+  bigMoveSentence: { date: "2026-03-09", text: "예상보다 높은 물가 지표에 금리 인상 걱정이 커지며 S&P 500이 하루에 4.2% 내렸어요." },
   reasons: {
     demandStrong: { easy: "수요가 강하다는 소식에 주가가 올랐어요.", advanced: "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.", headline: "예상보다 강한 주문에 애널리스트들 매출 전망 상향" },
     demandWorries: { easy: "수요 둔화 걱정에 주가가 내렸어요.", advanced: "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.", headline: "수요 둔화 조짐에 애널리스트들 전망 하향" },

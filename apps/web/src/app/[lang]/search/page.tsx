@@ -15,7 +15,7 @@ export default async function SearchPage() {
     <div className="mx-auto min-h-[60vh] w-full max-w-2xl px-4 py-6">
       <SearchBox
         autoFocus
-        items={tickers.map(({ ticker, name }) => ({ ticker, name }))}
+        items={(tickers ?? []).map(({ ticker, name }) => ({ ticker, name }))}
         locale={locale}
         placeholder={dict.search.placeholder}
         noResults={dict.search.noResults}

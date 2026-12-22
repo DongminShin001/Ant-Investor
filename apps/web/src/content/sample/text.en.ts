@@ -2,7 +2,7 @@
 import type { Widen } from "@/i18n/dictionaries/en";
 
 export const textEn = {
-  marketSentence: "Tech stocks led a small gain as chip demand news offset softer retail data.",
+  marketSentence: { date: "2026-12-11", text: "Tech stocks led a small gain as chip demand news offset softer retail data." },
   weekTakeaways: [
     "The market is still in a long-term uptrend. This week's dips were small.",
     "Chip stocks did most of the lifting. Most other sectors were flat.",
@@ -14,10 +14,10 @@ export const textEn = {
     jobs: "Job market still fairly strong",
   },
   calendarRecaps: {
-    cpi: "Inflation came in a bit hotter than expected, so stocks dipped and yields rose.",
-    fed: "The Fed held rates steady, as expected.",
-    claims: "Claims stayed low: the job market is still steady.",
-    sentiment: "People felt a little better about spending.",
+    cpi: { date: "2026-11-12", text: "Inflation came in a bit hotter than expected, so stocks dipped and yields rose." },
+    fed: { date: "2026-10-28", text: "The Fed held rates steady, as expected." },
+    claims: { date: "2026-12-10", text: "Claims stayed low: the job market is still steady." },
+    sentiment: { date: "2026-11-20", text: "People felt a little better about spending." },
   },
   weekLines: {
     days: {
@@ -39,8 +39,8 @@ export const textEn = {
     "2026-10": "Rising rates shook stocks all month. The long-term trend held.",
     "2026-09": "Hopes for rate cuts lifted most sectors together.",
   },
-  yearLine: "Sample data so far.",
-  bigMoveSentence: "The S&P 500 fell 4.2% in one day after hotter-than-expected inflation data raised fears of higher rates.",
+  yearLine: { year: 2026, text: "Sample data so far." },
+  bigMoveSentence: { date: "2026-03-09", text: "The S&P 500 fell 4.2% in one day after hotter-than-expected inflation data raised fears of higher rates." },
   reasons: {
     demandStrong: { easy: "Strong demand news pushed the stock up.", advanced: "New data showed customers are buying more than expected, and analysts raised their sales estimates.", headline: "Analysts raise sales estimates on stronger-than-expected orders" },
     demandWorries: { easy: "Worries about weaker demand pulled it down.", advanced: "Analysts cut sales estimates after signs that customers are buying less.", headline: "Analysts trim forecasts as demand shows signs of slowing" },

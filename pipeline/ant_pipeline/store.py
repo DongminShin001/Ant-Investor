@@ -1,0 +1,106 @@
+"""Where checked content is saved: Supabase, or memory in tests."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any, Literal, Protocol
+
+import httpx
+from pydantic import TypeAdapter
+
+from .content_map import MadeBy, load_content_map
+from .content_models import PER_STOCK, clean
+
+Locale = Literal["all", "en", "ko"]
+MAP = load_content_map()
+
+
+@dataclass(frozen=True)
+class Row:
+    key: str
+    item: str
+    locale: Locale
+    value: Any
+
+
+class Store(Protocol):
+    def get(self, key: str, item: str, locale: Locale) -> Any | None: ...
+
+    def save(self, rows: list[Row]) -> None:
+        """All rows or none, so two languages never disagree."""
+
+    def log_check(self, entry: dict[str, Any]) -> None: ...
+
+
+def make_row(key: str, value: object, *, item: str = "", locale: Locale = "all") -> Row:
+    """Check a value against the map and its model. Raises before anything is saved."""
+    if key not in MAP:
+        raise ValueError(f"{key!r} is not in the content map")
+    if (key in PER_STOCK) != bool(item):
+        raise ValueError(f"{key!r} {'needs' if key in PER_STOCK else 'does not take'} a ticker")
+    return Row(key, item, locale, clean(key, value))
+
+
+def publish(store: Store, key: str, value: object, *, item: str = "") -> None:
+    """Save a piece made from data or rules. AI text must go through `explain.explain`."""
+    row = make_row(key, value, item=item)
+    if MAP[key].made_by is MadeBy.AI:
+        raise ValueError(f"{key!r} is written by the AI and must be fact-checked first")
+    store.save([row])
+
+
+@dataclass
+class MemoryStore:
+    rows: dict[tuple[str, str, str], Any] = field(default_factory=dict)
+    checks: list[dict[str, Any]] = field(default_factory=list)
+
+    def get(self, key: str, item: str, locale: Locale) -> Any | None:
+        return self.rows.get((key, item, locale))
+
+    def save(self, rows: list[Row]) -> None:
+        self.rows.update({(r.key, r.item, r.locale): r.value for r in rows})
+
+    def log_check(self, entry: dict[str, Any]) -> None:
+        self.checks.append(entry)
+
+
+_ROWS = TypeAdapter(list[dict[str, Any]])
+
+
+class SupabaseStore:
+    """Uses the secret key, so it must only ever run in the pipeline."""
+
+    def __init__(self, url: str, secret_key: str, client: httpx.Client | None = None) -> None:
+        self._url = f"{url.rstrip('/')}/rest/v1"
+        self._headers = {"apikey": secret_key}
+        self._client = client or httpx.Client(timeout=30)
+
+    def get(self, key: str, item: str, locale: Locale) -> Any | None:
+        params = {
+            "select": "value",
+            "key": f"eq.{key}",
+            "item": f"eq.{item}",
+            "locale": f"eq.{locale}",
+        }
+        res = self._client.get(f"{self._url}/site_content", params=params, headers=self._headers)
+        res.raise_for_status()
+        rows = _ROWS.validate_json(res.content)
+        return rows[0]["value"] if rows else None
+
+    def save(self, rows: list[Row]) -> None:
+        now = datetime.now(UTC).isoformat()
+        body = [
+            {"key": r.key, "item": r.item, "locale": r.locale, "value": r.value, "updated_at": now}
+            for r in rows
+        ]
+        # One request is one transaction.
+        self._post("site_content", body, "resolution=merge-duplicates")
+
+    def log_check(self, entry: dict[str, Any]) -> None:
+        self._post("content_checks", [entry], "return=minimal")
+
+    def _post(self, table: str, body: list[dict[str, Any]], prefer: str) -> None:
+        headers = {**self._headers, "Prefer": prefer}
+        res = self._client.post(f"{self._url}/{table}", json=body, headers=headers)
+        res.raise_for_status()

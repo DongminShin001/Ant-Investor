@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NotReady } from "@/components/ContentStatus";
 import { MyIndexApp } from "@/components/my-index/MyIndexApp";
 import { getContent } from "@/content";
 import { getIndexData, getStockCards } from "@/content/stocks";
@@ -21,23 +22,27 @@ export default async function MyIndexPage() {
         <h1 className="text-3xl font-black tracking-tight sm:text-[44px]">{dict.nav.myIndex}</h1>
         <p className="text-base leading-relaxed text-muted sm:text-lg">{dict.myIndex.intro}</p>
       </div>
-      <MyIndexApp
-        data={data}
-        cards={cards}
-        locale={locale}
-        intl={LOCALE_META[locale].intl}
-        labels={{
-          t: dict.myIndex,
-          valueLabels: dict.value.labels,
-          kinds,
-          ms: dict.myStocks,
-          journal: dict.journal,
-          weather: dict.weather,
-          showWon: locale === "ko",
-          // Won vs dollar today: negative = the won got stronger.
-          fxPct: indices.find((i) => i.key === "usdkrw")?.changePct ?? 0,
-        }}
-      />
+      {!data ? (
+        <NotReady dict={dict} />
+      ) : (
+        <MyIndexApp
+          data={data}
+          cards={cards}
+          locale={locale}
+          intl={LOCALE_META[locale].intl}
+          labels={{
+            t: dict.myIndex,
+            valueLabels: dict.value.labels,
+            kinds,
+            ms: dict.myStocks,
+            journal: dict.journal,
+            weather: dict.weather,
+            showWon: locale === "ko",
+            // Won vs dollar today: negative = the won got stronger.
+            fxPct: indices?.find((i) => i.key === "usdkrw")?.changePct ?? 0,
+          }}
+        />
+      )}
     </div>
   );
 }

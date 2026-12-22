@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { NotReady } from "@/components/ContentStatus";
 import { NumbersTable } from "@/components/numbers/NumbersTable";
 import { Page, PageTitle } from "@/components/ui";
 import { getContent } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { Change } from "@/components/Change";
@@ -25,7 +27,7 @@ export default async function NumbersPage() {
       <section className="space-y-3" aria-label={dict.home2.indicesTitle}>
         <p className="text-sm text-faint">{dict.home2.indicesTitle}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-          {indices.map((i) => (
+          {indices?.map((i) => (
             <div key={i.key} className="space-y-1 rounded-2xl border border-border bg-panel px-4 py-3">
               <div className="text-xs text-faint">{dict.labels.indices[i.key]}</div>
               <div className="num font-semibold">{fmtNum(i.value, intl)}</div>
@@ -37,25 +39,30 @@ export default async function NumbersPage() {
         </div>
       </section>
 
-      <NumbersTable
-        numbers={numbers}
-        locale={locale}
-        intl={intl}
-        labels={{
-          categories: n.categories,
-          cols: n.cols,
-          pinnedCount: n.pinnedCount,
-          pin: n.pin,
-          unpin: n.unpin,
-          full: n.full,
-          daily: n.daily,
-          ny: dict.time.ny,
-          names: dict.labels.numbers,
-          notes: { ...dict.labels.numberNotes, ...notes },
-        }}
-      />
+      {!numbers ? (
+        <NotReady dict={dict} />
+      ) : (
+        <NumbersTable
+          numbers={numbers}
+          locale={locale}
+          intl={intl}
+          labels={{
+            categories: n.categories,
+            cols: n.cols,
+            pinnedCount: n.pinnedCount,
+            pin: n.pin,
+            unpin: n.unpin,
+            full: n.full,
+            daily: n.daily,
+            ny: dict.time.ny,
+            names: dict.labels.numbers,
+            notes: { ...dict.labels.numberNotes, ...notes },
+          }}
+        />
+      )}
       <p className="text-xs text-faint">
-        {dict.common.sample} · {dict.time.note}
+        {IS_SAMPLE && `${dict.common.sample} · `}
+        {dict.time.note}
       </p>
     </Page>
   );

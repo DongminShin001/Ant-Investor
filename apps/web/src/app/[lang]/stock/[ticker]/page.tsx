@@ -10,7 +10,7 @@ import { Checkup } from "@/components/stock/Checkup";
 import { Evidence } from "@/components/stock/Evidence";
 import { BigPictureCard, HealthCard, ValueCard } from "@/components/stock/LongTermCards";
 import { StockView } from "@/components/StockView";
-import { UpdatedAgo } from "@/components/UpdatedAgo";
+import { DataAge, NotReady } from "@/components/ContentStatus";
 import { readPiece } from "@/content";
 import { getStock } from "@/content/stocks";
 import { DEFAULT_LOCALE, LOCALE_META } from "@/i18n/config";
@@ -19,8 +19,9 @@ import type { MoveKind } from "@/lib/analysis";
 import { fmtUsd } from "@/lib/format";
 
 export async function generateStaticParams() {
-  const { value } = await readPiece("tickers", DEFAULT_LOCALE);
-  return value.map(({ ticker }) => ({ ticker }));
+  const tickers = await readPiece("tickers", DEFAULT_LOCALE);
+  // Next.js needs at least one; before the first publish this builds one "not found" page.
+  return tickers?.value.length ? tickers.value.map(({ ticker }) => ({ ticker })) : [{ ticker: "-" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/stock/[ticker]">): Promise<Metadata> {
@@ -47,11 +48,11 @@ async function StockContent({ ticker }: { ticker: string }) {
   if (!s) notFound();
   const intl = LOCALE_META[locale].intl;
   const kinds = Object.fromEntries(Object.entries(dict.diag.kinds).map(([k, v]) => [k, v.label])) as Record<MoveKind, string>;
-  const today = s.events[0];
+  const { today } = s;
   const evidence = Object.fromEntries(
     s.events.map((e) => [
       e.time,
-      <Evidence key={e.time} kind={e.kind} checks={e.checks} headline={e.headline} time={e.time} dict={dict} intl={intl} />,
+      <Evidence key={e.time} kind={e.kind} checks={e.checks} headline={e.headline} source={e.headlineSource} time={e.time} dict={dict} intl={intl} />,
     ]),
   );
 
@@ -78,7 +79,7 @@ async function StockContent({ ticker }: { ticker: string }) {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <UpdatedAgo iso={s.updatedAt} intl={intl} prefix={dict.common.delayed} />
+            <DataAge iso={s.updatedAt} intl={intl} dict={dict} />
             <AddToIndexButton
               ticker={s.ticker}
               labels={{ add: dict.stock.addToIndex, added: dict.stock.inIndex, full: dict.stock.indexFull }}
@@ -98,7 +99,7 @@ async function StockContent({ ticker }: { ticker: string }) {
         </div>
         <p className="text-xl font-bold leading-snug sm:text-2xl">{s.easy}</p>
         <p className="text-[15px] text-muted">{dict.diag.kinds[s.kind].explain}</p>
-        <Evidence kind={today.kind} checks={today.checks} headline={today.headline} time={today.time} dict={dict} intl={intl} />
+        <Evidence kind={today.kind} checks={today.checks} headline={today.headline} source={today.headlineSource} time={today.time} dict={dict} intl={intl} />
         <p className="text-xs text-faint">{dict.common.notAdvice}</p>
       </section>
 
@@ -122,11 +123,17 @@ async function StockContent({ ticker }: { ticker: string }) {
       {/* Long-term view */}
       <h2 className="pt-2 text-xl font-black tracking-tight sm:text-2xl">{dict.stock.longTerm}</h2>
       <div className="grid gap-4 md:grid-cols-2">
-        <ValueCard v={s.valueCheck} dict={dict} intl={intl} />
-        <HealthCard h={s.health} dict={dict} intl={intl} />
+        {s.health ? (
+          <>
+            <ValueCard v={s.health.valueCheck} dict={dict} intl={intl} />
+            <HealthCard h={s.health.health} dict={dict} intl={intl} />
+          </>
+        ) : (
+          <NotReady dict={dict} />
+        )}
       </div>
 
-      <Checkup checks={s.checks} dict={dict} intl={intl} />
+      <Checkup checks={today.checks} dict={dict} intl={intl} />
     </div>
   );
 }

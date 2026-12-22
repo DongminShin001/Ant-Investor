@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BigPictureTabs } from "@/components/big-picture/BigPictureTabs";
+import { NotReady } from "@/components/ContentStatus";
 import { MoreLink, Page, PageTitle } from "@/components/ui";
 import { getContent } from "@/content";
 import { LOCALE_META } from "@/i18n/config";
@@ -34,9 +35,16 @@ export default async function BigPicturePage() {
     getContent("yearMove"),
     getContent("yearLine"),
   ]);
+  if (!week || !months)
+    return (
+      <Page>
+        <PageTitle title={b.title} intro={b.intro} />
+        <NotReady dict={dict} />
+      </Page>
+    );
   const years = [
     ...PAST_YEARS.map((y) => ({ ...y, line: dict.labels.pastYears[`y${y.year}`], current: false })),
-    { ...year, line: yearLine, current: true },
+    ...(year ? [{ ...year, line: yearLine?.year === year.year ? yearLine.text : "", current: true }] : []),
   ];
 
   return (
@@ -51,7 +59,7 @@ export default async function BigPicturePage() {
             title: `${b.thisWeek} · ${weekRange(week.start, intl)}`,
             days: week.days.map(({ date, pct }, i) => ({
               name: b.dayNames[new Date(`${date}T00:00:00Z`).getUTCDay() - 1],
-              line: weekLines.days[date] ?? "",
+              line: weekLines?.days[date] ?? "",
               pct,
               today: i === week.days.length - 1,
             })),
@@ -61,11 +69,11 @@ export default async function BigPicturePage() {
             pct: week.lastWeek.pct,
             trend: week.lastWeek.trend,
             weather: dict.weather[week.lastWeek.trend],
-            lines: weekLines.lastWeek,
+            lines: weekLines?.lastWeek ?? [],
           },
           months: months.map((m, i) => ({
             name: monthName(m.month, intl),
-            line: monthLines[m.month] ?? "",
+            line: monthLines?.[m.month] ?? "",
             pct: m.pct,
             trend: m.trend,
             weather: dict.weather[m.trend],

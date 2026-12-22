@@ -12,10 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StartPage() {
   const { locale, dict } = await getI18n();
   const [tickers, weather] = await Promise.all([getContent("tickers"), getContent("stockWeather")]);
-  const trends = Object.fromEntries(tickers.map(({ ticker }) => [ticker, weather[ticker].trend]));
+  const trends = Object.fromEntries(Object.entries(weather ?? {}).map(([ticker, w]) => [ticker, w.trend]));
   return (
     <Page>
-      <StartFlow locale={locale} available={tickers.map((t) => t.ticker)} trends={trends} labels={{ s: dict.start, weather: dict.weather }} />
+      <StartFlow locale={locale} available={(tickers ?? []).map((t) => t.ticker)} trends={trends} labels={{ s: dict.start, weather: dict.weather }} />
     </Page>
   );
 }

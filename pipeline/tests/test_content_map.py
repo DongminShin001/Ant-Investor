@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 
 import pytest
@@ -15,12 +14,6 @@ def test_every_place_is_a_real_page() -> None:
     for name, piece in PIECES.items():
         for route in piece.where:
             assert (pages / route.strip("/") / "page.tsx").is_file(), f"{name}: no page {route}"
-
-
-def test_every_table_exists_in_the_migrations() -> None:
-    sql = "\n".join(p.read_text() for p in (ROOT / "supabase/migrations").glob("*.sql"))
-    tables = set(re.findall(r"create table public\.(\w+)", sql))
-    assert {p.table for p in PIECES.values() if p.table} <= tables
 
 
 def test_unknown_maker_is_rejected(tmp_path: Path) -> None:

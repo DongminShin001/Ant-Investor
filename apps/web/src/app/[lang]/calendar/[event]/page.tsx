@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Change } from "@/components/Change";
 import { LocalTime } from "@/components/LocalTime";
-import { Chip, MoreLink } from "@/components/ui";
+import { NotReady } from "@/components/ContentStatus";
+import { Chip, MoreLink, Page, PageTitle } from "@/components/ui";
 import { getContent } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -55,8 +57,17 @@ const STATUS_TONE = { upcoming: "neutral", released: "good", delayed: "soft" } a
 async function EventContent({ eventKey }: { eventKey: string }) {
   const { locale, dict } = await getI18n();
   const [events, recaps] = await Promise.all([getContent("calendar"), getContent("calendarRecaps")]);
-  const e = events.find((c) => c.key === eventKey);
-  if (!e) notFound();
+  const key = CALENDAR_KEYS.find((k) => k === eventKey);
+  if (!key) notFound();
+  const e = events?.find((c) => c.key === key);
+  if (!e)
+    return (
+      <Page>
+        <PageTitle title={dict.labels.calendar[key].name} />
+        <NotReady dict={dict} />
+      </Page>
+    );
+  const recap = recaps?.[key];
   const intl = LOCALE_META[locale].intl;
   const ev = dict.events;
   const label = dict.labels.calendar[e.key];
@@ -119,7 +130,7 @@ async function EventContent({ eventKey }: { eventKey: string }) {
           <Stat label={ev.previous} value={e.last.previous} />
         </div>
         <p className="text-lg leading-relaxed">
-          <span className="font-bold">{verdict(e.last.actual, e.last.expected, ev)}.</span> {recaps[e.key]}
+          <span className="font-bold">{verdict(e.last.actual, e.last.expected, ev)}.</span> {recap?.date === e.last.date.slice(0, 10) && recap.text}
         </p>
         <div className="space-y-3">
           <h3 className="text-[15px] font-bold">{ev.reaction}</h3>
@@ -149,7 +160,8 @@ async function EventContent({ eventKey }: { eventKey: string }) {
       )}
 
       <p className="text-xs text-faint">
-        {dict.common.sample} · {dict.time.note} {dict.common.notAdvice}
+        {IS_SAMPLE && `${dict.common.sample} · `}
+        {dict.time.note} {dict.common.notAdvice}
       </p>
     </div>
   );

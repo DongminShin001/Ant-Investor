@@ -143,7 +143,7 @@ export function MyIndexApp({
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-1.5 pl-14">
-                      <ValueBadge level={c.value} label={labels.valueLabels[c.value]} />
+                      {c.value && <ValueBadge level={c.value} label={labels.valueLabels[c.value]} />}
                       <KindBadge kind={c.kind} label={labels.kinds[c.kind]} />
                     </div>
                     <div className="pl-14">

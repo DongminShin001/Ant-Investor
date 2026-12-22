@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { getContent } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Logo } from "../Logo";
@@ -21,7 +22,7 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
   const tickers = await getContent("tickers");
   return (
     <header className="sticky top-0 z-20">
-      <div className="bg-ink px-4 py-2 text-center text-xs text-on-ink">{dict.common.sampleBanner}</div>
+      {IS_SAMPLE && <div className="bg-ink px-4 py-2 text-center text-xs text-on-ink">{dict.common.sampleBanner}</div>}
       <div className="border-b border-border bg-panel/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-8">
           <Link href={`/${locale}`} className="shrink-0" aria-label={dict.meta.title}>
@@ -33,7 +34,7 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
             <div className="hidden lg:block">
               <SearchBox
                 compact
-                items={tickers.map(({ ticker, name }) => ({ ticker, name }))}
+                items={(tickers ?? []).map(({ ticker, name }) => ({ ticker, name }))}
                 locale={locale}
                 placeholder={`${dict.nav.search}…`}
                 noResults={dict.search.noResults}

@@ -20,6 +20,7 @@ export interface StockWhy {
   advanced: string;
   /** Main news headline used, or null when there was no clear news. */
   headline: string | null;
+  headlineSource: { name: string; url: string } | null;
 }
 
 export interface StockMoveType {
@@ -61,6 +62,12 @@ export interface CalendarEvent {
   last: { date: string; actual: string; expected: string; previous: string; sp500Pct: number; t10: string };
 }
 
+/** A sentence about one day. Pages only show it next to that same day's numbers. */
+export interface DayText {
+  date: string; // YYYY-MM-DD
+  text: string;
+}
+
 export interface Content {
   tickers: Ticker[];
   stockPrices: ByTicker<{ price: number; changePct: number }>;
@@ -74,8 +81,8 @@ export interface Content {
 
   indices: IndexQuote[];
   marketHistory: { days: string[]; closes: number[] };
-  marketWeather: { trend: Trend; aboveMa200: boolean; monthsOnSide: number };
-  marketSentence: string;
+  marketWeather: { date: string; trend: Trend; aboveMa200: boolean; monthsOnSide: number };
+  marketSentence: DayText;
   weekTakeaways: string[];
   /** Ant Mood Meter, 0-100. */
   moodScore: number;
@@ -85,7 +92,7 @@ export interface Content {
   numberNotes: Partial<Record<NumberKey, string>>;
   calendar: CalendarEvent[];
   /** What happened at each event's last release. */
-  calendarRecaps: Record<CalendarKey, string>;
+  calendarRecaps: Partial<Record<CalendarKey, DayText>>;
 
   weekMoves: {
     /** Monday of the week, even when it is a holiday. */
@@ -100,7 +107,7 @@ export interface Content {
   /** Keyed by month (YYYY-MM). */
   monthLines: Record<string, string>;
   yearMove: { year: number; pct: number; trend: Trend };
-  yearLine: string;
+  yearLine: { year: number; text: string };
 
   bigMove: {
     /** Show the banner on the home page. */
@@ -111,5 +118,10 @@ export interface Content {
     from: Trend;
     to: Trend;
   };
-  bigMoveSentence: string;
+  bigMoveSentence: DayText;
+}
+
+export interface Piece<K extends keyof Content> {
+  value: Content[K];
+  updatedAt: string; // ISO 8601
 }

@@ -9,7 +9,7 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**"],
     ignores: ["src/content/**"],
-    rules: { "no-restricted-imports": ["error", { patterns: ["**/content/sample", "**/content/sample/*"] }] },
+    rules: { "no-restricted-imports": ["error", { patterns: ["**/content/sample", "**/content/sample/*", "**/content/live"] }] },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

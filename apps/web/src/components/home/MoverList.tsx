@@ -5,6 +5,7 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmtUsd } from "@/lib/format";
 import type { CardData } from "@/content/stocks";
 import { KindBadge, WeatherBadge } from "../Badges";
+import { NotReady } from "../ContentStatus";
 import { Change } from "../Change";
 import { Card, SectionTitle } from "../ui";
 
@@ -26,6 +27,7 @@ export function MoverList({ stocks, dict, locale, intl }: { stocks: CardData[]; 
   return (
     <Card className="space-y-4 p-5 sm:p-8">
       <SectionTitle title={dict.home.moversTitle} sub={h.moversSub} />
+      {sorted.length === 0 && <NotReady dict={dict} />}
       <div className="hidden grid-cols-[minmax(0,24fr)_minmax(0,18fr)_minmax(0,58fr)_16px] gap-4 border-b border-border pb-3 text-sm text-faint md:grid">
         <span>{dict.home.moversHint}</span>
         <span className="text-right">{dict.stock.today}</span>
@@ -53,7 +55,7 @@ export function MoverList({ stocks, dict, locale, intl }: { stocks: CardData[]; 
                   <WeatherBadge trend={s.trend} label={fmt(h.longWeather, { w: dict.weather[s.trend] })} />
                 </span>
                 <span className="text-[15px] leading-snug">{s.easy}</span>
-                <span className="text-xs text-faint">{s.sources > 0 ? fmt(h.sources, { n: s.sources }) : h.noNewsSource}</span>
+                <span className="text-xs text-faint">{s.sources === null ? h.sourcesPending : s.sources > 0 ? fmt(h.sources, { n: s.sources }) : h.noNewsSource}</span>
               </span>
               <ChevronRight className="hidden h-4 w-4 text-faint group-hover:text-foreground md:block" aria-hidden />
             </Link>

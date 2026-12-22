@@ -33,8 +33,6 @@ class ContentPiece(BaseModel):
     updates: str = Field(min_length=1)
     max_age_hours: int | None = Field(alias="maxAgeHours", gt=0)
     """Alert when it is older than this. None = only changes when something happens."""
-    table: str | None
-    """Supabase table that stores it. None = the table does not exist yet."""
 
 
 _MAP = TypeAdapter(dict[str, ContentPiece])

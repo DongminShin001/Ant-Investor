@@ -201,7 +201,7 @@ export function sampleStockWhy(text: SampleText): ByTicker<StockWhy[]> {
   return byTicker((b) =>
     b.events.map((e) => {
       const { easy, advanced, headline } = text.reasons[e.seed.reason];
-      return { time: e.time, easy, advanced, headline: e.seed.news ? headline || null : null };
+      return { time: e.time, easy, advanced, headline: e.seed.news ? headline || null : null, headlineSource: null };
     }),
   );
 }

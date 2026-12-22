@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getContent } from "@/content";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { NotReady } from "./ContentStatus";
 import { KeyNumbersHome } from "./numbers/KeyNumbersHome";
 import { LocalDay, LocalTime } from "./LocalTime";
 import { Chip, MoreLink } from "./ui";
@@ -22,7 +23,7 @@ export function Panel({ title, action, children }: { title: string; action?: Rea
 export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string }) {
   const [numbers, latestNotes] = await Promise.all([getContent("numbers"), getContent("numberNotes")]);
   const notes: typeof latestNotes = { ...dict.labels.numberNotes, ...latestNotes };
-  const items = numbers.map((n) => ({
+  const items = numbers?.map((n) => ({
     key: n.key,
     name: dict.labels.numbers[n.key],
     note: notes[n.key],
@@ -30,7 +31,7 @@ export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: s
   }));
   return (
     <Panel title={dict.macro.title} action={<MoreLink href={`/${locale}/numbers`}>{dict.home2.numbersMore}</MoreLink>}>
-      <KeyNumbersHome items={items} />
+      {items ? <KeyNumbersHome items={items} /> : <NotReady dict={dict} />}
     </Panel>
   );
 }
@@ -42,8 +43,9 @@ export async function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; 
   const events = await getContent("calendar");
   return (
     <Panel title={dict.calendar.title}>
+      {!events && <NotReady dict={dict} />}
       <ul className="space-y-1">
-        {events.map((e) => (
+        {events?.map((e) => (
           <li key={e.key}>
             <Link href={`/${locale}/calendar/${e.key}`} className="flex items-center gap-3.5 rounded-2xl py-2 hover:bg-panel-2/60">
               <span

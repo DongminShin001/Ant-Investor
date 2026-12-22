@@ -26,7 +26,7 @@ export default async function TodayPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
       {/* On big-move days the home page leads with what happened (no separate tab). */}
-      {bigMove.active && <StormBanner storm={bigMove} locale={locale} intl={intl} dict={dict} />}
+      {bigMove?.active && <StormBanner storm={bigMove} locale={locale} intl={intl} dict={dict} />}
 
       <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-[40px]">{dict.brand.slogan}</h1>
 
@@ -38,19 +38,21 @@ export default async function TodayPage() {
         <div className="min-w-0 flex-[999_1_600px] space-y-8">
           <WeekCards dict={dict} locale={locale} />
 
-          <MyIndexTeaser
-            data={lastYear(indexData)}
-            locale={locale}
-            intl={intl}
-            labels={{
-              ctaTitle: dict.home.indexCta.title,
-              ctaBody: dict.home.indexCta.body,
-              ctaButton: dict.home.indexCta.button,
-              title: dict.home.indexMini.title,
-              vsMarket: dict.home.indexMini.vsMarket,
-              open: dict.home.indexMini.open,
-            }}
-          />
+          {indexData && (
+            <MyIndexTeaser
+              data={lastYear(indexData)}
+              locale={locale}
+              intl={intl}
+              labels={{
+                ctaTitle: dict.home.indexCta.title,
+                ctaBody: dict.home.indexCta.body,
+                ctaButton: dict.home.indexCta.button,
+                title: dict.home.indexMini.title,
+                vsMarket: dict.home.indexMini.vsMarket,
+                open: dict.home.indexMini.open,
+              }}
+            />
+          )}
 
           <MoverList stocks={cards} dict={dict} locale={locale} intl={intl} />
         </div>
