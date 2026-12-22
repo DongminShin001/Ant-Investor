@@ -1,7 +1,5 @@
-// Placeholder data until Phase 2 fills Supabase with real prices and summaries.
-// Prices are a seeded random walk; the "why" texts come from the dictionaries'
-// `reasons` section. The UI labels all of it as sample data.
-import type { Dictionary } from "@/i18n/dictionaries/en";
+// Sample stocks until Phase 2 fills Supabase with real prices and summaries.
+// Prices are a seeded random walk; the "why" words are in ./text.*.ts.
 import {
   bigPicture,
   diagnose,
@@ -11,15 +9,16 @@ import {
   type Check,
   type Fundamentals,
   type MoveKind,
-} from "./analysis";
-import type { Candle, MoveEvent } from "./types";
+} from "@/lib/analysis";
+import type { Candle } from "@/lib/types";
+import type { ByTicker, Content, StockWhy, Ticker } from "../types";
+import type { SampleText } from "./text.en";
 
 const END_DATE = "2026-12-11"; // last sample trading day (a Friday)
 const HISTORY_DAYS = 3 * 252; // ~3 years of trading days
 export const SAMPLE_UPDATED_AT = "2026-12-11T21:10:00Z";
 
-type ReasonKey = keyof Dictionary["reasons"];
-type SectorKey = keyof Dictionary["sectors"];
+type ReasonKey = keyof SampleText["reasons"];
 
 interface EventSeed {
   daysAgo: number;
@@ -33,7 +32,7 @@ interface EventSeed {
 interface StockSeed {
   ticker: string;
   name: string;
-  sector: SectorKey;
+  sector: Ticker["sector"];
   startPrice: number;
   drift: number; // average daily move, %
   vol: number; // typical daily move size, %
@@ -195,77 +194,20 @@ function build(seed: StockSeed): Built {
 
 const BUILT = new Map(SEEDS.map((s) => [s.ticker, build(s)]));
 
-export const SAMPLE_TICKERS = SEEDS.map((s) => s.ticker);
+const byTicker = <T>(get: (b: Built) => T): ByTicker<T> => Object.fromEntries([...BUILT].map(([t, b]) => [t, get(b)]));
 
-function base(b: Built, dict: Dictionary) {
-  const today = b.events[0];
-  const reason = dict.reasons[today.seed.reason];
-  return {
-    ticker: b.seed.ticker,
-    name: b.seed.name,
-    sector: dict.sectors[b.seed.sector],
-    price: b.candles[b.candles.length - 1].close,
-    changePct: today.seed.pct,
-    easy: reason.easy,
-    advanced: reason.advanced,
-    kind: today.kind,
-    /** Number of news sources behind today's explanation (0 = judged from the numbers). */
-    sources: today.seed.news ? 1 : 0,
-    trend: b.big.trend,
-    value: valueCheck(b.candles, b.seed.fundamentals).level,
-    updatedAt: SAMPLE_UPDATED_AT,
-  };
+/** The words for each move, newest first. */
+export function sampleStockWhy(text: SampleText): ByTicker<StockWhy[]> {
+  return byTicker((b) =>
+    b.events.map((e) => {
+      const { easy, advanced, headline } = text.reasons[e.seed.reason];
+      return { time: e.time, easy, advanced, headline: e.seed.news ? headline || null : null };
+    }),
+  );
 }
 
-export function getSampleCards(dict: Dictionary) {
-  return SEEDS.map((s) => base(BUILT.get(s.ticker)!, dict));
-}
-
-export type CardData = ReturnType<typeof getSampleCards>[number];
-
-export function getSampleStock(ticker: string, dict: Dictionary) {
-  const b = BUILT.get(ticker.toUpperCase());
-  if (!b) return undefined;
-  const events: MoveEvent[] = b.events.map((e) => ({
-    time: e.time,
-    changePct: e.seed.pct,
-    easy: dict.reasons[e.seed.reason].easy,
-    advanced: dict.reasons[e.seed.reason].advanced,
-    kind: e.kind,
-    checks: e.checks,
-    headline: e.seed.news ? dict.reasons[e.seed.reason].headline || null : null,
-  }));
-  return {
-    ...base(b, dict),
-    candles: b.candles,
-    events,
-    checks: b.events[0].checks,
-    big: b.big,
-    valueCheck: valueCheck(b.candles, b.seed.fundamentals),
-    health: health(b.seed.fundamentals),
-  };
-}
-
-export const SAMPLE_INDICES = [
-  { key: "sp500", value: 6812.4, changePct: 0.42 },
-  { key: "nasdaq", value: 23104.9, changePct: 0.81 },
-  { key: "dow", value: 47220.1, changePct: -0.12 },
-  { key: "russell", value: 2388.6, changePct: -0.35 },
-  { key: "vix", value: 14.8, changePct: -3.1 },
-  { key: "us10y", value: 4.12, changePct: 0.9 },
-  { key: "gold", value: 2715.3, changePct: 0.3 },
-  { key: "oil", value: 68.9, changePct: -1.4 },
-  { key: "usdkrw", value: 1455.2, changePct: -0.48 },
-] as const;
-
-/** The three indices the home page shows; the rest live under "big numbers". */
-export const HOME_INDEX_KEYS = ["sp500", "nasdaq", "usdkrw"] as const;
-
-/** Ticker list for search. */
-export const SAMPLE_SEARCH = SEEDS.map((s) => ({ ticker: s.ticker, name: s.name }));
-
-/** Daily closes for every sample stock plus an S&P 500 benchmark, for "My index". */
-export function getSampleIndexData() {
+/** Daily closes of an S&P 500 stand-in, scaled so the last value is `lastClose`. */
+export function sampleMarketHistory(lastClose: number): Content["marketHistory"] {
   const rand = mulberry32(seedOf("SPX"));
   const days = tradingDays(END_DATE, HISTORY_DAYS);
   const raw: number[] = [];
@@ -274,18 +216,15 @@ export function getSampleIndexData() {
     p *= 1 + (0.06 + (rand() - 0.5) * 1.8) / 100;
     raw.push(p);
   }
-  // Scale so the last value matches the index tape.
-  const k = SAMPLE_INDICES[0].value / raw[raw.length - 1];
-  return {
-    days,
-    benchmark: raw.map((v) => round(v * k)),
-    stocks: SEEDS.map((s) => ({ ticker: s.ticker, name: s.name, closes: BUILT.get(s.ticker)!.candles.map((c) => c.close) })),
-  };
+  const k = lastClose / raw[raw.length - 1];
+  return { days, closes: raw.map((v) => round(v * k)) };
 }
 
-export type IndexData = ReturnType<typeof getSampleIndexData>;
-
-export const SAMPLE_MOOD_SCORE = 64;
-export const SAMPLE_MARKET_TREND = "up" as const;
-
-// Macro numbers, the calendar and the big-picture archive live in market-sample.ts.
+export const sampleStocks = {
+  tickers: SEEDS.map(({ ticker, name, sector }) => ({ ticker, name, sector })),
+  stockPrices: byTicker((b) => ({ price: b.candles[b.candles.length - 1].close, changePct: b.events[0].seed.pct })),
+  stockHistory: byTicker((b) => b.candles),
+  stockMoveType: byTicker((b) => b.events.map((e) => ({ time: e.time, changePct: e.seed.pct, kind: e.kind, checks: e.checks }))),
+  stockWeather: byTicker((b) => b.big),
+  stockHealth: byTicker((b) => ({ valueCheck: valueCheck(b.candles, b.seed.fundamentals), health: health(b.seed.fundamentals) })),
+} satisfies Partial<Content>;

@@ -74,6 +74,25 @@ flowchart LR
 
 A Redis cache or a QStash queue can be added later (Phase 6) if Supabase reads or run times ever become a problem.
 
+## Content map
+
+`apps/web/src/content/map.json` is the one list of everything on the site that changes
+over time. Each row says where the piece shows, who makes it, from what, how often, how
+old it may get before we alert, and which table stores it (`null` = no table yet).
+
+- **`data`** is copied from a provider, **`rules`** is calculated by our code, **`ai`** is
+  written by the AI. The AI only ever writes `ai` pieces, and those are words: never
+  prices, percentages or weather labels.
+- Pieces are separate, so one that fails keeps its last good version while the rest update.
+- Pages read pieces through `src/content/index.ts` only, so moving a piece from sample to
+  real data does not touch any page. The web type check and a pipeline test both fail if
+  the map and the code disagree.
+- Fixed text (buttons, names, Ant school, past crashes) stays in `src/i18n/dictionaries/`
+  and no job writes to it.
+
+Today every piece is still sample data, and keeping the last good version, alerts and AI
+checks arrive with the pipeline jobs in Phase 2.
+
 ## Easy vs Advanced
 
 Each AI summary has both versions, written in the same call:

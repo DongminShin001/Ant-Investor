@@ -11,20 +11,22 @@ import { Evidence } from "@/components/stock/Evidence";
 import { BigPictureCard, HealthCard, ValueCard } from "@/components/stock/LongTermCards";
 import { StockView } from "@/components/StockView";
 import { UpdatedAgo } from "@/components/UpdatedAgo";
-import { LOCALE_META } from "@/i18n/config";
+import { readPiece } from "@/content";
+import { getStock } from "@/content/stocks";
+import { DEFAULT_LOCALE, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import type { MoveKind } from "@/lib/analysis";
 import { fmtUsd } from "@/lib/format";
-import { getSampleStock, SAMPLE_TICKERS } from "@/lib/sample-data";
 
-export function generateStaticParams() {
-  return SAMPLE_TICKERS.map((ticker) => ({ ticker }));
+export async function generateStaticParams() {
+  const { value } = await readPiece("tickers", DEFAULT_LOCALE);
+  return value.map(({ ticker }) => ({ ticker }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/stock/[ticker]">): Promise<Metadata> {
   const { ticker } = await params;
   const { dict } = await getI18n();
-  const s = getSampleStock(ticker, dict);
+  const s = await getStock(ticker, dict);
   return s ? { title: `${s.name} (${s.ticker}) · ${dict.stock.whyTitle}` } : {};
 }
 
@@ -41,7 +43,7 @@ export default function StockPage({ params }: PageProps<"/[lang]/stock/[ticker]"
 
 async function StockContent({ ticker }: { ticker: string }) {
   const { locale, dict } = await getI18n();
-  const s = getSampleStock(ticker, dict);
+  const s = await getStock(ticker, dict);
   if (!s) notFound();
   const intl = LOCALE_META[locale].intl;
   const kinds = Object.fromEntries(Object.entries(dict.diag.kinds).map(([k, v]) => [k, v.label])) as Record<MoveKind, string>;

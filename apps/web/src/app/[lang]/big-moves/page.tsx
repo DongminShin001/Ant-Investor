@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JournalOnStormDay } from "@/components/journal/JournalNotes";
 import { Page, PageTitle, StepNum, WeatherGlyph } from "@/components/ui";
+import { getContent } from "@/content";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { fmtDay, fmtNum, fmtSignedPct } from "@/lib/format";
-import { PAST_DROPS, SAMPLE_STORM } from "@/lib/market-sample";
+import { PAST_DROPS } from "@/lib/history";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -26,9 +27,9 @@ export default async function BigMovesPage() {
   const { locale, dict } = await getI18n();
   const intl = LOCALE_META[locale].intl;
   const m = dict.bigMoves;
-  const sm = dict.sample.bigMoves;
-  const marker = (Math.abs(SAMPLE_STORM.fromPeakPct) / SCALE) * 100;
-  const fromPeak = fmtSignedPct(SAMPLE_STORM.fromPeakPct, intl);
+  const [storm, sentence] = await Promise.all([getContent("bigMove"), getContent("bigMoveSentence")]);
+  const marker = (Math.abs(storm.fromPeakPct) / SCALE) * 100;
+  const fromPeak = fmtSignedPct(storm.fromPeakPct, intl);
 
   return (
     <Page>
@@ -38,7 +39,7 @@ export default async function BigMovesPage() {
       <section className="flex flex-wrap rounded-3xl bg-ink text-on-ink">
         <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-5 p-6 sm:p-10">
           <span className="text-sm font-bold text-accent-bg">
-            {m.scenario} · {fmtDay(SAMPLE_STORM.date, intl)}
+            {m.scenario} · {fmtDay(storm.date, intl)}
           </span>
           <div className="flex flex-wrap items-center gap-6">
             <WeatherGlyph trend="down" storm className="h-20 w-20 sm:h-24 sm:w-24" />
@@ -47,12 +48,12 @@ export default async function BigMovesPage() {
               <p className="text-base text-ink-muted">{m.stormSub}</p>
             </div>
           </div>
-          <p className="text-lg font-medium leading-relaxed text-white sm:text-xl">{sm.sentence}</p>
+          <p className="text-lg font-medium leading-relaxed text-white sm:text-xl">{sentence}</p>
         </div>
         <dl className="flex min-w-0 flex-[2_1_300px] flex-col justify-center gap-5 border-t border-ink-line p-6 sm:p-10 md:border-l md:border-t-0">
           <div>
             <dt className="text-sm text-ink-muted">{m.today}</dt>
-            <dd className="num text-4xl font-bold">▼ {fmtNum(Math.abs(SAMPLE_STORM.sp500Pct), intl, 1)}%</dd>
+            <dd className="num text-4xl font-bold">▼ {fmtNum(Math.abs(storm.sp500Pct), intl, 1)}%</dd>
           </div>
           <div>
             <dt className="text-sm text-ink-muted">{m.fromPeak}</dt>
@@ -61,7 +62,7 @@ export default async function BigMovesPage() {
           <div>
             <dt className="text-sm text-ink-muted">{m.longWeather}</dt>
             <dd className="text-xl font-bold text-white">
-              {dict.weather[SAMPLE_STORM.from]} → {dict.weather[SAMPLE_STORM.to]}
+              {dict.weather[storm.from]} → {dict.weather[storm.to]}
             </dd>
           </div>
         </dl>
@@ -71,7 +72,7 @@ export default async function BigMovesPage() {
       <section className="space-y-6 rounded-3xl border border-border bg-panel p-6 sm:p-8">
         <div className="space-y-1.5">
           <h2 className="text-xl font-black sm:text-2xl">{m.whereTitle}</h2>
-          <p className="text-[15px] leading-relaxed text-muted">{fmt(m.whereBody, { pct: `${fmtNum(Math.abs(SAMPLE_STORM.fromPeakPct), intl, 1)}%` })}</p>
+          <p className="text-[15px] leading-relaxed text-muted">{fmt(m.whereBody, { pct: `${fmtNum(Math.abs(storm.fromPeakPct), intl, 1)}%` })}</p>
         </div>
         <div className="relative pt-8" role="img" aria-label={fmt(m.now, { pct: fromPeak })}>
           <span className="num absolute top-0 -translate-x-1/2 whitespace-nowrap text-sm font-bold" style={{ left: `${marker}%` }}>
@@ -115,7 +116,7 @@ export default async function BigMovesPage() {
               </tr>
             </thead>
             <tbody>
-              {sm.history.map((h, i) => (
+              {m.history.map((h, i) => (
                 <tr key={h.event}>
                   <th scope="row" className="border-b border-border py-4 pr-4 text-left font-bold">{h.event}</th>
                   <td className="num border-b border-border py-4 pr-4 text-right font-semibold text-down">{fmtSignedPct(PAST_DROPS[i], intl)}</td>
@@ -133,7 +134,7 @@ export default async function BigMovesPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-black sm:text-2xl">{m.questionsTitle}</h2>
         <ol className="grid gap-3 md:grid-cols-3">
-          {sm.questions.map((q, i) => (
+          {m.questions.map((q, i) => (
             <li key={q.q} className="space-y-2.5 rounded-2xl border border-border bg-panel p-6">
               <StepNum n={i + 1} />
               <p className="text-lg font-bold leading-snug">{q.q}</p>

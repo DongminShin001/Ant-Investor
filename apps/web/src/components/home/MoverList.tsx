@@ -3,7 +3,7 @@ import Link from "next/link";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmtUsd } from "@/lib/format";
-import type { CardData } from "@/lib/sample-data";
+import type { CardData } from "@/content/stocks";
 import { KindBadge, WeatherBadge } from "../Badges";
 import { Change } from "../Change";
 import { Card, SectionTitle } from "../ui";

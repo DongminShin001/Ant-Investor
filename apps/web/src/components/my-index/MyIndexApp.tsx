@@ -8,7 +8,7 @@ import type { MoveKind } from "@/lib/analysis";
 import { basketSeries, dollarCostAverage, normalize, pctReturn } from "@/lib/index-math";
 import { fmtSignedPct, fmtUsd } from "@/lib/format";
 import { FREE_LIMIT, toggleInIndex, useMyIndex } from "@/lib/my-index";
-import type { CardData, IndexData } from "@/lib/sample-data";
+import type { CardData, IndexData } from "@/content/stocks";
 import { fmt } from "@/i18n/config";
 import type { Trend } from "@/lib/analysis";
 import { KindBadge, ValueBadge, WeatherIcon } from "../Badges";

@@ -6,10 +6,11 @@ import { Suspense } from "react";
 import { Change } from "@/components/Change";
 import { LocalTime } from "@/components/LocalTime";
 import { Chip, MoreLink } from "@/components/ui";
+import { getContent } from "@/content";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { CALENDAR_KEYS, SAMPLE_CALENDAR, type CalendarEvent } from "@/lib/market-sample";
+import { CALENDAR_KEYS } from "@/lib/numbers";
 
 export function generateStaticParams() {
   return CALENDAR_KEYS.map((event) => ({ event }));
@@ -18,8 +19,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[lang]/calendar/[event]">): Promise<Metadata> {
   const { event } = await params;
   const { dict } = await getI18n();
-  const e = SAMPLE_CALENDAR.find((c) => c.key === event);
-  return e ? { title: dict.sample.calendar[e.key] } : {};
+  const e = CALENDAR_KEYS.find((k) => k === event);
+  return e ? { title: dict.labels.calendar[e].name } : {};
 }
 
 export default function EventPage({ params }: PageProps<"/[lang]/calendar/[event]">) {
@@ -53,11 +54,12 @@ const STATUS_TONE = { upcoming: "neutral", released: "good", delayed: "soft" } a
 
 async function EventContent({ eventKey }: { eventKey: string }) {
   const { locale, dict } = await getI18n();
-  const e: CalendarEvent | undefined = SAMPLE_CALENDAR.find((c) => c.key === eventKey);
+  const [events, recaps] = await Promise.all([getContent("calendar"), getContent("calendarRecaps")]);
+  const e = events.find((c) => c.key === eventKey);
   if (!e) notFound();
   const intl = LOCALE_META[locale].intl;
   const ev = dict.events;
-  const text = dict.sample.events[e.key];
+  const label = dict.labels.calendar[e.key];
   const lastDate = new Date(e.last.date).toLocaleDateString(intl, { month: "long", day: "numeric", timeZone: "America/New_York" });
 
   return (
@@ -75,7 +77,7 @@ async function EventContent({ eventKey }: { eventKey: string }) {
               <LocalTime iso={e.date} intl={intl} nyLabel={dict.time.ny} />
             </span>
           </div>
-          <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">{dict.sample.calendar[e.key]}</h1>
+          <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">{label.name}</h1>
         </div>
 
         {e.status === "released" && e.actual ? (
@@ -101,7 +103,7 @@ async function EventContent({ eventKey }: { eventKey: string }) {
 
         <div className="space-y-2">
           <h2 className="text-lg font-bold">{ev.whyMatters}</h2>
-          <p className="text-[17px] leading-relaxed">{text.why}</p>
+          <p className="text-[17px] leading-relaxed">{label.why}</p>
         </div>
       </section>
 
@@ -117,7 +119,7 @@ async function EventContent({ eventKey }: { eventKey: string }) {
           <Stat label={ev.previous} value={e.last.previous} />
         </div>
         <p className="text-lg leading-relaxed">
-          <span className="font-bold">{verdict(e.last.actual, e.last.expected, ev)}.</span> {text.last}
+          <span className="font-bold">{verdict(e.last.actual, e.last.expected, ev)}.</span> {recaps[e.key]}
         </p>
         <div className="space-y-3">
           <h3 className="text-[15px] font-bold">{ev.reaction}</h3>
@@ -140,7 +142,7 @@ async function EventContent({ eventKey }: { eventKey: string }) {
         <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-cream p-6 sm:px-8">
           <div className="space-y-1">
             <span className="text-sm font-bold text-on-soft">{ev.linked}</span>
-            <p className="text-lg font-bold">{dict.sample.macro[e.number].name}</p>
+            <p className="text-lg font-bold">{dict.labels.numbers[e.number]}</p>
           </div>
           <MoreLink href={`/${locale}/numbers`}>{dict.numbers.title}</MoreLink>
         </section>

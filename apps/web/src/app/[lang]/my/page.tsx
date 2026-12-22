@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { MyIndexApp } from "@/components/my-index/MyIndexApp";
+import { getContent } from "@/content";
+import { getIndexData, getStockCards } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import type { MoveKind } from "@/lib/analysis";
-import { SAMPLE_FX_CHANGE_PCT } from "@/lib/market-sample";
-import { getSampleCards, getSampleIndexData } from "@/lib/sample-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MyIndexPage() {
   const { locale, dict } = await getI18n();
   const kinds = Object.fromEntries(Object.entries(dict.diag.kinds).map(([k, v]) => [k, v.label])) as Record<MoveKind, string>;
+  const [data, cards, indices] = await Promise.all([getIndexData(), getStockCards(dict), getContent("indices")]);
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
       <div className="space-y-2.5">
@@ -21,8 +22,8 @@ export default async function MyIndexPage() {
         <p className="text-base leading-relaxed text-muted sm:text-lg">{dict.myIndex.intro}</p>
       </div>
       <MyIndexApp
-        data={getSampleIndexData()}
-        cards={getSampleCards(dict)}
+        data={data}
+        cards={cards}
         locale={locale}
         intl={LOCALE_META[locale].intl}
         labels={{
@@ -33,7 +34,8 @@ export default async function MyIndexPage() {
           journal: dict.journal,
           weather: dict.weather,
           showWon: locale === "ko",
-          fxPct: SAMPLE_FX_CHANGE_PCT,
+          // Won vs dollar today: negative = the won got stronger.
+          fxPct: indices.find((i) => i.key === "usdkrw")?.changePct ?? 0,
         }}
       />
     </div>

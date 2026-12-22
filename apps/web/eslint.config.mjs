@@ -5,6 +5,12 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Pages read changing content through "@/content", never straight from the sample files.
+  {
+    files: ["src/**"],
+    ignores: ["src/content/**"],
+    rules: { "no-restricted-imports": ["error", { patterns: ["**/content/sample", "**/content/sample/*"] }] },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

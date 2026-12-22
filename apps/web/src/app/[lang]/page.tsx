@@ -3,14 +3,13 @@ import { MoverList } from "@/components/home/MoverList";
 import { MyIndexTeaser } from "@/components/home/MyIndexTeaser";
 import { WeekCards } from "@/components/home/WeekCards";
 import { CalendarPanel, MacroPanel, ProCard, TodaysWord } from "@/components/SidePanels";
+import { getContent } from "@/content";
+import { getIndexData, getStockCards, type IndexData } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
-import type { Trend } from "@/lib/analysis";
-import { SAMPLE_STORM_DAY } from "@/lib/market-sample";
-import { getSampleCards, getSampleIndexData, SAMPLE_MARKET_TREND, SAMPLE_UPDATED_AT } from "@/lib/sample-data";
 
 /** Only the last year (+1 day) is needed for the home index card. */
-function lastYear(data: ReturnType<typeof getSampleIndexData>) {
+function lastYear(data: IndexData) {
   const from = data.days.length - 253;
   return {
     days: data.days.slice(from),
@@ -22,16 +21,16 @@ function lastYear(data: ReturnType<typeof getSampleIndexData>) {
 export default async function TodayPage() {
   const { locale, dict } = await getI18n();
   const intl = LOCALE_META[locale].intl;
-  const trend: Trend = SAMPLE_MARKET_TREND;
+  const [bigMove, indexData, cards] = await Promise.all([getContent("bigMove"), getIndexData(), getStockCards(dict)]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
       {/* On big-move days the home page leads with what happened (no separate tab). */}
-      {SAMPLE_STORM_DAY && <StormBanner locale={locale} intl={intl} dict={dict} />}
+      {bigMove.active && <StormBanner storm={bigMove} locale={locale} intl={intl} dict={dict} />}
 
       <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-[40px]">{dict.brand.slogan}</h1>
 
-      <MarketHero trend={trend} dateIso={SAMPLE_UPDATED_AT} locale={locale} intl={intl} dict={dict} />
+      <MarketHero locale={locale} intl={intl} dict={dict} />
 
       <IndexRow locale={locale} intl={intl} dict={dict} />
 
@@ -40,7 +39,7 @@ export default async function TodayPage() {
           <WeekCards dict={dict} locale={locale} />
 
           <MyIndexTeaser
-            data={lastYear(getSampleIndexData())}
+            data={lastYear(indexData)}
             locale={locale}
             intl={intl}
             labels={{
@@ -53,7 +52,7 @@ export default async function TodayPage() {
             }}
           />
 
-          <MoverList stocks={getSampleCards(dict)} dict={dict} locale={locale} intl={intl} />
+          <MoverList stocks={cards} dict={dict} locale={locale} intl={intl} />
         </div>
 
         <aside className="min-w-0 flex-[1_1_320px] space-y-4" aria-label={dict.home.dashboardTitle}>

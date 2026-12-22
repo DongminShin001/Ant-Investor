@@ -23,6 +23,7 @@ investment advice in most countries).
 - [x] **You:** connect the repo to Vercel for preview deploys (root directory `apps/web`)
 
 ## Phase 2: Pipeline
+- [x] Content map (`apps/web/src/content/map.json`): one list of everything that changes over time, where it shows, who makes it (data, rules or AI) and how often; daily text moved out of the language files (still sample data)
 - [ ] GitHub Actions cron (every 30 min in market hours, hourly or less otherwise)
 - [ ] Fetchers: yfinance (prices, prototype only), Finnhub (news, calendar), FRED (macro), own market mood score ("Ant Mood Meter")
 - [ ] Daily price history (OHLCV candles) per ticker, backfilled for several years, for long-term charts
@@ -121,6 +122,8 @@ investment advice in most countries).
   - Added value check and company health; they need fundamentals (FMP) in the pipeline.
   - Added data-accuracy work to Phase 2 so explanations can be trusted before launch.
   - Done: sources & evidence UI, ticker search, design pass (icons, simpler home, states, logo, contrast). Theme now follows the device by default.
+- 2026-12-22: Added the content map to Phase 2, before the first job.
+  - Jobs need one agreed place that says what they may fill in, so updates never mean editing page text by hand, and the AI can only write the pieces marked `ai`.
 - 2026-12-16: "Calm weather report" redesign from the Claude Design canvas.
   - Replaced the dark trading-style look with a calm light-first design (dark and Ant hill themes kept). Fonts are now self-hosted from npm, so builds no longer need Google Fonts.
   - Removed the scrolling index tape and the home sparklines: they invite daily chart watching, the opposite of our slogan. The home shows three indices; the rest moved to `/numbers`.

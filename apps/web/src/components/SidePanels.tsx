@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { getContent } from "@/content";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { SAMPLE_CALENDAR, SAMPLE_NUMBERS } from "@/lib/market-sample";
 import { KeyNumbersHome } from "./numbers/KeyNumbersHome";
 import { LocalDay, LocalTime } from "./LocalTime";
 import { Chip, MoreLink } from "./ui";
@@ -19,11 +19,13 @@ export function Panel({ title, action, children }: { title: string; action?: Rea
 }
 
 /** Pinned "big numbers to know" (up to 4, chosen on /numbers). */
-export function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string }) {
-  const items = SAMPLE_NUMBERS.map((n) => ({
+export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string }) {
+  const [numbers, latestNotes] = await Promise.all([getContent("numbers"), getContent("numberNotes")]);
+  const notes: typeof latestNotes = { ...dict.labels.numberNotes, ...latestNotes };
+  const items = numbers.map((n) => ({
     key: n.key,
-    name: dict.sample.macro[n.key].name,
-    note: dict.sample.macro[n.key].note,
+    name: dict.labels.numbers[n.key],
+    note: notes[n.key],
     value: n.value,
   }));
   return (
@@ -36,11 +38,12 @@ export function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string 
 const IMPACT_TONE = { high: "alert", medium: "soft", low: "neutral" } as const;
 
 /** This week's releases, in the reader's time zone, each linking to its result page. */
-export function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; intl: string; locale: string }) {
+export async function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; intl: string; locale: string }) {
+  const events = await getContent("calendar");
   return (
     <Panel title={dict.calendar.title}>
       <ul className="space-y-1">
-        {SAMPLE_CALENDAR.map((e) => (
+        {events.map((e) => (
           <li key={e.key}>
             <Link href={`/${locale}/calendar/${e.key}`} className="flex items-center gap-3.5 rounded-2xl py-2 hover:bg-panel-2/60">
               <span
@@ -51,7 +54,7 @@ export function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; intl: 
                 <LocalDay iso={e.date} intl={intl} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium">{dict.sample.calendar[e.key]}</span>
+                <span className="block text-[15px] font-medium">{dict.labels.calendar[e.key].name}</span>
                 <span className="block text-xs text-faint">
                   <LocalTime iso={e.date} intl={intl} nyLabel={dict.time.ny} withDay={false} />
                 </span>
