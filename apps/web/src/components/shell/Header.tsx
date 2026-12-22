@@ -12,6 +12,7 @@ export function navItems(locale: Locale, dict: Dictionary): NavItem[] {
   return [
     { href: `/${locale}`, label: dict.nav.today, icon: "home" },
     { href: `/${locale}/learn`, label: dict.nav.learn, icon: "learn" },
+    { href: `/${locale}/play`, label: dict.nav.play, icon: "play" },
     { href: `/${locale}/my`, label: dict.nav.myIndex, icon: "index" },
     { href: `/${locale}/settings`, label: dict.nav.settings, icon: "settings" },
   ];
@@ -22,7 +23,7 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
     <header className="sticky top-0 z-20">
       <div className="bg-ink px-4 py-2 text-center text-xs text-on-ink">{dict.common.sampleBanner}</div>
       <div className="border-b border-border bg-panel/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:gap-6 sm:px-8">
           <Link href={`/${locale}`} className="shrink-0" aria-label={dict.meta.title}>
             <Logo title={dict.meta.title} />
           </Link>
@@ -49,7 +50,7 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             <LanguageSwitcher locale={locale} label={dict.settings.language} />
             <Link
               href={`/${locale}/pro`}
-              className="hidden min-h-11 items-center rounded-full bg-accent-bg px-4 text-sm font-bold text-on-accent hover:opacity-90 sm:inline-flex"
+              className="hidden min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-accent-bg px-4 text-sm font-bold text-on-accent hover:opacity-90 sm:inline-flex"
             >
               {dict.nav.pro}
             </Link>
