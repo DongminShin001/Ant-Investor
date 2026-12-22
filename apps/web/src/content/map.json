@@ -1,0 +1,177 @@
+{
+  "tickers": {
+    "where": ["/", "/my", "/search", "/start", "/stock/[ticker]"],
+    "madeBy": "data",
+    "source": "Our own list of covered stocks",
+    "updates": "when we add a stock",
+    "maxAgeHours": null
+  },
+  "stockPrices": {
+    "where": ["/", "/my", "/stock/[ticker]"],
+    "madeBy": "data",
+    "source": "yfinance (FMP or Polygon from Phase 4)",
+    "updates": "every 30 min in market hours",
+    "maxAgeHours": 72
+  },
+  "stockHistory": {
+    "where": ["/", "/my", "/stock/[ticker]"],
+    "madeBy": "data",
+    "source": "yfinance daily candles (FMP or Polygon from Phase 4)",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "stockWhy": {
+    "where": ["/", "/my", "/stock/[ticker]"],
+    "madeBy": "ai",
+    "source": "Finnhub headlines + the day's numbers",
+    "updates": "on a 2% move, a volume spike or new news; at least daily",
+    "maxAgeHours": 72
+  },
+  "stockMoveType": {
+    "where": ["/", "/my", "/stock/[ticker]"],
+    "madeBy": "rules",
+    "source": "Volume, market move, RSI, short interest, news",
+    "updates": "with every new price",
+    "maxAgeHours": 72
+  },
+  "stockWeather": {
+    "where": ["/", "/my", "/start", "/stock/[ticker]"],
+    "madeBy": "rules",
+    "source": "200-day and 50-day averages of stockHistory",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "stockHealth": {
+    "where": ["/my", "/stock/[ticker]"],
+    "madeBy": "rules",
+    "source": "FMP fundamentals + stockHistory",
+    "updates": "daily; fundamentals after each quarterly report",
+    "maxAgeHours": 72
+  },
+  "indices": {
+    "where": ["/", "/my", "/numbers"],
+    "madeBy": "data",
+    "source": "yfinance (FMP or Polygon from Phase 4)",
+    "updates": "every 30 min in market hours",
+    "maxAgeHours": 72
+  },
+  "marketHistory": {
+    "where": ["/", "/my"],
+    "madeBy": "data",
+    "source": "yfinance S&P 500 daily closes",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "marketWeather": {
+    "where": ["/", "/weather"],
+    "madeBy": "rules",
+    "source": "200-day and 50-day averages of the S&P 500",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "marketSentence": {
+    "where": ["/"],
+    "madeBy": "ai",
+    "source": "Market headlines + index and sector moves",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "weekTakeaways": {
+    "where": ["/"],
+    "madeBy": "ai",
+    "source": "Market headlines + the week's moves + the calendar",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "moodScore": {
+    "where": ["/"],
+    "madeBy": "rules",
+    "source": "VIX, momentum, share of stocks rising",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "numbers": {
+    "where": ["/", "/numbers"],
+    "madeBy": "data",
+    "source": "FRED; VIX and USD/KRW from the price source",
+    "updates": "daily",
+    "maxAgeHours": 72
+  },
+  "numberNotes": {
+    "where": ["/", "/numbers"],
+    "madeBy": "rules",
+    "source": "Latest value in numbers against the one before and its target",
+    "updates": "daily",
+    "maxAgeHours": 72
+  },
+  "calendar": {
+    "where": ["/", "/calendar/[event]"],
+    "madeBy": "data",
+    "source": "Finnhub economic calendar",
+    "updates": "daily; hourly on release days",
+    "maxAgeHours": 72
+  },
+  "calendarRecaps": {
+    "where": ["/calendar/[event]"],
+    "madeBy": "ai",
+    "source": "The release's result against what was expected + the market reaction",
+    "updates": "after each release",
+    "maxAgeHours": null
+  },
+  "weekMoves": {
+    "where": ["/big-picture"],
+    "madeBy": "rules",
+    "source": "S&P 500 daily closes",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "weekLines": {
+    "where": ["/big-picture"],
+    "madeBy": "ai",
+    "source": "Market headlines + weekMoves",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "monthMoves": {
+    "where": ["/big-picture"],
+    "madeBy": "rules",
+    "source": "S&P 500 daily closes",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "monthLines": {
+    "where": ["/big-picture"],
+    "madeBy": "ai",
+    "source": "Market headlines + monthMoves",
+    "updates": "weekly for the current month; past months stay",
+    "maxAgeHours": 192
+  },
+  "yearMove": {
+    "where": ["/big-picture"],
+    "madeBy": "rules",
+    "source": "S&P 500 daily closes",
+    "updates": "daily after the close",
+    "maxAgeHours": 72
+  },
+  "yearLine": {
+    "where": ["/big-picture"],
+    "madeBy": "ai",
+    "source": "Market headlines + yearMove",
+    "updates": "monthly",
+    "maxAgeHours": 768
+  },
+  "bigMove": {
+    "where": ["/", "/big-moves"],
+    "madeBy": "rules",
+    "source": "S&P 500 close and its distance from the peak",
+    "updates": "every 30 min in market hours",
+    "maxAgeHours": 72
+  },
+  "bigMoveSentence": {
+    "where": ["/big-moves"],
+    "madeBy": "ai",
+    "source": "Market headlines + bigMove",
+    "updates": "on big-move days",
+    "maxAgeHours": null
+  }
+}

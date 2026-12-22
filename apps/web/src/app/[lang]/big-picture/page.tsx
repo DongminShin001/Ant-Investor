@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { BigPictureTabs } from "@/components/big-picture/BigPictureTabs";
+import { NotReady } from "@/components/ContentStatus";
 import { MoreLink, Page, PageTitle } from "@/components/ui";
+import { getContent } from "@/content";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
-import { SAMPLE_MONTHS, SAMPLE_WEEK, YEARLY_RETURNS } from "@/lib/market-sample";
+import { PAST_YEARS } from "@/lib/history";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -18,12 +20,32 @@ function weekRange(startIso: string, intl: string) {
   return f.formatRange(start, end);
 }
 
+const monthName = (month: string, intl: string) =>
+  new Intl.DateTimeFormat(intl, { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
+
 export default async function BigPicturePage() {
   const { locale, dict } = await getI18n();
   const intl = LOCALE_META[locale].intl;
   const b = dict.bigPicture;
-  const s = dict.sample.bigPicture;
-  const lastIdx = SAMPLE_WEEK.dayPct.length - 1;
+  const [week, weekLines, months, monthLines, year, yearLine] = await Promise.all([
+    getContent("weekMoves"),
+    getContent("weekLines"),
+    getContent("monthMoves"),
+    getContent("monthLines"),
+    getContent("yearMove"),
+    getContent("yearLine"),
+  ]);
+  if (!week || !months)
+    return (
+      <Page>
+        <PageTitle title={b.title} intro={b.intro} />
+        <NotReady dict={dict} />
+      </Page>
+    );
+  const years = [
+    ...PAST_YEARS.map((y) => ({ ...y, line: dict.labels.pastYears[`y${y.year}`], current: false })),
+    ...(year ? [{ ...year, line: yearLine?.year === year.year ? yearLine.text : "", current: true }] : []),
+  ];
 
   return (
     <Page>
@@ -34,31 +56,36 @@ export default async function BigPicturePage() {
         intl={intl}
         data={{
           week: {
-            title: `${b.thisWeek} · ${weekRange(SAMPLE_WEEK.start, intl)}`,
-            days: SAMPLE_WEEK.dayPct.map((pct, i) => ({ name: b.dayNames[i], line: s.days[i], pct, today: i === lastIdx })),
+            title: `${b.thisWeek} · ${weekRange(week.start, intl)}`,
+            days: week.days.map(({ date, pct }, i) => ({
+              name: b.dayNames[new Date(`${date}T00:00:00Z`).getUTCDay() - 1],
+              line: weekLines?.days[date] ?? "",
+              pct,
+              today: i === week.days.length - 1,
+            })),
           },
           lastWeek: {
-            title: `${b.lastWeek} · ${weekRange(SAMPLE_WEEK.lastWeek.start, intl)}`,
-            pct: SAMPLE_WEEK.lastWeek.pct,
-            trend: SAMPLE_WEEK.lastWeek.trend,
-            weather: dict.weather[SAMPLE_WEEK.lastWeek.trend],
-            lines: s.lastWeek,
+            title: `${b.lastWeek} · ${weekRange(week.lastWeek.start, intl)}`,
+            pct: week.lastWeek.pct,
+            trend: week.lastWeek.trend,
+            weather: dict.weather[week.lastWeek.trend],
+            lines: weekLines?.lastWeek ?? [],
           },
-          months: SAMPLE_MONTHS.map((m, i) => ({
-            name: s.months[i].name,
-            line: s.months[i].line,
+          months: months.map((m, i) => ({
+            name: monthName(m.month, intl),
+            line: monthLines?.[m.month] ?? "",
             pct: m.pct,
             trend: m.trend,
             weather: dict.weather[m.trend],
-            current: !!m.current,
+            current: i === 0,
           })),
-          years: YEARLY_RETURNS.map((y) => ({
+          years: years.map((y) => ({
             year: y.year,
-            line: s.years[`y${y.year}` as keyof typeof s.years],
+            line: y.line,
             pct: y.pct,
             trend: y.trend,
             weather: dict.weather[y.trend],
-            current: !!y.sample,
+            current: y.current,
           })),
         }}
         labels={{

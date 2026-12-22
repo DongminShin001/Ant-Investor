@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Card, MoreLink, Page, PageTitle, WeatherGlyph } from "@/components/ui";
+import { getContent } from "@/content";
 import { getI18n } from "@/i18n/dictionaries";
 import type { Trend } from "@/lib/analysis";
-import { SAMPLE_MARKET_TREND } from "@/lib/sample-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -15,13 +15,14 @@ const LEVELS: Trend[] = ["up", "side", "down"];
 export default async function WeatherRulesPage() {
   const { locale, dict } = await getI18n();
   const r = dict.weatherRules;
+  const market = await getContent("marketWeather");
   return (
     <Page>
       <PageTitle title={r.title} intro={r.intro} />
 
       <div className="grid gap-3 md:grid-cols-3">
         {LEVELS.map((t) => {
-          const now = t === SAMPLE_MARKET_TREND;
+          const now = t === market?.trend;
           return (
             <section
               key={t}

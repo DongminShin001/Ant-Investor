@@ -1,0 +1,157 @@
+import json
+from collections.abc import Callable
+from datetime import date
+from typing import Any
+
+import pytest
+from pydantic import BaseModel
+
+from ant_pipeline.check_eval import FACTS
+from ant_pipeline.explain import MAX_ATTEMPTS, DraftBatch, Request, day_sentence, explain, stock_why
+from ant_pipeline.fact_check import CheckAnswer
+from ant_pipeline.llm import LLM, LLMError
+from ant_pipeline.store import MemoryStore, publish
+
+DAY = date(2026, 12, 22)
+TRUE_EN = "Tesla rose 6.2% after deliveries beat estimates."
+LIE_EN = "Tesla rose 6.2% after a deal with Apple."
+
+
+class FakeLLM:
+    """Writes with `write` and checks with `evidence`; no network."""
+
+    def __init__(
+        self,
+        name: str,
+        write: Callable[[dict[str, Any]], str] = lambda _: TRUE_EN,
+        evidence: Callable[[str], list[str]] = lambda t: [] if "Apple" in t else ["h1"],
+        fail: tuple[type[BaseModel], ...] = (),
+    ) -> None:
+        self.name = name
+        self._write = write
+        self._evidence = evidence
+        self._fail = fail
+        self.asked: list[type[BaseModel]] = []
+
+    def ask[T: BaseModel](self, system: str, user: str, answer: type[T]) -> T:
+        self.asked.append(answer)
+        if answer in self._fail:
+            raise LLMError("down")
+        items = json.loads(user)
+        if answer is DraftBatch:
+            drafts = [
+                {
+                    "id": i["id"],
+                    "headline_ids": ["h1"],
+                    "texts": [
+                        {
+                            "lang": lang,
+                            "field": f,
+                            "text": self._write(i) if lang == "en" else "테슬라가 6.2% 올랐어요.",
+                        }
+                        for lang in ("en", "ko")
+                        for f in i["fields"]
+                    ],
+                }
+                for i in items
+            ]
+            return answer.model_validate({"drafts": drafts})
+        texts = [
+            {
+                "id": i["id"],
+                "lang": t["lang"],
+                "field": t["field"],
+                "claims": [{"claim": t["text"], "evidence": self._evidence(t["text"])}],
+            }
+            for i in items
+            for t in i["TEXTS"]
+        ]
+        return answer.model_validate({"texts": texts})
+
+
+def requests() -> list[Request]:
+    return [stock_why("TSLA", DAY, FACTS), day_sentence("marketSentence", DAY, FACTS)]
+
+
+def run(*providers: LLM, store: MemoryStore | None = None) -> tuple[MemoryStore, Any]:
+    store = store or MemoryStore()
+    return store, explain(store, providers, requests())
+
+
+def test_true_text_is_published_in_both_languages_with_its_source() -> None:
+    store, result = run(FakeLLM("gemini/a"), FakeLLM("groq/b"))
+    assert result.held == {}
+    for lang in ("en", "ko"):
+        (why,) = store.rows["stockWhy", "TSLA", lang]
+        assert why["time"] == "2026-12-22"
+        assert why["headlineSource"] == {"name": "Example News", "url": "https://example.com/1"}
+    assert store.rows["marketSentence", "", "en"] == {"date": "2026-12-22", "text": TRUE_EN}
+
+
+def test_made_up_reason_is_never_published_and_the_old_text_stays() -> None:
+    store, _ = run(FakeLLM("gemini/a"), FakeLLM("groq/b"))
+    before = dict(store.rows)
+    writer = FakeLLM("gemini/a", write=lambda _: LIE_EN)
+    _, result = run(writer, FakeLLM("groq/b"), store=store)
+    assert store.rows == before
+    assert set(result.held) == {"stockWhy:TSLA", "marketSentence:"}
+    assert writer.asked.count(DraftBatch) == MAX_ATTEMPTS
+    assert not store.checks[-1]["published"]
+
+
+def test_rejected_text_is_rewritten_with_the_reason() -> None:
+    writer = FakeLLM("gemini/a", write=lambda i: TRUE_EN if i["PROBLEMS"] else LIE_EN)
+    store, result = run(writer, FakeLLM("groq/b"))
+    assert result.held == {}
+    assert store.rows["marketSentence", "", "en"]["text"] == TRUE_EN
+
+
+def test_one_bad_piece_does_not_hold_back_the_others() -> None:
+    writer = FakeLLM(
+        "gemini/a", write=lambda i: LIE_EN if i["id"].startswith("stockWhy") else TRUE_EN
+    )
+    store, result = run(writer, FakeLLM("groq/b"))
+    assert set(result.held) == {"stockWhy:TSLA"}
+    assert ("marketSentence", "", "en") in store.rows
+
+
+def test_evidence_that_does_not_exist_is_not_accepted() -> None:
+    store, result = run(FakeLLM("gemini/a"), FakeLLM("groq/b", evidence=lambda _: ["h9"]))
+    assert store.rows == {}
+    assert len(result.held) == 2
+
+
+def test_nothing_is_published_when_the_checker_is_down() -> None:
+    store, result = run(FakeLLM("gemini/a"), FakeLLM("groq/b", fail=(CheckAnswer,)))
+    assert store.rows == {}
+    assert "could not be checked" in result.held["marketSentence:"][0]
+
+
+def test_when_the_writer_is_down_the_other_writes_and_they_swap() -> None:
+    gemini, groq = FakeLLM("gemini/a", fail=(DraftBatch,)), FakeLLM("groq/b")
+    store, result = run(gemini, groq)
+    assert result.held == {}
+    assert {(c["writer"], c["checker"]) for c in store.checks} == {("groq/b", "gemini/a")}
+
+
+def test_two_different_companies_are_required() -> None:
+    with pytest.raises(ValueError, match="different companies"):
+        run(FakeLLM("gemini/a"), FakeLLM("gemini/b"))
+
+
+def test_new_day_is_added_to_the_days_before() -> None:
+    old = {
+        "time": "2026-12-21",
+        "easy": "x",
+        "advanced": "y",
+        "headline": None,
+        "headlineSource": None,
+    }
+    store = MemoryStore(rows={("stockWhy", "TSLA", lang): [old] for lang in ("en", "ko")})
+    run(FakeLLM("gemini/a"), FakeLLM("groq/b"), store=store)
+    assert [d["time"] for d in store.rows["stockWhy", "TSLA", "en"]] == ["2026-12-22", "2026-12-21"]
+
+
+def test_ai_pieces_cannot_skip_the_fact_check() -> None:
+    with pytest.raises(ValueError, match="fact-checked"):
+        publish(MemoryStore(), "marketSentence", {"date": "2026-12-22", "text": "Up."})

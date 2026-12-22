@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SearchBox } from "@/components/shell/SearchBox";
+import { getContent } from "@/content";
 import { getI18n } from "@/i18n/dictionaries";
-import { SAMPLE_SEARCH } from "@/lib/sample-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -10,11 +10,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SearchPage() {
   const { locale, dict } = await getI18n();
+  const tickers = await getContent("tickers");
   return (
     <div className="mx-auto min-h-[60vh] w-full max-w-2xl px-4 py-6">
       <SearchBox
         autoFocus
-        items={SAMPLE_SEARCH}
+        items={(tickers ?? []).map(({ ticker, name }) => ({ ticker, name }))}
         locale={locale}
         placeholder={dict.search.placeholder}
         noResults={dict.search.noResults}

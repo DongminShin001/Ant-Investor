@@ -1,0 +1,127 @@
+// The shape of every piece of content that changes over time. Each key has one row in
+// map.json saying where it shows, who makes it and how often.
+import type { BigPicture, Check, HealthCheck, MoveKind, Trend, ValueCheck } from "@/lib/analysis";
+import type { CalendarKey, NumberCategory, NumberKey } from "@/lib/numbers";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import type { Candle } from "@/lib/types";
+
+export type ByTicker<T> = Record<string, T>;
+
+export interface Ticker {
+  ticker: string;
+  name: string;
+  sector: keyof Dictionary["sectors"];
+}
+
+/** Why a stock moved on one day. Words only: the move type and its evidence are `stockMoveType`. */
+export interface StockWhy {
+  time: string; // YYYY-MM-DD
+  easy: string;
+  advanced: string;
+  /** Main news headline used, or null when there was no clear news. */
+  headline: string | null;
+  headlineSource: { name: string; url: string } | null;
+}
+
+export interface StockMoveType {
+  time: string; // YYYY-MM-DD
+  changePct: number;
+  kind: MoveKind;
+  checks: Check[];
+}
+
+export interface IndexQuote {
+  key: keyof Dictionary["labels"]["indices"];
+  value: number;
+  changePct: number;
+}
+
+export interface MacroNumber {
+  key: NumberKey;
+  category: NumberCategory;
+  value: string;
+  previous: string;
+  /** Next scheduled release (ISO), or null for numbers that move every day. */
+  next: string | null;
+  /** Calendar event that updates this number, if it has a detail page. */
+  event?: CalendarKey;
+}
+
+export interface CalendarEvent {
+  key: CalendarKey;
+  date: string;
+  impact: "high" | "medium" | "low";
+  status: "upcoming" | "released" | "delayed";
+  expected: string;
+  previous: string;
+  /** Result once released (this release), else null. */
+  actual: string | null;
+  /** The number this release updates. */
+  number?: NumberKey;
+  /** The previous release, so every page can show what a result looks like. */
+  last: { date: string; actual: string; expected: string; previous: string; sp500Pct: number; t10: string };
+}
+
+/** A sentence about one day. Pages only show it next to that same day's numbers. */
+export interface DayText {
+  date: string; // YYYY-MM-DD
+  text: string;
+}
+
+export interface Content {
+  tickers: Ticker[];
+  stockPrices: ByTicker<{ price: number; changePct: number }>;
+  stockHistory: ByTicker<Candle[]>;
+  /** Newest first; [0] is the latest trading day. */
+  stockWhy: ByTicker<StockWhy[]>;
+  /** Newest first; [0] is the latest trading day. */
+  stockMoveType: ByTicker<StockMoveType[]>;
+  stockWeather: ByTicker<BigPicture>;
+  stockHealth: ByTicker<{ valueCheck: ValueCheck; health: HealthCheck }>;
+
+  indices: IndexQuote[];
+  marketHistory: { days: string[]; closes: number[] };
+  marketWeather: { date: string; trend: Trend; aboveMa200: boolean; monthsOnSide: number };
+  marketSentence: DayText;
+  weekTakeaways: string[];
+  /** Ant Mood Meter, 0-100. */
+  moodScore: number;
+
+  numbers: MacroNumber[];
+  /** A note about the latest reading, for numbers whose fixed note is not enough. */
+  numberNotes: Partial<Record<NumberKey, string>>;
+  calendar: CalendarEvent[];
+  /** What happened at each event's last release. */
+  calendarRecaps: Partial<Record<CalendarKey, DayText>>;
+
+  weekMoves: {
+    /** Monday of the week, even when it is a holiday. */
+    start: string;
+    days: { date: string; pct: number }[];
+    lastWeek: { start: string; pct: number; trend: Trend };
+  };
+  /** Day lines are keyed by date (YYYY-MM-DD) so a line can never land on the wrong day. */
+  weekLines: { days: Record<string, string>; lastWeek: string[] };
+  /** Newest first; [0] is the month in progress. */
+  monthMoves: { month: string; pct: number; trend: Trend }[];
+  /** Keyed by month (YYYY-MM). */
+  monthLines: Record<string, string>;
+  yearMove: { year: number; pct: number; trend: Trend };
+  yearLine: { year: number; text: string };
+
+  bigMove: {
+    /** Show the banner on the home page. */
+    active: boolean;
+    date: string;
+    sp500Pct: number;
+    fromPeakPct: number;
+    from: Trend;
+    to: Trend;
+  };
+  bigMoveSentence: DayText;
+}
+
+export interface Piece<K extends keyof Content> {
+  value: Content[K];
+  updatedAt: string; // ISO 8601
+}

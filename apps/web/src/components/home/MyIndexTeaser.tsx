@@ -5,7 +5,7 @@ import Link from "next/link";
 import { basketSeries, normalize, pctReturn } from "@/lib/index-math";
 import { fmtSignedPct } from "@/lib/format";
 import { useMyIndex } from "@/lib/my-index";
-import type { IndexData } from "@/lib/sample-data";
+import type { IndexData } from "@/content/stocks";
 import { Change } from "../Change";
 
 export interface IndexTeaserLabels {

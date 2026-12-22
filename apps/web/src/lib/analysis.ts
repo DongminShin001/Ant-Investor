@@ -162,7 +162,9 @@ export function valueCheck(candles: Candle[], f: Fundamentals): ValueCheck {
 
 export type HealthStatus = "good" | "ok" | "weak";
 
-export function health(f: Fundamentals) {
+export type HealthCheck = Record<"growth" | "margin" | "debt", { value: number; status: HealthStatus }>;
+
+export function health(f: Fundamentals): HealthCheck {
   const grade = (v: number, good: number, ok: number, higherIsBetter = true): HealthStatus =>
     higherIsBetter ? (v >= good ? "good" : v >= ok ? "ok" : "weak") : v <= good ? "good" : v <= ok ? "ok" : "weak";
   return {

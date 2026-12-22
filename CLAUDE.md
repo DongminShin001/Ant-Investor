@@ -18,6 +18,7 @@ npm install
 npm run dev          # http://localhost:3000
 npm run lint
 npm run typecheck    # next typegen && tsc --noEmit
+npm run sample:check # sample content still matches the pipeline's test fixture
 npm run build
 ```
 
@@ -45,9 +46,11 @@ Pipeline flow: fetch (yfinance, Finnhub, FRED, own "Ant Mood Meter" score — ne
 
 yfinance is prototype-only (its terms forbid commercial use); it must be replaced by FMP/Polygon before ads launch in Phase 4, so keep fetchers behind a small interface.
 
-Web: Next.js on Vercel reads from Supabase into cached pages that refresh every few minutes, so the DB is hit once per refresh, not per visitor. Every card shows "updated X min ago". Easy/Advanced toggle is client-side only (both versions come from the same AI call). Currently all pages use seeded, deterministic sample data from `src/lib/sample-data.ts` and a site-wide "sample data" banner; keep the banner until real data is wired.
+Web: Next.js on Vercel reads from Supabase into cached pages that refresh every few minutes, so the DB is hit once per refresh, not per visitor. Every card shows "updated X min ago". Easy/Advanced toggle is client-side only (both versions come from the same AI call). The live site still runs in sample mode: seeded, deterministic data from `src/content/sample/` and a site-wide "sample data" banner. The banner must show whenever sample data does.
 
 Web structure:
+- **Content that changes over time:** `src/content/map.json` lists every piece (where it shows, `madeBy` data / rules / ai, how often). Pages read pieces with `getContent()` from `@/content`, never from the sample files (ESLint blocks it). To add a piece, add it to `map.json`, `src/content/types.ts`, the sample and `pipeline/ant_pipeline/content_models.py`, then run `npm run sample:export`; the type check and pipeline tests fail if they disagree. The pipeline reads the same file through `ant_pipeline/content_map.py`. Text that changes from day to day never goes in the dictionaries; only `ai` pieces may be written by the AI, and those are words only.
+- **Sample or live:** `DATA_MODE` (`src/content/mode.ts`) picks the store: `sample` (default, with the banner) or `live` (Supabase table `site_content`). `getContent()` returns null when a piece was never published; show `<NotReady>`, never sample data. Quizzes, buttons and explanations are fixed content and the same in both.
 - **i18n:** every route lives under `app/[lang]/` (that folder holds the root layout). `src/proxy.ts` redirects un-prefixed URLs using the `ant-lang` cookie, then `Accept-Language`. UI strings live in `src/i18n/dictionaries/{en,ko}.ts` (zh/hi were removed until a native speaker can review them); `en.ts` is the source and its `Dictionary` type forces the others to have the same keys. Server components get strings via `getI18n()` (uses `next/root-params`); client components receive only the strings they need as props. Format numbers and dates with `src/lib/format.ts` (Intl, locale-aware). Never translate at runtime.
 - **Themes:** CSS variables in `src/app/globals.css`, switched by `data-theme` (no attribute = follow the device's light/dark; `light` / `dark` / `warm` override) and `data-updown` on `<html>`. Up/down colors default by language (red-up for ko, green-up for en). `ThemeScript` applies saved choices before paint. The canvas chart (TradingView Lightweight Charts, attribution required) reads the same variables via `src/lib/chart-colors.ts` and rebuilds on change. Use the Tailwind tokens (`text-up`, `bg-panel`, ...), never hard-coded colors.
 - **Icons:** lucide-react only; no emoji in the UI. Shared badges (weather, move kind, value) live in `src/components/Badges.tsx`.
@@ -57,7 +60,9 @@ Web structure:
 
 Cross-boundary contract: `StockSummary` in `pipeline/ant_pipeline/schemas.py` mirrors `apps/web/src/lib/types.ts` — **keep them in sync** when changing either (web uses camelCase and adds price/name/updatedAt fields). Pydantic models are strict (`extra="forbid"`); AI output that fails validation must be retried, then logged and alerted, never saved.
 
-Security model: pipeline writes with the Supabase `service_role` key (server only); web uses the `anon` key with RLS (market tables read-only, user tables owner-only). Env var list is in `.env.example`.
+AI text is published only through `ant_pipeline/explain.py`: write, rule check, second-AI check (`fact_check.py`, always a different company than the writer), then save both languages. Never save AI text another way. `python -m ant_pipeline.check_eval` tries the check on known true and made-up texts (needs both AI keys); run it before changing a prompt or model.
+
+Security model: pipeline writes with the Supabase secret key (server only); web reads with the publishable key, server-side, with RLS (market tables read-only, user tables owner-only). Env var list is in `.env.example`.
 
 ## Next.js version
 
