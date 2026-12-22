@@ -52,6 +52,7 @@ Web structure:
 - **Themes:** CSS variables in `src/app/globals.css`, switched by `data-theme` (no attribute = follow the device's light/dark; `light` / `dark` / `warm` override) and `data-updown` on `<html>`. Up/down colors default by language (red-up for ko, green-up for en). `ThemeScript` applies saved choices before paint. The canvas chart (TradingView Lightweight Charts, attribution required) reads the same variables via `src/lib/chart-colors.ts` and rebuilds on change. Use the Tailwind tokens (`text-up`, `bg-panel`, ...), never hard-coded colors.
 - **Icons:** lucide-react only; no emoji in the UI. Shared badges (weather, move kind, value) live in `src/components/Badges.tsx`.
 - **My index:** the user's own equal-weight basket, stored in localStorage (`src/lib/my-index.ts`, free limit 5) until sign-in; return and DCA math in `src/lib/index-math.ts`.
+- **Play:** quiz scoring is pure code in `src/lib/play.ts`, words in `dict.play`, last answers in localStorage (`src/lib/play-store.ts`). For fun only: describe habits, never suggest what to buy, and don't call the type test "MBTI" as a product name (trademark).
 - **Analysis:** `src/lib/analysis.ts` holds the rule-based "big picture" (trend-as-weather), "move check-up", value check and company health logic. It is meant to move into the Python pipeline in Phase 2; keep it pure and descriptive (no buy/sell wording).
 - **Layout:** mobile-first with a bottom tab bar below `md` (mirrors the planned Expo app), top nav above.
 
