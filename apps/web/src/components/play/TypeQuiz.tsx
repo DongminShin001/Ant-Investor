@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ThumbsUp, TriangleAlert } from "lucide-react";
+import { ArrowRight, ThumbsUp, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -10,16 +10,19 @@ import { investorType, oppositeType, TYPE_AXES, TYPE_QUESTIONS, type Answer } fr
 import { saveTypeAnswers, useTypeAnswers } from "@/lib/play-store";
 import { Card } from "../ui";
 import { AntGlyph } from "./AntGlyph";
+import { QuestionScreen } from "./QuestionScreen";
 import { ResultActions } from "./ResultActions";
 
 /** Twelve either/or questions → one of 16 ant characters with strengths and weaknesses. */
 export function TypeQuiz({
   locale,
   t,
+  quiz,
   result,
 }: {
   locale: string;
   t: Dictionary["play"]["type"];
+  quiz: Dictionary["play"]["quiz"];
   result: Dictionary["play"]["result"];
 }) {
   const saved = useTypeAnswers();
@@ -39,47 +42,24 @@ export function TypeQuiz({
 
   if (!saved) {
     const step = answers.length;
-    const total = TYPE_QUESTIONS.length;
     const q = t.questions[TYPE_QUESTIONS[step].id];
     return (
-      <div className="space-y-6">
-        <div className="space-y-2.5">
-          <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-[44px]">{t.title}</h1>
-          <p className="text-base leading-relaxed text-muted sm:text-lg">{t.intro}</p>
-        </div>
-        <Card className="space-y-6 p-5 sm:p-8">
-          <div className="flex items-center gap-4">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-panel-2" aria-hidden>
-              <div className="h-full rounded-full bg-accent-bg transition-[width]" style={{ width: `${((step + 1) / total) * 100}%` }} />
-            </div>
-            <span className="num text-sm text-faint">{fmt(t.progress, { n: step + 1, total })}</span>
-          </div>
-          <h2 ref={heading} tabIndex={-1} className="text-xl font-black leading-snug outline-none sm:text-2xl">
-            {q.q}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(["a", "b"] as const).map((side) => (
-              // Keyed by question so a new question never inherits hover or press state.
-              <button
-                key={`${step}-${side}`}
-                type="button"
-                onClick={() => go([...answers, side])}
-                className="min-h-20 rounded-2xl border border-border bg-panel px-5 py-4 text-left text-[17px] font-medium leading-relaxed hover:border-foreground hover:bg-cream"
-              >
-                {q[side]}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => go(answers.slice(0, -1))}
-            disabled={step === 0}
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-muted disabled:invisible"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden /> {t.previous}
-          </button>
-        </Card>
-      </div>
+      <QuestionScreen<Answer>
+        key={step}
+        title={t.title}
+        intro={t.intro}
+        step={step}
+        total={TYPE_QUESTIONS.length}
+        question={q.q}
+        options={[
+          { label: q.a, value: "a" },
+          { label: q.b, value: "b" },
+        ]}
+        onAnswer={(side) => go([...answers, side])}
+        onBack={() => go(answers.slice(0, -1))}
+        headingRef={heading}
+        labels={quiz}
+      />
     );
   }
 

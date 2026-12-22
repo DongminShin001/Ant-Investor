@@ -6,78 +6,61 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { ANT_CHECKS, antLevel, antPercent, topHabits, type AntCheckId } from "@/lib/play";
+import { ANT_CHECKS, antLevel, antPercent, topHabits } from "@/lib/play";
 import { saveAntAnswers, useAntAnswers } from "@/lib/play-store";
 import { Card } from "../ui";
 import { AntGlyph } from "./AntGlyph";
+import { QuestionScreen } from "./QuestionScreen";
 import { ResultActions } from "./ResultActions";
 
 const COLONY = Array.from({ length: 10 }, (_, i) => i);
 
-/** Checklist → "you are N% ant". */
+/** Twelve habits, one per screen → "you are N% ant". */
 export function AntQuiz({
   locale,
   t,
+  quiz,
   result,
 }: {
   locale: string;
   t: Dictionary["play"]["ant"];
+  quiz: Dictionary["play"]["quiz"];
   result: Dictionary["play"]["result"];
 }) {
   const saved = useAntAnswers();
-  const [checked, setChecked] = useState<AntCheckId[]>([]);
+  const [answers, setAnswers] = useState<boolean[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  /** Swap between checklist and result, then start reading from the top of the new view. */
-  const show = (answers: AntCheckId[] | null) => {
+  /** Go to a question, or to the result once every habit is answered. */
+  const go = (next: boolean[]) => {
+    const done = next.length === ANT_CHECKS.length;
     flushSync(() => {
-      saveAntAnswers(answers);
-      setChecked([]);
+      saveAntAnswers(done ? ANT_CHECKS.filter((_, i) => next[i]).map((c) => c.id) : null);
+      setAnswers(done ? [] : next);
     });
     window.scrollTo({ top: 0 });
     heading.current?.focus({ preventScroll: true });
   };
 
   if (!saved) {
+    const step = answers.length;
     return (
-      <form
-        className="space-y-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-          show(checked);
-        }}
-      >
-        <div className="space-y-2.5">
-          <h1 ref={heading} tabIndex={-1} className="text-3xl font-black leading-tight tracking-tight outline-none sm:text-[44px]">
-            {t.title}
-          </h1>
-          <p className="text-base leading-relaxed text-muted sm:text-lg">{t.intro}</p>
-        </div>
-        <fieldset className="space-y-2.5">
-          <legend className="mb-3 font-bold">{t.legend}</legend>
-          {ANT_CHECKS.map(({ id }) => (
-            <label
-              key={id}
-              className="flex min-h-14 cursor-pointer items-center gap-4 rounded-2xl border border-border bg-panel px-5 py-3.5 leading-relaxed hover:border-foreground has-checked:border-foreground has-checked:bg-cream has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground"
-            >
-              <input
-                type="checkbox"
-                checked={checked.includes(id)}
-                onChange={(e) => setChecked(e.target.checked ? [...checked, id] : checked.filter((c) => c !== id))}
-                className="h-5 w-5 shrink-0 accent-foreground outline-none"
-              />
-              {t.checks[id].text}
-            </label>
-          ))}
-        </fieldset>
-        <button
-          type="submit"
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent-bg text-[17px] font-bold text-on-accent"
-        >
-          {checked.length === 0 ? t.submitNone : fmt(t.submit, { n: checked.length })}
-          <ArrowRight className="h-5 w-5" aria-hidden />
-        </button>
-      </form>
+      <QuestionScreen
+        key={step}
+        title={t.title}
+        intro={t.intro}
+        step={step}
+        total={ANT_CHECKS.length}
+        question={t.checks[ANT_CHECKS[step].id].text}
+        options={[
+          { label: t.yes, value: true },
+          { label: t.no, value: false },
+        ]}
+        onAnswer={(yes) => go([...answers, yes])}
+        onBack={() => go(answers.slice(0, -1))}
+        headingRef={heading}
+        labels={quiz}
+      />
     );
   }
 
@@ -103,7 +86,7 @@ export function AntQuiz({
 
       <ResultActions
         text={fmt(t.shareText, { n: percent, level: level.name })}
-        onRetake={() => show(null)}
+        onRetake={() => go([])}
         labels={result}
       />
 

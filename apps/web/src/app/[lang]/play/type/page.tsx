@@ -12,7 +12,7 @@ export default async function TypeQuizPage() {
   const { locale, dict } = await getI18n();
   return (
     <Page narrow>
-      <TypeQuiz locale={locale} t={dict.play.type} result={dict.play.result} />
+      <TypeQuiz locale={locale} t={dict.play.type} quiz={dict.play.quiz} result={dict.play.result} />
       <p className="text-sm text-faint">{dict.play.note}</p>
     </Page>
   );

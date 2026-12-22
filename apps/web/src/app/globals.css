@@ -203,6 +203,22 @@ p {
   background: color-mix(in srgb, var(--down) 12%, transparent);
 }
 
+/* Small phones, or a phone browser with its toolbars showing: tighten so nothing needs scrolling. */
+@custom-variant short (@media (max-width: 767px) and (max-height: 760px));
+
+/* A new quiz question slides in from the right. */
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-in {
+    animation: quiz-in 180ms ease-out;
+  }
+}
+@keyframes quiz-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
 /* Hide scrollbars on horizontal chip rows. */
 .no-scrollbar {
   scrollbar-width: none;

@@ -12,7 +12,7 @@ export default async function AntQuizPage() {
   const { locale, dict } = await getI18n();
   return (
     <Page narrow>
-      <AntQuiz locale={locale} t={dict.play.ant} result={dict.play.result} />
+      <AntQuiz locale={locale} t={dict.play.ant} quiz={dict.play.quiz} result={dict.play.result} />
       <p className="text-sm text-faint">{dict.play.note}</p>
     </Page>
   );
