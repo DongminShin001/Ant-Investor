@@ -14,6 +14,13 @@ export const sampleMarket = {
     { key: "usdkrw", value: 1455.2, changePct: -0.48 },
   ],
   marketWeather: { date: "2026-12-11", trend: "up", aboveMa200: true, monthsOnSide: 7 },
+  marketHeadlines: {
+    day: "2026-12-11",
+    items: [
+      { title: "Inflation report due Tuesday, a day before the Fed decides on rates", source: "Sample News", url: "https://example.com/", publishedAt: "2026-12-11T14:00:00Z" },
+      { title: "Retail sales grew less than economists expected in November", source: "Sample News", url: "https://example.com/", publishedAt: "2026-12-11T13:40:00Z" },
+    ],
+  },
   moodScore: 64,
 
   numbers: [

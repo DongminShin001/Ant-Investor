@@ -3,6 +3,7 @@ import type { Widen } from "@/i18n/dictionaries/en";
 
 export const textEn = {
   marketSentence: { date: "2026-12-11", text: "Tech stocks led a small gain as chip demand news offset softer retail data." },
+  marketNews: { date: "2026-12-11", text: "Shops sold less than expected in November. New inflation numbers come out Tuesday, one day before the Fed decides on interest rates." },
   weekTakeaways: [
     "The market is still in a long-term uptrend. This week's dips were small.",
     "Chip stocks did most of the lifting. Most other sectors were flat.",
@@ -41,6 +42,14 @@ export const textEn = {
   },
   yearLine: { year: 2026, text: "Sample data so far." },
   bigMoveSentence: { date: "2026-03-09", text: "The S&P 500 fell 4.2% in one day after hotter-than-expected inflation data raised fears of higher rates." },
+  /** What the news said, for a site without prices. */
+  news: {
+    demandStrong: { easy: "Customers are ordering more than expected.", advanced: "New orders came in higher than expected, and analysts now expect the company to sell more this year. Analysts are people who study companies for banks and investors." },
+    demandWorries: { easy: "There are signs that customers are buying less.", advanced: "Analysts lowered their sales estimates after signs of slowing demand. An estimate is a guess about future sales, not a result." },
+    analystUpgrade: { easy: "A large bank thinks the business is recovering quickly.", advanced: "The bank gave the company a better rating because it sees a faster recovery. A rating is one bank's opinion, not a fact about the company." },
+    productLaunch: { easy: "The company showed a new product.", advanced: "Several big customers said they plan to use it. When it will bring in money was not part of the news." },
+    earningsBeat: { easy: "The company sold more last quarter than analysts expected.", advanced: "It also raised its own forecast. Companies report their results every three months." },
+  },
   reasons: {
     demandStrong: { easy: "Strong demand news pushed the stock up.", advanced: "New data showed customers are buying more than expected, and analysts raised their sales estimates.", headline: "Analysts raise sales estimates on stronger-than-expected orders" },
     demandWorries: { easy: "Worries about weaker demand pulled it down.", advanced: "Analysts cut sales estimates after signs that customers are buying less.", headline: "Analysts trim forecasts as demand shows signs of slowing" },

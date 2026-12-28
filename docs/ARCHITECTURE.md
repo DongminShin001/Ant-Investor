@@ -167,17 +167,45 @@ Checked on 2026-12-28. "Public" means shown on a website anyone can open.
 
 | Source | Used for | Public use | We must show |
 |---|---|---|---|
-| [Twelve Data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) | Prices, funds that follow the indexes, USD/KRW | Only from the Venture plan (from $149/month). The free plan is for private testing. This also covers signals calculated from the prices. | "Data provided by Twelve Data" near the data |
-| [FRED](https://fred.stlouisfed.org/docs/api/terms_of_use.html) | US inflation, jobs, rates | Yes, for series made by the government or the Fed. Not S&P 500, VIX or consumer sentiment, which have other owners. | Their notice and terms link |
+| [Twelve Data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) | Prices, funds that follow the indexes | Only from the Venture plan (from $149/month). The free plan is for private testing. This also covers signals calculated from the prices. | "Data provided by Twelve Data" near the data |
+| [FRED](https://fred.stlouisfed.org/docs/api/terms_of_use.html) | US inflation, jobs, rates, USD/KRW (published by the Fed every Monday) | Yes, for series made by the government or the Fed. Not S&P 500, VIX or consumer sentiment, which have other owners. | Their notice and terms link |
 | [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Company filings | Yes, free and official | Nothing, but every request must name a contact email (`SEC_USER_AGENT`) |
-| [GDELT](https://gdeltproject.org/about) | Finding headlines (title and link) | Yes, any use | Credit and link |
+| [GDELT](https://gdeltproject.org/about) | Finding headlines and press releases (title and link), from its [public files](https://blog.gdeltproject.org/?p=14974): one download covers every stock, without the search API's limit | Yes, any use | Credit and link |
 
 Not usable for a public site: yfinance (personal use only), Finnhub (personal use unless they
 approve in writing), FMP (separate display agreement).
 
-**Without a price licence** leave `TWELVE_DATA_API_KEY` empty: the job then publishes only the
-economic numbers, which are free to show, and `/status` lists prices as not started.
-**While testing prices on the free plan, keep the site with `DATA_MODE=live` private.**
+**While testing prices on the free plan, keep that site and its database private.**
+
+## Launching without prices
+
+Decided on 2026-12-28: launch free, without stock prices, and add them when there is money for a
+licence. Two settings, both off by default on the live site:
+
+| | Without prices (launch) | With prices (later) |
+|---|---|---|
+| Pipeline: `TWELVE_DATA_API_KEY` | Empty | Set, on a Venture plan |
+| Web: `SHOW_PRICES` | `off` (default when live) | `on` |
+| Home page | US economy news, companies in the news, the daily question, big numbers | Market weather, indexes, movers |
+| Stock page | News in plain words, headlines, company filings | Price, chart, weather, why it moved |
+| My stocks | News and why you bought | Weather, returns, monthly buying |
+| `/weather`, `/big-picture`, `/big-moves`, `/pro` | "This page opens later", hidden from search | Open |
+| Data bill | $0 | From $149/month ($124 paid yearly) |
+
+- `needsPrices` in `map.json` marks each piece that is a price or is calculated from one. While
+  `SHOW_PRICES` is off, `readPiece()` returns null for them whatever the database holds, so a page
+  cannot show one by mistake.
+- Without a price source the pipeline still reads the news and filings and writes `stockNews` and
+  `marketNews` instead of `stockWhy` and `marketSentence`. They go through the same fact check, and
+  one more rule: they must cite a headline and may not mention a share price move, because we have
+  no price to check it with (`about_move` in `fact_check.py`).
+- `stockHeadlines` and `marketHeadlines` are always published. Without AI keys the pages show these.
+
+**To turn prices on:** buy Twelve Data Venture, add `TWELVE_DATA_API_KEY` to GitHub Secrets, wait
+for one good run (`/status`), then set `SHOW_PRICES=on` in Vercel and redeploy. No code changes.
+About 25 Ant Pro members at $5.99 cover $149, before payment fees.
+
+To see the launch version with sample data: `SHOW_PRICES=off npm run dev`.
 
 ## Status page
 
@@ -194,7 +222,18 @@ Every explanation carries a `basis`, set by our code from the headline it cites:
 |---|---|---|
 | `official` | Company confirmed | It cites an SEC filing. The filing is a fact; that it moved the price is still our reading, and the page says so. |
 | `news` | From the news | It cites a news headline |
-| `none` | Reason unclear | It cites nothing |
+| `none` | We don't know why | It cites nothing |
+
+**Before any reason** the page says whether the whole market moved or just this stock
+(`move_scope` in `signals.py` and `analysis.ts`). `headlines.py` keeps only headlines that could
+explain a price move, so a phone review never counts as "there was news". If the AI finds no
+reason in them, the page says "We don't know why it moved", and the move is not called
+news-driven. `advice_in` in `fact_check.py` blocks advice and predictions in both languages.
+
+**The test before launch** (`python -m ant_pipeline.past_moves`, needs both AI keys) writes about
+19 real past moves in `evals/past_moves.json` and compares the reason with the known one. With
+headlines that do not explain the move, the right answer is "we don't know". It must pass
+before launch and before a prompt or model changes.
 
 **SEC filings** (`ant_pipeline/sources/sec.py`) are free and official. The stock page explains each one
 with a fixed text per form and 8-K item, so no AI is involved. `filing_headlines` offers the
@@ -235,7 +274,7 @@ Rough monthly picture. **Prices change; check each provider's pricing page befor
 | GitHub Actions cron | Free | Free | No |
 | Gemini Flash / Groq | Free tier | Free tier or a few dollars | **No** (runs on a schedule) |
 | FRED, GDELT | Free | Free | No |
-| Twelve Data (prices) | Free for private testing | **From $149/month** (Venture; $124 paid yearly), required before the public sees prices | No |
+| Twelve Data (prices) | Free for private testing | $0 while we launch without prices; then **from $149/month** (Venture; $124 paid yearly) | No |
 | Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (pages are cached, so it is read once per refresh, not per visitor) |
 | Vercel | Hobby (free) | **Pro (~$20)**, required for anything commercial such as ads | **Yes, slowly:** bandwidth. Pro includes a large monthly transfer allowance; beyond it you pay per GB. |
 

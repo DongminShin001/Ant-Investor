@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { StartFlow } from "@/components/start/StartFlow";
 import { Page } from "@/components/ui";
 import { getContent } from "@/content";
+import { SHOW_PRICES } from "@/content/mode";
 import { getI18n } from "@/i18n/dictionaries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +16,7 @@ export default async function StartPage() {
   const trends = Object.fromEntries(Object.entries(weather ?? {}).map(([ticker, w]) => [ticker, w.trend]));
   return (
     <Page>
-      <StartFlow locale={locale} available={(tickers ?? []).map((t) => t.ticker)} trends={trends} labels={{ s: dict.start, weather: dict.weather }} />
+      <StartFlow locale={locale} available={(tickers ?? []).map((t) => t.ticker)} trends={SHOW_PRICES ? trends : null} labels={{ s: SHOW_PRICES ? dict.start : { ...dict.start, ...dict.news.start }, weather: dict.weather }} />
     </Page>
   );
 }

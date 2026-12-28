@@ -1,13 +1,16 @@
 """What we ask the data providers and how we read their answers, without any network."""
 
+import gzip
+import json
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from typing import Any
 
 import httpx
 import pytest
 
-from ant_pipeline.coverage import NEWS_SITES, STOCKS
-from ant_pipeline.headlines import choose
+from ant_pipeline.coverage import NEWS_SITES, STOCKS, is_us_economy
+from ant_pipeline.headlines import choose, news_score
 from ant_pipeline.sources import Article, SourceError
 from ant_pipeline.sources.fred import Fred
 from ant_pipeline.sources.gdelt import Gdelt, tidy
@@ -103,35 +106,54 @@ def article(**changes: str) -> dict[str, str]:
         "title": "Tesla shares fall 5 % after recall",
         "domain": "www.reuters.com",
         "url": "https://www.reuters.com/a",
-        "seendate": "20261228T150000Z",
+        "date": "2026-12-28T15:00:00.000Z",
+        "lang": "en",
         **changes,
     }
 
 
+def gdelt(file: Any, missing: Callable[[str], bool] = lambda _: False) -> Gdelt:
+    """Serves the same file for every quarter of an hour, like GDELT does."""
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        minute = request.url.path.rsplit("/", 1)[-1][:12]
+        if minute[-2:] not in ("00", "15", "30", "45") or missing(minute):
+            return httpx.Response(404)
+        return file if isinstance(file, httpx.Response) else httpx.Response(200, content=file)
+
+    client = httpx.Client(transport=httpx.MockTransport(answer))
+    return Gdelt(NEWS_SITES, client, lambda _: None, lambda: datetime(2026, 12, 28, 22, tzinfo=UTC))
+
+
+def packed(*articles: dict[str, str]) -> bytes:
+    return gzip.compress(b"\n".join([b"not json", *(json.dumps(a).encode() for a in articles)]))
+
+
 def test_gdelt_keeps_known_sites_and_the_right_hours() -> None:
-    f = Fake(
-        {
-            "articles": [
-                article(),
-                article(domain="spam.example"),
-                article(seendate="20261228T213000Z"),  # after the close
-                article(url="javascript:alert(1)"),
-            ]
-        }
+    file = packed(
+        article(),
+        article(domain="money.cnn.com", url="https://c.com/2", date="2026-12-28T16:00:00.000Z"),
+        article(domain="spam.example"),
+        article(domain="notreuters.com"),
+        article(lang="de"),
+        article(url="https://r.com/late", date="2026-12-28T21:30:00.000Z"),  # after the close
+        article(url="https://r.com/old", date="2026-12-20T12:00:00.000Z"),
+        article(url="javascript:alert(1)"),
     )
-    found = Gdelt(NEWS_SITES, f.client).search('"tesla"', START, END)
+    found = gdelt(file).articles(START, END)
     assert [(a.title, a.source) for a in found] == [
-        ("Tesla shares fall 5% after recall", "Reuters")
+        ("Tesla shares fall 5% after recall", "CNN"),
+        ("Tesla shares fall 5% after recall", "Reuters"),
     ]
-    assert f.asked[0].url.params["startdatetime"] == "20261224210000"
 
 
-def test_gdelt_nothing_found_and_error_text() -> None:
-    f = Fake({}, *[httpx.Response(200, text="Please limit requests")] * 7)
-    gdelt = Gdelt(NEWS_SITES, f.client, f.waits.append)
-    assert gdelt.search("x", START, END) == []
-    with pytest.raises(SourceError):
-        gdelt.search("x", START, END)
+def test_gdelt_problems_never_look_like_no_news() -> None:
+    assert gdelt(packed()).articles(START, END) == []
+    with pytest.raises(SourceError, match="hours are missing"):
+        gdelt(packed(), missing=lambda m: m >= "202612270000").articles(START, END)
+    for bad in (httpx.Response(503), httpx.Response(200, content=b"<html>")):
+        with pytest.raises(SourceError, match="4 tries"):
+            gdelt(bad).articles(START, END)
 
 
 def test_tidy() -> None:
@@ -157,3 +179,42 @@ def test_headlines_are_about_the_company_and_each_story_once() -> None:
         ("h1", "Apple cuts iPhone price in China"),
         ("h2", "Regulator opens a case against Apple"),
     ]
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "The best iPhone cases you can get",
+        "Is Apple a Buy? Wall Street Raises Its Forecast",
+        "3 stocks to buy after Apple's earnings",
+        "AAPL INVESTOR ALERT: law firm reminds Apple investors of the deadline",
+        "Apple stock will soar after earnings, analyst says",
+    ],
+)
+def test_headlines_that_explain_nothing_or_give_advice_are_left_out(title: str) -> None:
+    assert choose([Article(title, "Reuters", "https://r.com", END)], lambda _: True) == []
+
+
+def test_news_in_general_leaves_out_junk_and_pure_price_talk() -> None:
+    assert news_score("Apple reports record quarterly sales") > news_score(
+        "Apple's new iPhone, tried"
+    )
+    assert news_score("Apple's new iPhone, tried") > 0
+    assert news_score("Apple stock hits another high") == 0
+    assert news_score("3 stocks to buy now") == 0
+    assert news_score("I've spent years testing iPhone cases. These are the 8 best") == 0
+    assert news_score("Why Nvidia could be headed for new lows") == 0
+    assert news_score("Mortgage rates Wednesday, Dec. 23, 2026") == 0
+
+
+def test_economy_news_is_about_the_us() -> None:
+    assert is_us_economy("Fed keeps rates steady as inflation cools")
+    assert is_us_economy("US tariffs on China take effect")
+    assert not is_us_economy("UK inflation falls to 3%")
+    assert not is_us_economy("Tesla opens a new factory")
+
+
+def test_the_most_telling_headline_comes_first() -> None:
+    titles = ["Apple opens a store, sales start", "Apple shares fall after weak iPhone forecast"]
+    found = choose([Article(t, "R", "https://r.com", END) for t in titles], lambda _: True)
+    assert found[0].title == titles[1]

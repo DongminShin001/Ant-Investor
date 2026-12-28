@@ -10,15 +10,17 @@ import { Checkup } from "@/components/stock/Checkup";
 import { Evidence } from "@/components/stock/Evidence";
 import { FilingsCard } from "@/components/stock/FilingsCard";
 import { BigPictureCard, HealthCard, ValueCard } from "@/components/stock/LongTermCards";
+import { stockNewsMetadata, StockNewsPage } from "@/components/news/StockNewsPage";
 import { StockView } from "@/components/StockView";
 import { DataAge, NotReady } from "@/components/ContentStatus";
 import { readPiece } from "@/content";
+import { SHOW_PRICES } from "@/content/mode";
 import { getStock } from "@/content/stocks";
 import type { Basis } from "@/lib/types";
 import { DEFAULT_LOCALE, fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import type { MoveKind } from "@/lib/analysis";
-import { fmtDay, fmtUsd } from "@/lib/format";
+import { fmtDay, fmtSignedPct, fmtUsd } from "@/lib/format";
 import { pageAlternates } from "@/lib/site";
 import { stockName } from "@/lib/universe";
 
@@ -30,6 +32,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/stock/[ticker]">): Promise<Metadata> {
   const { ticker } = await params;
+  if (!SHOW_PRICES) return stockNewsMetadata(ticker);
   const { locale, dict } = await getI18n();
   const s = await getStock(ticker, dict);
   if (!s) return {};
@@ -48,9 +51,7 @@ export default function StockPage({ params }: PageProps<"/[lang]/stock/[ticker]"
   // Params are read inside Suspense so the page shell can show instantly.
   return (
     <Suspense fallback={<div className="mx-auto h-[80vh] w-full max-w-6xl animate-pulse px-4 py-6" />}>
-      {params.then(({ ticker }) => (
-        <StockContent ticker={ticker} />
-      ))}
+      {params.then(({ ticker }) => (SHOW_PRICES ? <StockContent ticker={ticker} /> : <StockNewsPage ticker={ticker} />))}
     </Suspense>
   );
 }
@@ -114,8 +115,18 @@ async function StockContent({ ticker }: { ticker: string }) {
           <KindBadge kind={s.kind} label={kinds[s.kind]} size="md" />
           {today.basis && <BasisBadge basis={today.basis} label={dict.trust.basis[today.basis].label} />}
         </div>
-        <p className="text-xl font-bold leading-snug sm:text-2xl">{s.easy}</p>
-        <p className="text-[15px] text-muted">{dict.diag.kinds[s.kind].explain}</p>
+        <p className="text-[15px] font-medium">
+          {fmt(dict.diag.scope[today.scope], {
+            pct: fmtSignedPct(today.changePct, intl),
+            market: fmtSignedPct(today.checks.find((c) => c.key === "market")?.value as number, intl),
+          })}
+        </p>
+        <p className="text-xl font-bold leading-snug sm:text-2xl">{today.basis === "none" ? dict.stock.unknownTitle : s.easy}</p>
+        {today.basis === "none" && <p className="text-[15px]">{dict.stock.unknownBody}</p>}
+        <p className="text-[15px] text-muted">
+          {today.basis === "none" && `${dict.stock.numbersOnly} `}
+          {dict.diag.kinds[s.kind].explain}
+        </p>
         <Evidence kind={today.kind} checks={today.checks} headline={today.headline} source={today.headlineSource} basis={today.basis} correction={s.corrections.get(today.time)} ticker={s.ticker} time={today.time} dict={dict} intl={intl} locale={locale} />
         <p className="text-xs text-faint">{dict.common.notAdvice}</p>
       </section>

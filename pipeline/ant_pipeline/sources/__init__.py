@@ -47,8 +47,8 @@ class Economy(Protocol):
 
 
 class News(Protocol):
-    def search(self, query: str, start: datetime, end: datetime) -> list[Article]:
-        """Articles from the sites we trust, most relevant first."""
+    def articles(self, start: datetime, end: datetime) -> list[Article]:
+        """Everything the sites we trust published between two times, newest first."""
 
 
 class Filings(Protocol):

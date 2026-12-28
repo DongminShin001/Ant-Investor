@@ -2,7 +2,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Content, Piece } from "../types";
 import { sampleMarket } from "./market";
-import { SAMPLE_UPDATED_AT, sampleCorrections, sampleMarketHistory, sampleStocks, sampleStockWhy } from "./stocks";
+import { SAMPLE_UPDATED_AT, sampleCorrections, sampleMarketHistory, sampleStockNews, sampleStocks, sampleStockWhy } from "./stocks";
 import { textEn, type SampleText } from "./text.en";
 import { textKo } from "./text.ko";
 
@@ -14,9 +14,9 @@ const accuracyWeeks: Content["accuracyWeeks"] = [
   { start: "2026-11-23", right: 14, partly: 3, wrong: 2, unclear: 1, reports: 6 },
 ];
 
-function build({ reasons, ...words }: SampleText): Content {
-  const text = { reasons, ...words };
-  return { ...sampleStocks, ...sampleMarket, accuracyWeeks, marketHistory, ...words, stockWhy: sampleStockWhy(text), corrections: sampleCorrections(text) };
+function build({ reasons, news, ...words }: SampleText): Content {
+  const text = { reasons, news, ...words };
+  return { ...sampleStocks, ...sampleMarket, accuracyWeeks, marketHistory, ...words, stockWhy: sampleStockWhy(text), stockNews: sampleStockNews(text), corrections: sampleCorrections(text) };
 }
 
 const SAMPLE: Record<Locale, Content> = { en: build(textEn), ko: build(textKo) };

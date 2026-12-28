@@ -12,8 +12,6 @@ class Stock:
     name: str
     sector: str
     """A name from `TickerInfo.sector` in content_models.py."""
-    search: str
-    """What to search the news for, in GDELT's query language."""
     cik: int
     """The SEC's number for the company."""
     subject: str
@@ -24,29 +22,22 @@ class Stock:
 
 
 STOCKS: tuple[Stock, ...] = (
-    Stock("TSLA", "Tesla", "autos", '"tesla"', 1318605, r"Tesla|TSLA"),
-    Stock("NVDA", "NVIDIA", "semis", '"nvidia"', 1045810, r"Nvidia|NVIDIA|NVDA"),
-    Stock(
-        "AAPL", "Apple", "consumerTech", '("apple stock" OR "iphone")', 320193, r"Apple|AAPL|iPhone"
-    ),
-    Stock("MSFT", "Microsoft", "software", '"microsoft"', 789019, r"Microsoft|MSFT"),
-    Stock(
-        "AMZN", "Amazon", "ecommerce", '"amazon"', 1018724, r"Amazon(?! (?:rain|river|basin))|AMZN"
-    ),
+    Stock("TSLA", "Tesla", "autos", 1318605, r"Tesla|TSLA"),
+    Stock("NVDA", "NVIDIA", "semis", 1045810, r"Nvidia|NVIDIA|NVDA"),
+    Stock("AAPL", "Apple", "consumerTech", 320193, r"Apple|AAPL|iPhone"),
+    Stock("MSFT", "Microsoft", "software", 789019, r"Microsoft|MSFT"),
+    Stock("AMZN", "Amazon", "ecommerce", 1018724, r"Amazon(?! (?:rain|river|basin))|AMZN"),
     Stock(
         "GOOGL",
         "Alphabet",
         "internet",
-        '("alphabet" OR "google")',
         1652044,
         r"Alphabet|Google|GOOGL?",
     ),
-    Stock(
-        "META", "Meta", "social", '("meta platforms" OR "facebook")', 1326801, r"Meta|META|Facebook"
-    ),
-    Stock("AVGO", "Broadcom", "semis", '"broadcom"', 1730168, r"Broadcom|AVGO"),
-    Stock("PLTR", "Palantir", "software", '"palantir"', 1321655, r"Palantir|PLTR"),
-    Stock("AMD", "AMD", "semis", '"advanced micro devices"', 2488, r"AMD|Advanced Micro Devices"),
+    Stock("META", "Meta", "social", 1326801, r"Meta|META|Facebook"),
+    Stock("AVGO", "Broadcom", "semis", 1730168, r"Broadcom|AVGO"),
+    Stock("PLTR", "Palantir", "software", 1321655, r"Palantir|PLTR"),
+    Stock("AMD", "AMD", "semis", 2488, r"AMD|Advanced Micro Devices"),
 )
 
 FUNDS: dict[str, str] = {"spy": "SPY", "qqq": "QQQ", "dia": "DIA", "iwm": "IWM"}
@@ -54,10 +45,30 @@ FUNDS: dict[str, str] = {"spy": "SPY", "qqq": "QQQ", "dia": "DIA", "iwm": "IWM"}
 own licence, so we show the fund and say so."""
 
 MARKET = "SPY"
-MARKET_SEARCH = '("stock market" OR "wall street")'
 MARKET_SUBJECT = re.compile(
     r"\b(?:Wall Street|Wall St|[Ss]tocks|S&P 500|Nasdaq|Dow|[Ss]tock [Mm]arket)\b"
 )
+
+_ECONOMY = re.compile(
+    r"\b(?:Fed|Federal Reserve|FOMC|[Ii]nflation|[Ii]nterest [Rr]ates?|[Jj]obs [Rr]eport|[Hh]iring"
+    r"|[Uu]nemployment|[Jj]obless [Cc]laims|[Tt]ariffs?|[Ee]conomy|GDP|[Rr]ecession"
+    r"|[Mm]ortgage [Rr]ates?|[Cc]onsumer (?:[Pp]rices|[Ss]pending|[Cc]onfidence|[Ss]entiment)"
+    r"|[Rr]etail [Ss]ales|[Tt]reasury [Yy]ields?)\b"
+)
+_AMERICAN = re.compile(r"\b(?:US|America(?:ns?)?|Fed|Federal Reserve|White House|Trump)\b|\bU\.S\.")
+_ABROAD = re.compile(
+    r"\b(?:UK|Brit(?:ain|ish)|Bank of|ECB|Euro(?:zone|pe|pean)?|German[y]?|France|French|Ital\w+"
+    r"|Chin(?:a|ese)|Japan(?:ese)?|India(?:n)?|Canad(?:a|ian)|Mexic\w+|Brazil\w*|Argentin\w+"
+    r"|Austral\w+|Turk\w+|Russia\w*|Korea\w*|Swiss|Swed\w+|Africa\w*|Nigeria\w*|Pakistan\w*)\b"
+)
+
+
+def is_us_economy(title: str) -> bool:
+    """News about the US economy, for the home page of a site without prices."""
+    if not _ECONOMY.search(title):
+        return False
+    return _AMERICAN.search(title) is not None or _ABROAD.search(title) is None
+
 
 NEWS_SITES: dict[str, str] = {
     "reuters.com": "Reuters",
@@ -83,5 +94,9 @@ NEWS_SITES: dict[str, str] = {
     "techcrunch.com": "TechCrunch",
     "theverge.com": "The Verge",
     "arstechnica.com": "Ars Technica",
+    # Press releases: what companies themselves announce.
+    "prnewswire.com": "PR Newswire",
+    "globenewswire.com": "GlobeNewswire",
+    "businesswire.com": "Business Wire",
 }
 """Only headlines from these sites can be cited as a reason."""

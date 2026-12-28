@@ -3,7 +3,7 @@ import { NotReady } from "@/components/ContentStatus";
 import { NumbersTable } from "@/components/numbers/NumbersTable";
 import { Page, PageTitle } from "@/components/ui";
 import { getContent } from "@/content";
-import { IS_SAMPLE } from "@/content/mode";
+import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { Change } from "@/components/Change";
@@ -24,7 +24,7 @@ export default async function NumbersPage() {
       <PageTitle title={n.title} intro={n.intro} />
 
       {/* Every index (the home page shows only three). */}
-      <section className="space-y-3" aria-label={dict.home2.indicesTitle}>
+      {SHOW_PRICES && <section className="space-y-3" aria-label={dict.home2.indicesTitle}>
         <p className="text-sm text-faint">{dict.home2.indicesTitle}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {indices?.map((i) => (
@@ -37,7 +37,7 @@ export default async function NumbersPage() {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       {!numbers ? (
         <NotReady dict={dict} />

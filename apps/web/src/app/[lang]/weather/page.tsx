@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import { Card, MoreLink, Page, PageTitle, WeatherGlyph } from "@/components/ui";
 import { getContent } from "@/content";
+import { PricesLater } from "@/components/news/PricesLater";
+import { SHOW_PRICES } from "@/content/mode";
 import { getI18n } from "@/i18n/dictionaries";
 import type { Trend } from "@/lib/analysis";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.weatherRules.title };
+  return { robots: SHOW_PRICES ? undefined : { index: false }, title: dict.weatherRules.title };
 }
 
 const LEVELS: Trend[] = ["up", "side", "down"];
 
 /** How the trend-as-weather label is decided (mirrors bigPicture() in lib/analysis.ts). */
 export default async function WeatherRulesPage() {
+  if (!SHOW_PRICES) return <PricesLater />;
   const { locale, dict } = await getI18n();
   const r = dict.weatherRules;
   const market = await getContent("marketWeather");

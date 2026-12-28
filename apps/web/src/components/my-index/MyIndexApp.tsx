@@ -1,19 +1,20 @@
 "use client";
 
-import { Check, Plus, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { MoveKind } from "@/lib/analysis";
 import { basketSeries, dollarCostAverage, normalize, pctReturn } from "@/lib/index-math";
 import { fmtSignedPct, fmtUsd } from "@/lib/format";
-import { FREE_LIMIT, toggleInIndex, useMyIndex } from "@/lib/my-index";
+import { toggleInIndex, useMyIndex } from "@/lib/my-index";
 import type { CardData, IndexData } from "@/content/stocks";
 import type { Trend } from "@/lib/analysis";
 import { KindBadge, ValueBadge, WeatherIcon } from "../Badges";
 import { JournalNote, type JournalLabels } from "../journal/JournalNotes";
 import { Change } from "../Change";
 import { TickerAvatar } from "../home/MoverList";
+import { StockPicker } from "./StockPicker";
 import { IndexChart } from "./IndexChart";
 
 type Period = "y1" | "y3";
@@ -137,51 +138,7 @@ export function MyIndexApp({
         </section>
       )}
 
-      {/* Picker */}
-      <section className="rounded-3xl border border-border bg-panel p-5 sm:p-7">
-        {picked.length === 0 && (
-          <div className="mb-5">
-            <h2 className="text-2xl font-black">{t.emptyTitle}</h2>
-            <ol className="mt-3 grid gap-2 sm:grid-cols-3">
-              {t.steps.map((s, i) => (
-                <li key={s} className="flex gap-3 rounded-2xl bg-panel-2 p-4 text-sm">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-on-ink">
-                    {i + 1}
-                  </span>
-                  {s}
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-lg font-bold">{t.pick}</h3>
-          <span className="num text-xs text-faint">
-            {picked.length}/{FREE_LIMIT}
-          </span>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {data.stocks.map((s) => {
-            const on = tickers.includes(s.ticker);
-            const disabled = !on && tickers.length >= FREE_LIMIT;
-            return (
-              <button
-                key={s.ticker}
-                onClick={() => toggleInIndex(tickers, s.ticker)}
-                disabled={disabled}
-                aria-pressed={on}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition disabled:opacity-40 ${
-                  on ? "border-foreground bg-ink font-bold text-on-ink" : "border-border hover:border-foreground"
-                }`}
-              >
-                {on ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4 text-faint" />}
-                {s.name}
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-3 text-xs text-faint">{t.limit}</p>
-      </section>
+      <StockPicker stocks={data.stocks} labels={t} />
 
       {perf && (
         <>

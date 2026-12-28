@@ -95,8 +95,20 @@ export function bigPicture(candles: Candle[], end = candles.length - 1): BigPict
   };
 }
 
+/** Was it the whole market, or this stock? Asked before any reason is given. Same rule as `move_scope` in signals.py. */
+export type MoveScope = "market" | "both" | "stock" | "small";
+
+export function moveScope(pct: number, market: number): MoveScope {
+  const sameWay = Math.sign(market) === Math.sign(pct);
+  const beyond = Math.abs(pct - market);
+  if (sameWay && Math.abs(market) >= 1 && beyond < Math.abs(market)) return "market";
+  if (Math.abs(pct) < 1 && beyond < 1) return "small";
+  if (sameWay && Math.abs(market) >= 0.5) return beyond < Math.abs(market) ? "market" : "both";
+  return "stock";
+}
+
 /** Check-up for the move on day `i` (compared with the days before it). */
-export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind: MoveKind; checks: Check[] } {
+export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind: MoveKind; scope: MoveScope; checks: Check[] } {
   const pct = (candles[i].close / candles[i - 1].close - 1) * 100;
   const avgVol = candles.slice(Math.max(0, i - 20), i).reduce((s, c) => s + c.volume, 0) / Math.min(20, i);
   const volRatio = candles[i].volume / avgVol;
@@ -125,7 +137,7 @@ export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind
     { key: "rsi", value: rsiBefore, status: rsiBefore > 70 || rsiBefore < 30 ? "warn" : "neutral" },
     { key: "short", value: ctx.shortInterestPct, status: ctx.shortInterestPct >= 10 ? "warn" : "neutral" },
   ];
-  return { kind, checks };
+  return { kind, scope: moveScope(pct, ctx.marketMovePct), checks };
 }
 
 // ---------- Long-term value and company health ----------

@@ -81,6 +81,20 @@ class Filing(_Piece):
     url: str = Field(pattern=r"^https://www\.sec\.gov/")
 
 
+class NewsItem(_Piece):
+    title: str = Field(min_length=1)
+    source: str = Field(min_length=1)
+    url: str = Field(pattern=r"^https?://")
+    published_at: datetime
+
+
+class DayHeadlines(_Piece):
+    day: date
+    """The US market day: news from the close before it to its own close."""
+    items: list[NewsItem] = Field(max_length=8)
+    """Empty = the news was read and had nothing about it."""
+
+
 class AccuracyWeek(_Piece):
     start: date
     right: int = Field(ge=0)
@@ -117,6 +131,7 @@ class StockMoveType(_Piece):
         "profitTaking",
         "normal",
     ]
+    scope: Literal["market", "both", "stock", "small"]
     checks: list[Check]
 
 
@@ -282,6 +297,8 @@ PER_STOCK: dict[str, TypeAdapter[Any]] = {
     "stockPrices": TypeAdapter(StockPrice),
     "stockHistory": TypeAdapter(list[Candle]),
     "stockWhy": TypeAdapter(list[StockWhy]),
+    "stockNews": TypeAdapter(list[StockWhy]),
+    "stockHeadlines": TypeAdapter(DayHeadlines),
     "stockMoveType": TypeAdapter(list[StockMoveType]),
     "stockFilings": TypeAdapter(list[Filing]),
     "stockWeather": TypeAdapter(StockWeather),
@@ -297,6 +314,8 @@ WHOLE: dict[str, TypeAdapter[Any]] = {
     "marketHistory": TypeAdapter(MarketHistory),
     "marketWeather": TypeAdapter(MarketWeather),
     "marketSentence": TypeAdapter(DayText),
+    "marketNews": TypeAdapter(DayText),
+    "marketHeadlines": TypeAdapter(DayHeadlines),
     "weekTakeaways": TypeAdapter(Annotated[list[Text], Field(min_length=1, max_length=3)]),
     "moodScore": TypeAdapter(Annotated[int, Field(ge=0, le=100)]),
     "numbers": TypeAdapter(list[MacroNumber]),
