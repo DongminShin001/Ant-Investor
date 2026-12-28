@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { getContent } from "@/content";
-import { IS_SAMPLE } from "@/content/mode";
+import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Logo } from "../Logo";
@@ -31,7 +31,7 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
           </Link>
           <TopNav items={navItems(locale, dict)} />
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-xs text-faint xl:inline">{dict.common.delayed} · {dict.common.notRealTime}</span>
+            {SHOW_PRICES && <span className="hidden text-xs text-faint xl:inline">{dict.common.delayed} · {dict.common.notRealTime}</span>}
             <div className="hidden lg:block">
               <SearchBox
                 compact
@@ -51,12 +51,14 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
               <Search className="h-5 w-5" />
             </Link>
             <LanguageSwitcher locale={locale} label={dict.settings.language} />
-            <Link
-              href={`/${locale}/pro`}
-              className="hidden min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-accent-bg px-4 text-sm font-bold text-on-accent hover:opacity-90 sm:inline-flex"
-            >
-              {dict.nav.pro}
-            </Link>
+            {SHOW_PRICES && (
+              <Link
+                href={`/${locale}/pro`}
+                className="hidden min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-accent-bg px-4 text-sm font-bold text-on-accent hover:opacity-90 sm:inline-flex"
+              >
+                {dict.nav.pro}
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -68,17 +70,21 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
     <footer className="border-t border-border px-4 pb-24 pt-8 text-xs text-faint sm:px-8 md:pb-10">
       <div className="mx-auto max-w-6xl space-y-2">
-        <p className="max-w-3xl leading-relaxed">{dict.footer.disclaimer}</p>
+        <p className="max-w-3xl leading-relaxed">{SHOW_PRICES ? dict.footer.disclaimer : dict.news.disclaimer}</p>
         <p>
           <Link href={`/${locale}/accuracy`} className="underline hover:text-muted">
             {dict.trust.howOften}
           </Link>
         </p>
         <p>
-          <a href="https://www.tradingview.com/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
-            {dict.footer.charts}
-          </a>
-          {" · "}
+          {SHOW_PRICES && (
+            <>
+              <a href="https://www.tradingview.com/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+                {dict.footer.charts}
+              </a>
+              {" · "}
+            </>
+          )}
           <Link href={`/${locale}/privacy`} className="underline hover:text-muted">
             {dict.me.privacy.link}
           </Link>
@@ -89,10 +95,14 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         </p>
         {!IS_SAMPLE && (
           <p className="max-w-3xl leading-relaxed">
-            <a href="https://twelvedata.com" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
-              {dict.footer.prices}
-            </a>
-            {" · "}
+            {SHOW_PRICES && (
+              <>
+                <a href="https://twelvedata.com" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+                  {dict.footer.prices}
+                </a>
+                {" · "}
+              </>
+            )}
             <a href="https://www.gdeltproject.org/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
               {dict.footer.news}
             </a>

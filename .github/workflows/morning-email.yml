@@ -34,6 +34,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SHOW_PRICES: ${{ vars.SHOW_PRICES }}
           SITE_URL: ${{ vars.SITE_URL }}
           MAIL_FROM: ${{ vars.MAIL_FROM }}
           MAIL_POSTAL_ADDRESS: ${{ vars.MAIL_POSTAL_ADDRESS }}

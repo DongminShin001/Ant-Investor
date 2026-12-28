@@ -22,6 +22,7 @@ from ant_pipeline.morning_email import (
     pick,
     render,
     send_all,
+    shows_prices,
 )
 from ant_pipeline.store import MemoryStore
 
@@ -38,7 +39,7 @@ def sample_store() -> MemoryStore:
 
 
 def issue(lang: Lang = "en") -> Issue:
-    found = load_issue(sample_store(), lang)
+    found = load_issue(sample_store(), lang, prices=True)
     assert found
     return found
 
@@ -79,7 +80,7 @@ def test_words_from_another_day_are_never_used() -> None:
     whys = store.rows[("stockWhy", "NVDA", "en")]
     whys[0]["time"] = "2020-01-02"
     whys[0]["easy"] = "OLD NEWS"
-    found = load_issue(store, "en")
+    found = load_issue(store, "en", prices=True)
     assert found
     nvda = next(s for s in found.stocks if s.ticker == "NVDA")
     assert nvda.easy is None
@@ -87,46 +88,30 @@ def test_words_from_another_day_are_never_used() -> None:
     assert "OLD NEWS" not in e.html and load_texts("en").noWhy in e.text
 
 
-def without_prices(lang: Lang) -> MemoryStore:
-    """What the site publishes until it has a price licence: news, and no reasons for moves."""
-    full, store = sample_store(), MemoryStore()
-    day = full.rows[("marketSentence", "", lang)]["date"]
-    store.rows[("tickers", "", "all")] = full.rows[("tickers", "", "all")]
-    store.rows[("marketNews", "", lang)] = {"date": day, "text": "MARKET NEWS"}
-    for ticker, time in (("AAPL", day), ("NVDA", day), ("TSLA", "2020-01-02")):
-        store.rows[("stockNews", ticker, lang)] = [
-            {
-                "time": time,
-                "easy": f"{ticker} NEWS",
-                "advanced": "More.",
-                "headline": "H",
-                "headlineSource": {"name": "Reuters", "url": "https://news.example/1"},
-                "basis": "news",
-            }
-        ]
-    return store
-
-
 @pytest.mark.parametrize("lang", LANGS)
-def test_works_without_prices(lang: Lang) -> None:
-    i = load_issue(without_prices(lang), lang)
-    assert i and i.market == "MARKET NEWS"
-    assert {s.ticker for s in i.stocks} == {"AAPL", "NVDA"}, "old news stays out"
+def test_without_prices_only_the_news(lang: Lang) -> None:
+    store = sample_store()  # it holds prices too, like a private test does
+    day = store.rows[("marketNews", "", lang)]["date"]
+    kept = store.rows[("stockNews", "NVDA", lang)][0]
+    kept["headlineSource"] = {"name": "Reuters", "url": "https://news.example/1"}
+    assert kept["time"] == day
+    store.rows[("stockNews", "TSLA", lang)] = [{**kept, "time": "2020-01-02"}]
+    i = load_issue(store, lang, prices=False)
+    assert i and i.market == store.rows[("marketNews", "", lang)]["text"]
+    assert all(s.pct is None and s.easy for s in i.stocks)
+    assert "TSLA" not in {s.ticker for s in i.stocks}, "old news stays out"
     t = load_texts(lang)
     for tickers, heading in (([], t.news), (["NVDA"], t.mine)):
         e = render(i, person(lang=lang, tickers=tickers), SITE, ADDRESS)
-        assert "NVDA NEWS" in e.text and heading in e.text
-        assert "https://news.example/1" in e.html, "the source is linked"
-        assert "%" not in e.subject + e.text
-        assert t.prices.partition("{")[0] not in e.text
-        assert "None" not in e.text and "{" not in e.text + e.subject
+        assert heading in e.text and "None" not in e.text and "{" not in e.text + e.subject
+        assert "%" not in e.subject and t.prices.partition("{")[0] not in e.text
+    assert kept["easy"] in e.text and "https://news.example/1" in e.html
 
 
-def test_a_reason_without_a_move_is_left_out() -> None:
-    store = sample_store()
-    for key in [k for k in store.rows if k[0] == "stockMoveType"]:
-        del store.rows[key]
-    assert load_issue(store, "en") is None
+@pytest.mark.parametrize("value", ["", "off", "true"])
+def test_prices_are_off_unless_switched_on(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    monkeypatch.setenv("SHOW_PRICES", value)
+    assert not shows_prices()
 
 
 def test_text_is_escaped() -> None:

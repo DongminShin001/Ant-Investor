@@ -31,12 +31,15 @@ export function StatusBoard({
   status,
   empty,
   labels: t,
+  hidden,
   intl,
 }: {
   status: Content["dataStatus"] | null;
   /** Shown instead of a verdict when no job has ever reported. */
   empty: { title: string; body: string };
   labels: Labels;
+  /** Jobs this site does not use. */
+  hidden: readonly string[];
   intl: string;
 }) {
   // The clock and time zone are the reader's, so times appear after the page has loaded.
@@ -53,10 +56,11 @@ export function StatusBoard({
   const part = (p: string) => (p === "market" ? t.market : p in t.parts ? t.parts[p as keyof Labels["parts"]] : p);
   const parts = (list: string[]) => list.map(part).join(", ");
 
-  const jobs = JOBS.map((key) => {
+  const jobs = JOBS.filter((key) => !hidden.includes(key)).map((key) => {
     const job = status?.jobs.find((j) => j.key === key);
     return { key, job, state: now === null && job ? null : shownState(job, now ?? 0) };
   });
+  const problems = status?.problems.filter((p) => !hidden.includes(p.job)) ?? [];
   const hasReports = !!status?.jobs.length;
   const bad = jobs.some((j) => j.state && isBad(j.state));
   const verdict = !hasReports ? empty : now === null ? { title: t.checking, body: "" } : bad ? t.bad : t.good;
@@ -111,11 +115,11 @@ export function StatusBoard({
       {hasReports && (
         <section className="space-y-4">
           <SectionTitle title={t.problemsTitle} />
-          {status.problems.length === 0 ? (
+          {problems.length === 0 ? (
             <p className="text-[15px] text-muted">{t.noProblems}</p>
           ) : (
             <Card className="divide-y divide-border px-6">
-              {status.problems.map((p) => (
+              {problems.map((p) => (
                 <div key={`${p.job}-${p.start}`} className="space-y-1 py-4">
                   <p className="font-bold">
                     {t.jobs[p.job].name}

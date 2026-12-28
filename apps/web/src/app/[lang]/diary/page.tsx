@@ -14,21 +14,27 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DiaryPage() {
   const { locale, dict } = await getI18n();
-  const [tickers, moves, why, market] = await Promise.all([
+  const [tickers, moves, why, news, marketSentence, marketNews] = await Promise.all([
     getContent("tickers"),
     getContent("stockMoveType"),
     getContent("stockWhy"),
+    getContent("stockNews"),
     getContent("marketSentence"),
+    getContent("marketNews"),
   ]);
+  // Without a price licence there are no moves and no reasons for them, only what the news said.
+  const market = marketSentence ?? marketNews;
   const facts: MarketFacts = {
     sample: IS_SAMPLE,
     market: market && { day: market.date, text: market.text },
     stocks: Object.fromEntries(
       (tickers ?? []).map(({ ticker }) => {
-        // Without a price licence there are explanations but no moves.
         const move = moves?.[ticker]?.[0];
-        const day = move?.time ?? why?.[ticker]?.[0]?.time ?? null;
-        const words = why?.[ticker]?.find((w) => w.time === day);
+        const texts = why?.[ticker] ?? news?.[ticker];
+        const day = move?.time ?? texts?.[0]?.time ?? null;
+        // A stock that was last in the news a while ago has nothing to say about today.
+        if (!move && day && market && day < market.date) return [ticker, { day: null, changePct: null, why: null }];
+        const words = texts?.find((w) => w.time === day);
         return [ticker, { day, changePct: move?.changePct ?? null, why: words?.easy ?? null }];
       }),
     ),

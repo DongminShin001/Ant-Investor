@@ -29,7 +29,7 @@ only after step 2.
    `MAIL_POSTAL_ADDRESS`.
 5. When real data is live, set the variable `MORNING_EMAIL` to `on`. The email repeats
    what the site publishes: news only while there is no price licence, and how much prices moved
-   once there is one (see "Data sources and licences" in `ARCHITECTURE.md`).
+   once there is one and the variable `SHOW_PRICES` is `on` (see "Data sources and licences" in `ARCHITECTURE.md`).
 
 The email goes out on weekday mornings, once per market day per person. It sends nothing when
 there is no fresh, published explanation. At more than 80 readers it stops at 80 and the job

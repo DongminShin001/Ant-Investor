@@ -39,6 +39,7 @@ export interface MoveEvent {
   easy: string;
   advanced: string;
   kind: import("./analysis").MoveKind;
+  scope: import("./analysis").MoveScope;
   /** The signals behind this move, shown under "Why we think so". */
   checks: import("./analysis").Check[];
   /** Main news headline used, or null when there was no clear news. */

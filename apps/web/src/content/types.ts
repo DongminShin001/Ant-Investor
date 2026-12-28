@@ -1,6 +1,6 @@
 // The shape of every piece of content that changes over time. Each key has one row in
 // map.json saying where it shows, who makes it and how often.
-import type { BigPicture, Check, HealthCheck, MoveKind, Trend, ValueCheck } from "@/lib/analysis";
+import type { BigPicture, Check, HealthCheck, MoveKind, MoveScope, Trend, ValueCheck } from "@/lib/analysis";
 import type { CalendarKey, NumberCategory, NumberKey } from "@/lib/numbers";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { Basis, Candle } from "@/lib/types";
@@ -33,6 +33,13 @@ export interface Filing {
   url: string;
 }
 
+/** News titles about one company, or about the US economy, for one market day. */
+export interface DayHeadlines {
+  day: string; // YYYY-MM-DD
+  /** The most important first. Empty = we looked and found none. */
+  items: { title: string; source: string; url: string; publishedAt: string }[];
+}
+
 /** One week of the accuracy report. Counts are of randomly picked explanations a person checked. */
 export interface AccuracyWeek {
   start: string; // Monday, YYYY-MM-DD
@@ -58,6 +65,7 @@ export interface StockMoveType {
   time: string; // YYYY-MM-DD
   changePct: number;
   kind: MoveKind;
+  scope: MoveScope;
   checks: Check[];
 }
 
@@ -135,6 +143,9 @@ export interface Content {
 
   /** Newest first. */
   stockFilings: ByTicker<Filing[]>;
+  stockHeadlines: ByTicker<DayHeadlines>;
+  /** What the news said, without a word about the price. Newest first, only days with news. */
+  stockNews: ByTicker<StockWhy[]>;
   /** Newest first. */
   accuracyWeeks: AccuracyWeek[];
   /** Newest first. */
@@ -144,6 +155,9 @@ export interface Content {
   marketHistory: { days: string[]; closes: number[] };
   marketWeather: { date: string; trend: Trend; aboveMa200: boolean; monthsOnSide: number };
   marketSentence: DayText;
+  marketHeadlines: DayHeadlines;
+  /** What the news about the US economy said. */
+  marketNews: DayText;
   weekTakeaways: string[];
   /** Ant Mood Meter, 0-100. */
   moodScore: number;

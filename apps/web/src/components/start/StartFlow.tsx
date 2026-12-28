@@ -27,7 +27,8 @@ export function StartFlow({
   locale: "en" | "ko";
   /** Tickers that have sample data (only these can be picked for now). */
   available: string[];
-  trends: Record<string, Trend>;
+  /** Null on a site without prices: then there is no weather to preview. */
+  trends: Record<string, Trend> | null;
   labels: StartLabels;
 }) {
   const s = labels.s;
@@ -111,6 +112,7 @@ export function StartFlow({
           </div>
 
           <aside className="min-w-0 flex-[1_1_300px] space-y-4 md:sticky md:top-32">
+            {trends && (
             <section className="space-y-4 rounded-3xl border border-border bg-panel p-6">
               <h2 className="text-[17px] font-bold">{s.previewTitle}</h2>
               {chosen.length === 0 ? (
@@ -121,8 +123,12 @@ export function StartFlow({
                     <li key={t} className="flex items-center justify-between">
                       <span className="num font-bold">{t}</span>
                       <span className="flex items-center gap-1.5 text-sm">
-                        <WeatherIcon trend={trends[t] ?? "side"} />
-                        {labels.weather[trends[t] ?? "side"]}
+                        {trends[t] && (
+                          <>
+                            <WeatherIcon trend={trends[t]} />
+                            {labels.weather[trends[t]]}
+                          </>
+                        )}
                       </span>
                     </li>
                   ))}
@@ -130,6 +136,7 @@ export function StartFlow({
               )}
               <p className="text-xs font-bold text-accent">{fmt(s.picked, { n: chosen.length })} · {FREE_LIMIT}</p>
             </section>
+            )}
             <section className="space-y-3 rounded-3xl bg-ink p-6 text-on-ink">
               <h2 className="font-bold text-accent-bg">{s.benefitsTitle}</h2>
               <ul className="space-y-2 text-[15px]">

@@ -4,7 +4,9 @@ import { MyIndexTeaser } from "@/components/home/MyIndexTeaser";
 import { WhyCard } from "@/components/play/WhyCard";
 import { WeekCards } from "@/components/home/WeekCards";
 import { CalendarPanel, MacroPanel, ProCard, TodaysWord } from "@/components/SidePanels";
+import { NewsHome } from "@/components/news/NewsHome";
 import { getContent } from "@/content";
+import { SHOW_PRICES } from "@/content/mode";
 import { getIndexData, getStockCards, type IndexData } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
@@ -27,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TodayPage() {
+  if (!SHOW_PRICES) return <NewsHome />;
   const { locale, dict } = await getI18n();
   const intl = LOCALE_META[locale].intl;
   const [bigMove, indexData, cards] = await Promise.all([getContent("bigMove"), getIndexData(), getStockCards(dict)]);

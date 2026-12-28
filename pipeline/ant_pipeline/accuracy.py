@@ -21,6 +21,7 @@ import sys
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
+from itertools import product
 from typing import Any, Literal, Protocol
 from zoneinfo import ZoneInfo
 
@@ -34,6 +35,7 @@ log = logging.getLogger(__name__)
 
 SAMPLE_SIZE = 20
 CORRECTIONS_SHOWN = 50
+TEXTS = ("stockWhy", "stockNews")
 REVIEWS = "explanation_reviews"
 REPORT_COUNTS = "explanation_report_counts"
 
@@ -193,20 +195,29 @@ def corrected_rows(store: Store, reviews: Sequence[Review]) -> list[Row]:
     rows = []
     fixes = {(r.ticker, r.day): r for r in reviews if r.is_fixed}
     for ticker in sorted({t for t, _ in fixes}):
-        for lang in LANGS:
-            days = _WHYS.validate_python(store.get("stockWhy", ticker, lang) or [])
+        for key, lang in product(TEXTS, LANGS):
+            days = _WHYS.validate_python(store.get(key, ticker, lang) or [])
             new = [
                 _corrected(w, fixes[ticker, w.time], lang) if (ticker, w.time) in fixes else w
                 for w in days
             ]
             if new != days:
-                rows.append(make_row("stockWhy", new, item=ticker, locale=lang))
+                rows.append(make_row(key, new, item=ticker, locale=lang))
     return rows
 
 
 _WHYS = TypeAdapter(list[StockWhy])
 _REVIEWS = TypeAdapter(list[Review])
 _COUNTS = TypeAdapter(list[ReportCount])
+
+
+def _texts(db: Store, ticker: str, lang: Lang) -> list[StockWhy]:
+    """Every AI text about a stock, one per day: why it moved, or else what was in the news."""
+    days: dict[date, StockWhy] = {}
+    for key in TEXTS:
+        for text in _WHYS.validate_python(db.get(key, ticker, lang) or []):
+            days.setdefault(text.time, text)
+    return list(days.values())
 
 
 def _reports(db: Tables) -> list[ReportCount]:
@@ -216,8 +227,7 @@ def _reports(db: Tables) -> list[ReportCount]:
 def run_pick(db: Tables, week: date) -> int:
     tickers = [t["ticker"] for t in db.get("tickers", "", "all") or []]
     whys: dict[Lang, dict[str, list[StockWhy]]] = {
-        lang: {t: _WHYS.validate_python(db.get("stockWhy", t, lang) or []) for t in tickers}
-        for lang in LANGS
+        lang: {t: _texts(db, t, lang) for t in tickers} for lang in LANGS
     }
     # A second sample would add explanations written since, and make the first one less random.
     sampled = db.table_rows(

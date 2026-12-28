@@ -3,7 +3,7 @@ import { CloudSync } from "@/components/account/CloudSync";
 import { BottomTabs } from "@/components/shell/NavLinks";
 import { Footer, Header, navItems } from "@/components/shell/Header";
 import { ThemeScript } from "@/components/shell/ThemeScript";
-import { IS_SAMPLE } from "@/content/mode";
+import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { siteUrl } from "@/lib/site";
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
   return {
     title: { default: `${dict.meta.title} · ${dict.brand.slogan}`, template: `%s · ${dict.meta.title}` },
-    description: dict.meta.description,
+    description: SHOW_PRICES ? dict.meta.description : dict.news.description,
     metadataBase: new URL(siteUrl()),
     // Made-up prices and reasons must never turn up in search results.
     robots: IS_SAMPLE ? { index: false, follow: false } : undefined,

@@ -48,6 +48,10 @@ investment advice in most countries).
   - [ ] News relevance filter and dedupe (ticker must be the subject, not a mention); keep source + URL + time per headline
   - [ ] AI at temperature 0, cites headline IDs; a second rule check rejects drivers that contradict the numbers (e.g. "on heavy volume" when volume < 1x)
   - [x] Tools for the weekly human spot-check of 20 random explanations and its score (`python -m ant_pipeline.accuracy`)
+  - [x] Say first whether the whole market moved or just this stock, and say "We don't know why" when nothing explains it
+  - [x] Headlines from GDELT's public files, and only those that can explain a price move
+  - [x] Accuracy test on 19 real past moves (`python -m ant_pipeline.past_moves`)
+  - [ ] Run that test with real AI keys and pass it before launch
   - [x] SEC filings as free, official evidence (`sources/sec.py`)
   - [x] Both run on the schedule (`update-data.yml`, `accuracy.yml`), and the AI writer gets filings together with the news
 - [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
@@ -100,7 +104,8 @@ investment advice in most countries).
 - [ ] Disclaimer page and Terms of Service
 
 ## Phase 4: Launch
-- [ ] Buy the price licence before the public sees prices (Twelve Data Venture, from $149/month), or launch without prices first
+- [x] Launch version without stock prices (`SHOW_PRICES=off`): news in plain words, headlines, company filings, economic numbers, quizzes and lessons
+- [ ] **Later, when there is money for it:** turn prices on. Buy Twelve Data Venture (from $149/month, $124 paid yearly), then switch on prices, charts, weather and "why it moved" (steps in `docs/ARCHITECTURE.md`, "Launching without prices")
 - [ ] Domain, Vercel Pro
 - [ ] Google AdSense on the free tier
 - [x] One-minute morning email in English and Korean, built from published content (no per-user AI calls), with unsubscribe; off until real data is live
@@ -121,6 +126,8 @@ investment advice in most countries).
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
+- 2026-12-28: Launch free, without stock prices (Dongmin's decision). Showing prices, or anything calculated from them, costs from $149 a month, and there are no paying readers yet. One switch hides them, and the pages lead with news, filings and the economy instead. The paid plan is kept in Phase 4 for later. The won-dollar rate now comes from the Fed, which is free to show.
+- 2026-12-28: Made "why it moved" stronger (Dongmin asked for better news, a stricter fact check and no advice). News now comes from GDELT's public files, because its search API blocks shared cloud addresses. Google Search grounding was not used: its results may not be cached or shown to other readers.
 - 2026-12-28: Made the "why" checkable (Dongmin picked these ideas): confidence labels, reader reports, a public accuracy report, SEC filings and search pages. Other apps already explain moves for free; showing how sure we are and publishing our mistakes is what sets us apart. SEC data is free, which also fits a small launch budget. The first 10 stocks are Tesla, Nvidia, Apple, Microsoft, Amazon, Meta, Alphabet, Broadcom, Palantir and AMD.
 - 2026-12-28: The app is a US service, in English and Korean (Dongmin's decision). Korean readers are in the US too, so Korean no longer flips colors to red-up. Won returns are gone and USD/KRW moved off the home page (it stays on `/numbers`). A day with company news is no longer labeled "ordinary move, no big news".
 - 2026-12-14: Roadmap created (Phase 1 PR).

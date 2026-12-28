@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { Page, PageTitle } from "@/components/ui";
 import { NotReady } from "@/components/ContentStatus";
 import { MyLinks } from "@/components/account/MyLinks";
 import { MyIndexApp } from "@/components/my-index/MyIndexApp";
+import { MyStocksNews } from "@/components/news/MyStocksNews";
+import { SHOW_PRICES } from "@/content/mode";
+import { getNewsCards } from "@/content/news";
 import { getIndexData, getStockCards } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
@@ -15,6 +19,26 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MyIndexPage() {
   const { locale, dict } = await getI18n();
   const kinds = Object.fromEntries(Object.entries(dict.diag.kinds).map(([k, v]) => [k, v.label])) as Record<MoveKind, string>;
+  if (!SHOW_PRICES) {
+    const cards = await getNewsCards(locale);
+    const t = dict.news;
+    return (
+      <Page narrow>
+        <PageTitle title={dict.nav.myIndex} intro={t.my.intro} />
+        <MyLinks locale={locale} t={dict.me.links} />
+        {cards.length === 0 ? (
+          <NotReady dict={dict} />
+        ) : (
+          <MyStocksNews
+            cards={cards}
+            locale={locale}
+            intl={LOCALE_META[locale].intl}
+            labels={{ my: { ...t.my, pick: dict.myIndex.pick, remove: dict.myIndex.remove }, none: t.none, notReady: dict.common.notReady, basis: t.basis, journal: dict.journal }}
+          />
+        )}
+      </Page>
+    );
+  }
   const [data, cards] = await Promise.all([getIndexData(), getStockCards(dict)]);
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">

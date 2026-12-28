@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from ant_pipeline.market_calendar import is_open
-from ant_pipeline.signals import Context, big_picture, diagnose, market_pieces
+from ant_pipeline.signals import Context, big_picture, diagnose, market_pieces, move_scope
 from ant_pipeline.sources import Bar
 
 # Written by `npm run sample:export` in apps/web; CI fails when it is out of date.
@@ -33,7 +33,7 @@ def test_same_answers_as_the_web_app(stock: dict[str, Any]) -> None:
         context = Context(ctx["marketMovePct"], ctx["hasNews"], ctx["shortInterestPct"])
         assert same(big_picture(bars, day["i"]), day["weather"]), day["i"]
         assert same(
-            diagnose(bars, context, day["i"]), {"kind": day["kind"], "checks": day["checks"]}
+            diagnose(bars, context, day["i"]), {k: day[k] for k in ("kind", "scope", "checks")}
         ), day["i"]
 
 
@@ -76,3 +76,19 @@ def test_market_pieces() -> None:
 
     calm = market_pieces(make_bars(date(2026, 12, 29), [*closes, closes[-1]]))["bigMove"]
     assert not calm["active"] and calm["date"] == date(2026, 12, 28)
+
+
+@pytest.mark.parametrize(
+    ("pct", "market", "scope"),
+    [
+        (-2.1, -1.8, "market"),
+        (0.7, 1.2, "market"),
+        (-6.0, -1.5, "both"),
+        (6.0, 0.2, "stock"),
+        (-2.0, 1.0, "stock"),
+        (0.4, -0.1, "small"),
+        (0.0, 0.0, "small"),
+    ],
+)
+def test_market_or_just_this_stock(pct: float, market: float, scope: str) -> None:
+    assert move_scope(pct, market) == scope

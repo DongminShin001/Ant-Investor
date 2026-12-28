@@ -7,6 +7,8 @@ say more than the site does. Sent on mornings after a market day:
   python -m ant_pipeline.morning_email --preview out/ \\
       --content tests/fixtures/sample_content.json          write en.html and ko.html, send nothing
 
+It leaves out prices unless SHOW_PRICES is "on", like the site.
+
 US law (CAN-SPAM) needs a real postal address and a working unsubscribe link in every
 email, so sending refuses to start without them.
 """
@@ -120,38 +122,38 @@ def day_text(store: Store, key: str, lang: Lang) -> DayText | None:
     return DayText.model_validate(raw) if raw else None
 
 
-def load_issue(store: Store, lang: Lang) -> Issue | None:
-    """The newest published day. Only words about that same day are used."""
-    markets = [m for k in ("marketSentence", "marketNews") if (m := day_text(store, k, lang))]
+def shows_prices() -> bool:
+    """The site's own switch, off unless it says "on": never email a price the site hides."""
+    return os.environ.get("SHOW_PRICES", "").strip() == "on"
+
+
+def load_issue(store: Store, lang: Lang, *, prices: bool) -> Issue | None:
+    """The newest published day. Only words about that same day are used.
+
+    Without `prices`, whatever is made from them is ignored even if the database has it."""
+    market = day_text(store, "marketSentence" if prices else "marketNews", lang)
     names: dict[str, str] = {}
     moves: dict[str, list[StockMoveType]] = {}
-    whys: dict[str, list[StockWhy]] = {}
-    # What the news said, published while the site may not show prices. Same shape as a "why".
-    news: dict[str, list[StockWhy]] = {}
+    texts: dict[str, list[StockWhy]] = {}
     for t in TypeAdapter(list[TickerInfo]).validate_python(store.get("tickers", "", "all") or []):
         names[t.ticker] = t.name
         moves[t.ticker] = TypeAdapter(list[StockMoveType]).validate_python(
-            store.get("stockMoveType", t.ticker, "all") or []
+            (prices and store.get("stockMoveType", t.ticker, "all")) or []
         )
-        whys[t.ticker] = TypeAdapter(list[StockWhy]).validate_python(
-            store.get("stockWhy", t.ticker, lang) or []
+        texts[t.ticker] = TypeAdapter(list[StockWhy]).validate_python(
+            store.get("stockWhy" if prices else "stockNews", t.ticker, lang) or []
         )
-        news[t.ticker] = TypeAdapter(list[StockWhy]).validate_python(
-            store.get("stockNews", t.ticker, lang) or []
-        )
-    days = [m.date for m in markets]
-    days += [w.time for found in whys.values() for w in found]
-    days += [n.time for found in news.values() for n in found]
+    days = [w.time for found in texts.values() for w in found]
+    if market:
+        days.append(market.date)
     if not days:
         return None
     day = max(days)
     stocks = []
     for ticker, name in names.items():
         move = next((m for m in moves[ticker] if m.time == day), None)
-        # "Why it moved" needs a move, so a reason without one is left out.
-        why = next((w for w in whys[ticker] if w.time == day), None) if move else None
-        said = why or next((n for n in news[ticker] if n.time == day), None)
-        if move or said:
+        said = next((w for w in texts[ticker] if w.time == day), None)
+        if move or (said and not prices):  # "why it moved" needs a move
             stocks.append(
                 Stock(
                     ticker,
@@ -162,8 +164,8 @@ def load_issue(store: Store, lang: Lang) -> Issue | None:
                 )
             )
     stocks.sort(key=lambda s: -abs(s.pct or 0))
-    market = next((m.text for m in markets if m.date == day), None)
-    return Issue(lang, day, market, stocks) if stocks else None
+    words = market.text if market and market.date == day else None
+    return Issue(lang, day, words, stocks) if stocks else None
 
 
 def is_fresh(issue: Issue, today: date) -> bool:
@@ -408,7 +410,7 @@ def preview(content: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     zero = UUID(int=0)
     for lang in LANGS:
-        issue = load_issue(store, lang)
+        issue = load_issue(store, lang, prices=shows_prices())
         if issue is None:
             raise SystemExit("Nothing to send in that content")
         who = Person(
@@ -453,7 +455,9 @@ def main(argv: list[str] | None = None) -> int:
     client = httpx.Client(timeout=30)
     store = SupabaseStore(url, key, client)
     today = datetime.now(UTC).astimezone(NEW_YORK).date()
-    found: dict[Lang, Any] = {lang: load_issue(store, lang) for lang in LANGS}
+    found: dict[Lang, Any] = {
+        lang: load_issue(store, lang, prices=shows_prices()) for lang in LANGS
+    }
     issues: dict[Lang, Issue] = {k: i for k, i in found.items() if i and is_fresh(i, today)}
     if len(issues) != len(LANGS) or len({i.day for i in issues.values()}) != 1:
         log.warning("No fresh explanation in both languages, so no email today.")
