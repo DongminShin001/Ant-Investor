@@ -9,8 +9,8 @@ from typing import Any
 import httpx
 import pytest
 
-from ant_pipeline.coverage import NEWS_SITES, STOCKS
-from ant_pipeline.headlines import choose
+from ant_pipeline.coverage import NEWS_SITES, STOCKS, is_us_economy
+from ant_pipeline.headlines import choose, news_score
 from ant_pipeline.sources import Article, SourceError
 from ant_pipeline.sources.fred import Fred
 from ant_pipeline.sources.gdelt import Gdelt, tidy
@@ -193,6 +193,25 @@ def test_headlines_are_about_the_company_and_each_story_once() -> None:
 )
 def test_headlines_that_explain_nothing_or_give_advice_are_left_out(title: str) -> None:
     assert choose([Article(title, "Reuters", "https://r.com", END)], lambda _: True) == []
+
+
+def test_news_in_general_leaves_out_junk_and_pure_price_talk() -> None:
+    assert news_score("Apple reports record quarterly sales") > news_score(
+        "Apple's new iPhone, tried"
+    )
+    assert news_score("Apple's new iPhone, tried") > 0
+    assert news_score("Apple stock hits another high") == 0
+    assert news_score("3 stocks to buy now") == 0
+    assert news_score("I've spent years testing iPhone cases. These are the 8 best") == 0
+    assert news_score("Why Nvidia could be headed for new lows") == 0
+    assert news_score("Mortgage rates Wednesday, Dec. 23, 2026") == 0
+
+
+def test_economy_news_is_about_the_us() -> None:
+    assert is_us_economy("Fed keeps rates steady as inflation cools")
+    assert is_us_economy("US tariffs on China take effect")
+    assert not is_us_economy("UK inflation falls to 3%")
+    assert not is_us_economy("Tesla opens a new factory")
 
 
 def test_the_most_telling_headline_comes_first() -> None:

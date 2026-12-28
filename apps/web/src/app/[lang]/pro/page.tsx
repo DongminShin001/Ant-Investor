@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, Page } from "@/components/ui";
+import { PricesLater } from "@/components/news/PricesLater";
+import { SHOW_PRICES } from "@/content/mode";
 import { getI18n } from "@/i18n/dictionaries";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.nav.pro };
+  return { robots: SHOW_PRICES ? undefined : { index: false }, title: dict.nav.pro };
 }
 
 /** Ant Pro plan page. Pro is not on sale yet (Phase 4): the button says "coming soon". */
 export default async function ProPage() {
+  if (!SHOW_PRICES) return <PricesLater />;
   const { locale, dict } = await getI18n();
   const p = dict.pricing;
   const t = p.tiers;

@@ -1,0 +1,118 @@
+import { ArrowRight, ChevronRight, ListChecks } from "lucide-react";
+import Link from "next/link";
+import { getContent, getPiece } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
+import { getNewsCards, type NewsCard } from "@/content/news";
+import { fmt, LOCALE_META } from "@/i18n/config";
+import { getI18n, type Dictionary } from "@/i18n/dictionaries";
+import { fmtDay } from "@/lib/format";
+import { BasisBadge } from "../Badges";
+import { NotReady } from "../ContentStatus";
+import { WhyCard } from "../play/WhyCard";
+import { CalendarPanel, MacroPanel, TodaysWord } from "../SidePanels";
+import { Card, SectionTitle } from "../ui";
+import { UpdatedAgo } from "../UpdatedAgo";
+import { HeadlineList } from "./HeadlineList";
+
+const MARKET_HEADLINES = 4;
+
+/** What the news said about the US economy, and the headlines it came from. */
+async function EconomyNews({ dict, intl }: { dict: Dictionary; intl: string }) {
+  const t = dict.news;
+  const [headlines, news] = await Promise.all([getPiece("marketHeadlines"), getContent("marketNews")]);
+  if (!headlines)
+    return (
+      <Card className="p-6 sm:p-10">
+        <NotReady dict={dict} />
+      </Card>
+    );
+  const { day, items } = headlines.value;
+  const date = fmtDay(day, intl);
+  return (
+    <Card className="space-y-4 p-6 sm:p-10">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-bold text-accent">
+          {t.marketTitle} · {date}
+        </h2>
+        <UpdatedAgo iso={headlines.updatedAt} intl={intl} prefix={t.checked} staleLabel={IS_SAMPLE ? undefined : dict.common.stale} />
+      </div>
+      {news?.date === day && <p className="text-xl font-bold leading-relaxed sm:text-2xl">{news.text}</p>}
+      {items.length === 0 ? <p className="text-muted">{fmt(t.marketNone, { date })}</p> : <HeadlineList items={items.slice(0, MARKET_HEADLINES)} intl={intl} />}
+    </Card>
+  );
+}
+
+function StockRow({ card: c, locale, intl, dict }: { card: NewsCard; locale: string; intl: string; dict: Dictionary }) {
+  return (
+    <li>
+      <Link href={`/${locale}/stock/${c.ticker}`} className="group flex items-center gap-4 py-4">
+        <span className="min-w-0 flex-1 space-y-1.5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] md:gap-4 md:space-y-0">
+          <span className="flex min-w-0 items-baseline gap-2 md:flex-col md:gap-0">
+            <span className="truncate text-[17px] font-bold">{c.name}</span>
+            <span className="num text-sm text-faint">{c.ticker}</span>
+          </span>
+          <span className="block space-y-1.5">
+            {c.text || c.headline ? (
+              <>
+                <span className="block text-[15px] leading-snug">{c.text?.easy ?? c.headline?.title}</span>
+                <span className="flex flex-wrap items-center gap-x-2 text-xs text-faint">
+                  {c.text ? <BasisBadge basis={c.text.basis} label={dict.news.basis[c.text.basis]} /> : <span>{c.headline?.source}</span>}
+                  {c.day && <span>{fmtDay(c.day, intl)}</span>}
+                </span>
+              </>
+            ) : (
+              <span className="block text-sm text-faint">{c.day ? fmt(dict.news.none, { date: fmtDay(c.day, intl) }) : dict.common.notReady}</span>
+            )}
+          </span>
+        </span>
+        <ChevronRight className="hidden h-4 w-4 shrink-0 text-faint group-hover:text-foreground md:block" aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
+/** The home page of a site without prices: news, the economy, the daily question and lessons. */
+export async function NewsHome() {
+  const { locale, dict } = await getI18n();
+  const intl = LOCALE_META[locale].intl;
+  const t = dict.news;
+  const [cards, calendar] = await Promise.all([getNewsCards(locale), getContent("calendar")]);
+  return (
+    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
+      <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-[40px]">{dict.brand.slogan}</h1>
+      <EconomyNews dict={dict} intl={intl} />
+      <WhyCard locale={locale} t={dict.play.why} start={dict.play.start} />
+
+      <div className="flex flex-wrap items-start gap-8">
+        <div className="min-w-0 flex-[999_1_600px] space-y-8">
+          <Card className="space-y-4 p-5 sm:p-8">
+            <SectionTitle title={t.stocksTitle} sub={t.stocksSub} />
+            {cards.length === 0 && <NotReady dict={dict} />}
+            <ul className="divide-y divide-border">
+              {cards.map((c) => (
+                <StockRow key={c.ticker} card={c} locale={locale} intl={intl} dict={dict} />
+              ))}
+            </ul>
+            <p className="text-xs text-faint">{t.notAdvice}</p>
+          </Card>
+        </div>
+
+        <aside className="min-w-0 flex-[1_1_320px] space-y-4" aria-label={dict.home.dashboardTitle}>
+          <Link href={`/${locale}/my`} className="flex items-start gap-4 rounded-3xl border border-border bg-cream p-6 hover:border-foreground">
+            <ListChecks className="h-7 w-7 shrink-0" aria-hidden />
+            <span className="space-y-1.5">
+              <span className="block text-lg font-black">{t.my.ctaTitle}</span>
+              <span className="block text-sm text-muted">{t.my.ctaBody}</span>
+              <span className="inline-flex items-center gap-1 text-sm font-bold">
+                {t.my.ctaButton} <ArrowRight className="h-4 w-4" aria-hidden />
+              </span>
+            </span>
+          </Link>
+          <MacroPanel dict={dict} locale={locale} />
+          {calendar && <CalendarPanel dict={dict} intl={intl} locale={locale} />}
+          <TodaysWord dict={dict} locale={locale} />
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from .fact_check import Lang
 from .market_calendar import NEW_YORK
-from .sources import Bar, Economy, SourceError
+from .sources import Economy, SourceError
 
 log = logging.getLogger(__name__)
 CPI_RELEASE = 10
@@ -90,11 +89,9 @@ def _fed_note(changed: date | None) -> dict[Lang, str]:
 
 
 def fetch_numbers(
-    economy: Economy, won: Callable[[], list[Bar]] | None, now: datetime
+    economy: Economy, now: datetime
 ) -> tuple[dict[str, dict[str, Any]], Notes, list[str]]:
-    """`won` fetches the won-dollar rate, or is None when we have no price source.
-
-    Returns numbers by key, notes per language, and the keys that could not be fetched."""
+    """Numbers by key, notes per language, and the keys that could not be fetched."""
     today = now.astimezone(NEW_YORK).date()
     start = today - timedelta(days=800)
     numbers: dict[str, dict[str, Any]] = {}
@@ -151,11 +148,16 @@ def fetch_numbers(
         )
 
     def usdkrw() -> None:
-        if won is None:
-            return
-        bars = won()
-        numbers["usdkrw"] = _number(
-            "usdkrw", "market", f"{bars[-1].close:,.0f}", f"{bars[-2].close:,.0f}"
+        # The Fed publishes a week of daily rates every Monday, so the note says which day it is.
+        s = economy.series("DEXKOUS", start)
+        numbers["usdkrw"] = _number("usdkrw", "market", f"{s[-1][1]:,.0f}", f"{s[-2][1]:,.0f}")
+        day = s[-1][0]
+        note(
+            "usdkrw",
+            {
+                "en": f"What one dollar cost in won on {day:%B} {day.day}",
+                "ko": f"{day.month}월 {day.day}일에 1달러를 사는 데 든 원화",
+            },
         )
 
     failed: list[str] = []

@@ -49,6 +49,27 @@ MARKET_SUBJECT = re.compile(
     r"\b(?:Wall Street|Wall St|[Ss]tocks|S&P 500|Nasdaq|Dow|[Ss]tock [Mm]arket)\b"
 )
 
+_ECONOMY = re.compile(
+    r"\b(?:Fed|Federal Reserve|FOMC|[Ii]nflation|[Ii]nterest [Rr]ates?|[Jj]obs [Rr]eport|[Hh]iring"
+    r"|[Uu]nemployment|[Jj]obless [Cc]laims|[Tt]ariffs?|[Ee]conomy|GDP|[Rr]ecession"
+    r"|[Mm]ortgage [Rr]ates?|[Cc]onsumer (?:[Pp]rices|[Ss]pending|[Cc]onfidence|[Ss]entiment)"
+    r"|[Rr]etail [Ss]ales|[Tt]reasury [Yy]ields?)\b"
+)
+_AMERICAN = re.compile(r"\b(?:US|America(?:ns?)?|Fed|Federal Reserve|White House|Trump)\b|\bU\.S\.")
+_ABROAD = re.compile(
+    r"\b(?:UK|Brit(?:ain|ish)|Bank of|ECB|Euro(?:zone|pe|pean)?|German[y]?|France|French|Ital\w+"
+    r"|Chin(?:a|ese)|Japan(?:ese)?|India(?:n)?|Canad(?:a|ian)|Mexic\w+|Brazil\w*|Argentin\w+"
+    r"|Austral\w+|Turk\w+|Russia\w*|Korea\w*|Swiss|Swed\w+|Africa\w*|Nigeria\w*|Pakistan\w*)\b"
+)
+
+
+def is_us_economy(title: str) -> bool:
+    """News about the US economy, for the home page of a site without prices."""
+    if not _ECONOMY.search(title):
+        return False
+    return _AMERICAN.search(title) is not None or _ABROAD.search(title) is None
+
+
 NEWS_SITES: dict[str, str] = {
     "reuters.com": "Reuters",
     "apnews.com": "AP News",

@@ -99,7 +99,8 @@ investment advice in most countries).
 - [ ] Disclaimer page and Terms of Service
 
 ## Phase 4: Launch
-- [ ] Buy the price licence before the public sees prices (Twelve Data Venture, from $149/month), or launch without prices first
+- [x] Launch version without stock prices (`SHOW_PRICES=off`): news in plain words, headlines, company filings, economic numbers, quizzes and lessons
+- [ ] **Later, when there is money for it:** turn prices on. Buy Twelve Data Venture (from $149/month, $124 paid yearly), then switch on prices, charts, weather and "why it moved" (steps in `docs/ARCHITECTURE.md`, "Launching without prices")
 - [ ] Domain, Vercel Pro
 - [ ] Google AdSense on the free tier
 - [ ] Morning brief: daily email of "your stocks that moved and why", built from the batch results (no per-user AI calls)
@@ -118,6 +119,7 @@ investment advice in most countries).
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
+- 2026-12-28: Launch free, without stock prices (Dongmin's decision). Showing prices, or anything calculated from them, costs from $149 a month, and there are no paying readers yet. One switch hides them, and the pages lead with news, filings and the economy instead. The paid plan is kept in Phase 4 for later. The won-dollar rate now comes from the Fed, which is free to show.
 - 2026-12-28: Made "why it moved" stronger (Dongmin asked for better news, a stricter fact check and no advice). News now comes from GDELT's public files, because its search API blocks shared cloud addresses. Google Search grounding was not used: its results may not be cached or shown to other readers.
 - 2026-12-28: Made the "why" checkable (Dongmin picked these ideas): confidence labels, reader reports, a public accuracy report, SEC filings and search pages. Other apps already explain moves for free; showing how sure we are and publishing our mistakes is what sets us apart. SEC data is free, which also fits a small launch budget. The first 10 stocks are Tesla, Nvidia, Apple, Microsoft, Amazon, Meta, Alphabet, Broadcom, Palantir and AMD.
 - 2026-12-28: The app is a US service, in English and Korean (Dongmin's decision). Korean readers are in the US too, so Korean no longer flips colors to red-up. Won returns are gone and USD/KRW moved off the home page (it stays on `/numbers`). A day with company news is no longer labeled "ordinary move, no big news".

@@ -25,6 +25,13 @@ _JUNK = re.compile(
     r"|jim cramer|price target|buy point|\b(is|are) .* (a )?(buy|sell)\b|should you (buy|sell)",
     re.IGNORECASE,
 )
+_NOT_NEWS = re.compile(
+    # Lists, shopping tips, personal stories, live tickers, daily rate tables and forecasts.
+    r"analyst calls|stock market today|\(live\b|headed for|\bbest (ones|for|of|\d+)|\b\d+ best\b"
+    r"|^(i|i'm|i've|my)\b|\bi('ve| have) (spent|tested|tried)"
+    r"|\b(jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)\w*\.? \d{1,2}, 20\d\d$",
+    re.IGNORECASE,
+)
 _MOVE = re.compile(
     r"\b(soar|jump|surge|rall(y|ies)|climb|gain|rise|rose|pop|rocket|spike|skyrocket|boost|lift"
     r"|plunge|plummet|fall|fell|sink|sank|tumble|crash|drop|slide|slid|tank|slump|dive|dip"
@@ -63,15 +70,32 @@ def score(title: str) -> int:
     return 3 * moved + 2 * event + bool(_CAUSE.search(title))
 
 
+def news_score(title: str) -> int:
+    """How much a title says about the company itself, for pages without prices. A phone review
+    is news here (1), but what happened to the business comes first, and a title that is only
+    about the share price is left out (0)."""
+    if _JUNK.search(title) or _NOT_NEWS.search(title) or advice_in(title):
+        return 0
+    event = bool(_EVENT.search(title))
+    if not event and _SHARES.search(title):
+        return 0
+    return 1 + 2 * event
+
+
 def _words(title: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", title.lower()))
 
 
-def choose(articles: Iterable[Article], is_subject: Callable[[str], bool]) -> list[Headline]:
+def choose(
+    articles: Iterable[Article],
+    is_subject: Callable[[str], bool],
+    rate: Callable[[str], int] = score,
+    at_least: int = MIN_SCORE,
+) -> list[Headline]:
     """`articles` newest first; between equally telling titles the newer one wins."""
     chosen: list[Article] = []
-    for article in sorted(articles, key=lambda a: -score(a.title)):
-        if score(article.title) < MIN_SCORE:
+    for article in sorted(articles, key=lambda a: -rate(a.title)):
+        if rate(article.title) < at_least:
             break
         words = _words(article.title)
         if not is_subject(article.title):

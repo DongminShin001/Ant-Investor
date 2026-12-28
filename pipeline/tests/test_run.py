@@ -112,12 +112,13 @@ def test_a_good_night_without_ai_keys() -> None:
     move = got(store, "stockMoveType", "TSLA", "all")[0]
     assert move["time"] == "2026-12-28" and move["changePct"] == pytest.approx(6.2)
     assert "short" not in {c["key"] for c in move["checks"]}
-    assert got(store, "indices", "", "all")[-1]["key"] == "usdkrw"
+    assert [i["key"] for i in got(store, "indices")] == ["spy", "qqq", "dia", "iwm"]
     numbers = {n["key"]: n for n in got(store, "numbers", "", "all")}
     assert numbers["cpi"]["value"] == "3.2%"
     assert numbers["cpi"]["next"] == "2027-01-13T08:30:00-05:00"
     assert numbers["fed"]["value"] == "3.25–3.25%"
     assert "2026년 11월" in got(store, "numberNotes", "", "ko")["fed"]
+    assert "November 1" in got(store, "numberNotes", "", "en")["usdkrw"]
 
 
 def test_only_what_failed_is_tried_again() -> None:
@@ -201,7 +202,7 @@ def test_a_split_error_is_held_until_a_person_allows_it() -> None:
 def test_failed_numbers_keep_their_last_value() -> None:
     store = MemoryStore()
     run(store, sources(World()), NIGHT)
-    status = run(store, sources(World(down={"UNRATE", "USD/KRW"})), RETRY)
+    status = run(store, sources(World(down={"UNRATE", "DEXKOUS"})), RETRY)
     assert job(status, "numbers")["failed"] == ["jobs", "usdkrw"]
     assert len(got(store, "numbers", "", "all")) == 7
 
@@ -253,12 +254,68 @@ def test_free_start_without_a_price_licence() -> None:
     store = MemoryStore()
     world = World()
     status = run(store, Sources(prices=None, economy=world, news=world, ai=writers()), NIGHT)
-    states = {j["key"]: j["state"] for j in status["jobs"]}
-    assert states.pop("numbers") == "ok" and set(states.values()) == {"off"}
-    assert {k for k, _, _ in store.rows} == {"tickers", "numbers", "numberNotes", "dataStatus"}
+    # The usual fake writer talks about the share price, which is refused here.
+    assert {j["key"]: j["state"] for j in status["jobs"]} == {
+        "prices": "off",
+        "market": "off",
+        "numbers": "ok",
+        "news": "ok",
+        "filings": "off",
+        "why": "partial",
+    }
+    free = {k for k, p in load_content_map().items() if not p.needs_prices}
+    assert {k for k, _, _ in store.rows} <= free
+    tesla = got(store, "stockHeadlines", "TSLA")
+    assert [i["title"] for i in tesla["items"]] == ["Tesla deliveries beat estimates"]
+    assert got(store, "stockHeadlines", "AAPL") == {"day": "2026-12-28", "items": []}
     # Prices start by themselves once there is a key.
     status = run(store, sources(World()), RETRY)
     assert job(status, "prices")["state"] == "ok"
+
+
+class Reporter(FakeLLM):
+    """Retells the news, in Korean without the share price too."""
+
+    def ask[T: BaseModel](self, system: str, user: str, answer: type[T]) -> T:
+        result = super().ask(system, user, answer)
+        if isinstance(result, DraftBatch):
+            for t in (t for d in result.drafts for t in d.texts if t.lang == "ko"):
+                t.text = "테슬라 인도량이 예상보다 많았어요."
+        return result
+
+
+def free(world: World, ai: list[LLM] | None = None) -> Sources:
+    return Sources(prices=None, economy=world, news=world, ai=ai, filings=world)
+
+
+def test_news_is_retold_without_prices() -> None:
+    def write(item: dict[str, Any]) -> str:
+        return "Tesla delivered more cars than expected."
+
+    ai: list[LLM] = [Reporter(n, write=write) for n in ("a/1", "b/2")]
+    store = MemoryStore()
+    world = World(titles=["Fed keeps rates steady as inflation cools"])
+    status = run(store, free(world, ai), NIGHT)
+    assert job(status, "why")["state"] == job(status, "news")["state"] == "ok"
+    assert got(store, "stockNews", "TSLA", "en")[0]["basis"] == "news"
+    assert got(store, "stockNews", "NVDA", "ko")[0]["basis"] == "official"  # only a filing
+    assert got(store, "stockNews", "AAPL", "en") is None  # not in the news
+    assert got(store, "marketNews", "", "en")["date"] == "2026-12-28"
+
+    # Everything worked, so later runs that night do not pay for it again.
+    world = World()
+    run(store, free(world, ai), RETRY)
+    assert "news" not in world.asked
+
+
+def test_unread_news_without_prices_is_a_problem_and_tried_again() -> None:
+    store = MemoryStore()
+    status = run(store, free(World(down={"news"})), NIGHT)
+    assert job(status, "news")["state"] == "failed"
+    assert got(store, "stockHeadlines", "TSLA") is None
+    status = run(store, free(World()), RETRY)
+    assert job(status, "news")["state"] == "ok"
+    assert got(store, "stockHeadlines", "TSLA")["items"]
 
 
 def test_headlines_that_explain_nothing_do_not_make_a_move_news_driven() -> None:

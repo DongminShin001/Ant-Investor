@@ -10,9 +10,11 @@ import { Checkup } from "@/components/stock/Checkup";
 import { Evidence } from "@/components/stock/Evidence";
 import { FilingsCard } from "@/components/stock/FilingsCard";
 import { BigPictureCard, HealthCard, ValueCard } from "@/components/stock/LongTermCards";
+import { stockNewsMetadata, StockNewsPage } from "@/components/news/StockNewsPage";
 import { StockView } from "@/components/StockView";
 import { DataAge, NotReady } from "@/components/ContentStatus";
 import { readPiece } from "@/content";
+import { SHOW_PRICES } from "@/content/mode";
 import { getStock } from "@/content/stocks";
 import type { Basis } from "@/lib/types";
 import { DEFAULT_LOCALE, fmt, LOCALE_META } from "@/i18n/config";
@@ -30,6 +32,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/stock/[ticker]">): Promise<Metadata> {
   const { ticker } = await params;
+  if (!SHOW_PRICES) return stockNewsMetadata(ticker);
   const { locale, dict } = await getI18n();
   const s = await getStock(ticker, dict);
   if (!s) return {};
@@ -48,9 +51,7 @@ export default function StockPage({ params }: PageProps<"/[lang]/stock/[ticker]"
   // Params are read inside Suspense so the page shell can show instantly.
   return (
     <Suspense fallback={<div className="mx-auto h-[80vh] w-full max-w-6xl animate-pulse px-4 py-6" />}>
-      {params.then(({ ticker }) => (
-        <StockContent ticker={ticker} />
-      ))}
+      {params.then(({ ticker }) => (SHOW_PRICES ? <StockContent ticker={ticker} /> : <StockNewsPage ticker={ticker} />))}
     </Suspense>
   );
 }

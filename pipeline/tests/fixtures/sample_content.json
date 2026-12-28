@@ -4264,6 +4264,418 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
+  "key": "stockHeadlines",
+  "item": "NVDA",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts raise sales estimates on stronger-than-expected orders",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "TSLA",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts trim forecasts as demand shows signs of slowing",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "AAPL",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "MSFT",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Major bank upgrades the stock on faster recovery",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "AMZN",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts trim forecasts as demand shows signs of slowing",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "META",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Major bank upgrades the stock on faster recovery",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "GOOGL",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "New product unveiled; major customers announce plans to adopt",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "AVGO",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Quarterly results top estimates; company lifts outlook",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "PLTR",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "AMD",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts raise sales estimates on stronger-than-expected orders",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "NVDA",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Customers are ordering more than expected.",
+    "advanced": "New orders came in higher than expected, and analysts now expect the company to sell more this year. Analysts are people who study companies for banks and investors.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "TSLA",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "There are signs that customers are buying less.",
+    "advanced": "Analysts lowered their sales estimates after signs of slowing demand. An estimate is a guess about future sales, not a result.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "MSFT",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A large bank thinks the business is recovering quickly.",
+    "advanced": "The bank gave the company a better rating because it sees a faster recovery. A rating is one bank's opinion, not a fact about the company.",
+    "headline": "Major bank upgrades the stock on faster recovery",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "AMZN",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "There are signs that customers are buying less.",
+    "advanced": "Analysts lowered their sales estimates after signs of slowing demand. An estimate is a guess about future sales, not a result.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "META",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A large bank thinks the business is recovering quickly.",
+    "advanced": "The bank gave the company a better rating because it sees a faster recovery. A rating is one bank's opinion, not a fact about the company.",
+    "headline": "Major bank upgrades the stock on faster recovery",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "GOOGL",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "The company showed a new product.",
+    "advanced": "Several big customers said they plan to use it. When it will bring in money was not part of the news.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "AVGO",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "The company sold more last quarter than analysts expected.",
+    "advanced": "It also raised its own forecast. Companies report their results every three months.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "AMD",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Customers are ordering more than expected.",
+    "advanced": "New orders came in higher than expected, and analysts now expect the company to sell more this year. Analysts are people who study companies for banks and investors.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "NVDA",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 주문이 예상보다 많아요.",
+    "advanced": "새 주문이 예상보다 많이 들어왔고, 애널리스트들은 올해 매출 전망을 높였어요. 애널리스트는 은행과 투자자를 위해 회사를 분석하는 사람이에요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "TSLA",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 구매가 줄고 있다는 신호가 나왔어요.",
+    "advanced": "수요 둔화 신호에 애널리스트들이 매출 전망을 낮췄어요. 전망은 앞으로의 매출을 짐작한 것이지 실제 결과가 아니에요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "MSFT",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "한 대형 은행이 사업 회복이 빠르다고 봤어요.",
+    "advanced": "회복이 빠르다는 이유로 은행이 이 회사의 평가를 높였어요. 평가는 한 은행의 의견일 뿐 회사에 대한 사실은 아니에요.",
+    "headline": "대형 은행, 빠른 회복 근거로 투자의견 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "AMZN",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 구매가 줄고 있다는 신호가 나왔어요.",
+    "advanced": "수요 둔화 신호에 애널리스트들이 매출 전망을 낮췄어요. 전망은 앞으로의 매출을 짐작한 것이지 실제 결과가 아니에요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "META",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "한 대형 은행이 사업 회복이 빠르다고 봤어요.",
+    "advanced": "회복이 빠르다는 이유로 은행이 이 회사의 평가를 높였어요. 평가는 한 은행의 의견일 뿐 회사에 대한 사실은 아니에요.",
+    "headline": "대형 은행, 빠른 회복 근거로 투자의견 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "GOOGL",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "회사가 신제품을 공개했어요.",
+    "advanced": "여러 대형 고객이 사용 계획을 밝혔어요. 언제부터 돈을 벌어 줄지는 뉴스에 나오지 않았어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "AVGO",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "지난 분기에 예상보다 많이 팔았어요.",
+    "advanced": "회사는 앞으로의 전망도 높였어요. 미국 회사는 석 달마다 실적을 발표해요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "AMD",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 주문이 예상보다 많아요.",
+    "advanced": "새 주문이 예상보다 많이 들어왔고, 애널리스트들은 올해 매출 전망을 높였어요. 애널리스트는 은행과 투자자를 위해 회사를 분석하는 사람이에요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
   "key": "accuracyWeeks",
   "item": "",
   "locale": "all",
@@ -4421,6 +4833,49 @@
   "value": {
    "date": "2026-12-11",
    "text": "반도체 수요 소식이 약한 소매 지표를 상쇄하며 기술주가 소폭 상승을 이끌었어요."
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "marketHeadlines",
+  "item": "",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Inflation report due Tuesday, a day before the Fed decides on rates",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T14:00:00Z"
+    },
+    {
+     "title": "Retail sales grew less than economists expected in November",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T13:40:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "marketNews",
+  "item": "",
+  "locale": "en",
+  "value": {
+   "date": "2026-12-11",
+   "text": "Shops sold less than expected in November. New inflation numbers come out Tuesday, one day before the Fed decides on interest rates."
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "marketNews",
+  "item": "",
+  "locale": "ko",
+  "value": {
+   "date": "2026-12-11",
+   "text": "11월 소매 판매가 예상보다 적었어요. 화요일에 새 물가 지표가 나오고, 다음 날 연준이 금리를 정해요."
   },
   "updated_at": "2026-12-11T21:10:00Z"
  },

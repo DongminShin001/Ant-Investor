@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { readLive } from "./live";
 import map from "./map.json";
-import { IS_SAMPLE } from "./mode";
+import { IS_SAMPLE, SHOW_PRICES } from "./mode";
 import { readSample } from "./sample";
 import type { Content, Piece } from "./types";
 
@@ -19,9 +19,11 @@ void mapMatchesContent;
 /**
  * Read one piece for a known language, or null when it has never been published.
  * Null is part of the type on purpose: every page must say "not ready yet" itself.
+ * Pieces made from prices are also null while SHOW_PRICES is off, whatever the database holds.
  * `item` narrows a per-stock piece to one ticker.
  */
 export async function readPiece<K extends keyof Content>(key: K, locale: Locale, item?: string): Promise<Piece<K> | null> {
+  if (!SHOW_PRICES && map[key].needsPrices) return null;
   return IS_SAMPLE ? readSample(key, locale) : readLive(key, locale, item);
 }
 

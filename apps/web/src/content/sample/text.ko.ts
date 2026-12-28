@@ -3,6 +3,7 @@ import type { SampleText } from "./text.en";
 
 export const textKo: SampleText = {
   marketSentence: { date: "2026-12-11", text: "반도체 수요 소식이 약한 소매 지표를 상쇄하며 기술주가 소폭 상승을 이끌었어요." },
+  marketNews: { date: "2026-12-11", text: "11월 소매 판매가 예상보다 적었어요. 화요일에 새 물가 지표가 나오고, 다음 날 연준이 금리를 정해요." },
   weekTakeaways: [
     "시장은 여전히 장기 상승 흐름이에요. 이번 주 하락은 작았어요.",
     "상승은 대부분 반도체주가 이끌었어요. 다른 업종은 대체로 제자리였어요.",
@@ -41,6 +42,14 @@ export const textKo: SampleText = {
   },
   yearLine: { year: 2026, text: "지금까지는 샘플 데이터예요." },
   bigMoveSentence: { date: "2026-03-09", text: "예상보다 높은 물가 지표에 금리 인상 걱정이 커지며 S&P 500이 하루에 4.2% 내렸어요." },
+  /** What the news said, for a site without prices. */
+  news: {
+    demandStrong: { easy: "고객 주문이 예상보다 많아요.", advanced: "새 주문이 예상보다 많이 들어왔고, 애널리스트들은 올해 매출 전망을 높였어요. 애널리스트는 은행과 투자자를 위해 회사를 분석하는 사람이에요." },
+    demandWorries: { easy: "고객 구매가 줄고 있다는 신호가 나왔어요.", advanced: "수요 둔화 신호에 애널리스트들이 매출 전망을 낮췄어요. 전망은 앞으로의 매출을 짐작한 것이지 실제 결과가 아니에요." },
+    analystUpgrade: { easy: "한 대형 은행이 사업 회복이 빠르다고 봤어요.", advanced: "회복이 빠르다는 이유로 은행이 이 회사의 평가를 높였어요. 평가는 한 은행의 의견일 뿐 회사에 대한 사실은 아니에요." },
+    productLaunch: { easy: "회사가 신제품을 공개했어요.", advanced: "여러 대형 고객이 사용 계획을 밝혔어요. 언제부터 돈을 벌어 줄지는 뉴스에 나오지 않았어요." },
+    earningsBeat: { easy: "지난 분기에 예상보다 많이 팔았어요.", advanced: "회사는 앞으로의 전망도 높였어요. 미국 회사는 석 달마다 실적을 발표해요." },
+  },
   reasons: {
     demandStrong: { easy: "수요가 강하다는 소식에 주가가 올랐어요.", advanced: "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.", headline: "예상보다 강한 주문에 애널리스트들 매출 전망 상향" },
     demandWorries: { easy: "수요 둔화 걱정에 주가가 내렸어요.", advanced: "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.", headline: "수요 둔화 조짐에 애널리스트들 전망 하향" },

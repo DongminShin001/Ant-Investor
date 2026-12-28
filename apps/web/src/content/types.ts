@@ -33,6 +33,13 @@ export interface Filing {
   url: string;
 }
 
+/** News titles about one company, or about the US economy, for one market day. */
+export interface DayHeadlines {
+  day: string; // YYYY-MM-DD
+  /** The most important first. Empty = we looked and found none. */
+  items: { title: string; source: string; url: string; publishedAt: string }[];
+}
+
 /** One week of the accuracy report. Counts are of randomly picked explanations a person checked. */
 export interface AccuracyWeek {
   start: string; // Monday, YYYY-MM-DD
@@ -136,6 +143,9 @@ export interface Content {
 
   /** Newest first. */
   stockFilings: ByTicker<Filing[]>;
+  stockHeadlines: ByTicker<DayHeadlines>;
+  /** What the news said, without a word about the price. Newest first, only days with news. */
+  stockNews: ByTicker<StockWhy[]>;
   /** Newest first. */
   accuracyWeeks: AccuracyWeek[];
   /** Newest first. */
@@ -145,6 +155,9 @@ export interface Content {
   marketHistory: { days: string[]; closes: number[] };
   marketWeather: { date: string; trend: Trend; aboveMa200: boolean; monthsOnSide: number };
   marketSentence: DayText;
+  marketHeadlines: DayHeadlines;
+  /** What the news about the US economy said. */
+  marketNews: DayText;
   weekTakeaways: string[];
   /** Ant Mood Meter, 0-100. */
   moodScore: number;

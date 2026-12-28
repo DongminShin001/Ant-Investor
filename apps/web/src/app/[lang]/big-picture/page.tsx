@@ -4,12 +4,14 @@ import { NotReady } from "@/components/ContentStatus";
 import { MoreLink, Page, PageTitle } from "@/components/ui";
 import { getContent } from "@/content";
 import { LOCALE_META } from "@/i18n/config";
+import { PricesLater } from "@/components/news/PricesLater";
+import { SHOW_PRICES } from "@/content/mode";
 import { getI18n } from "@/i18n/dictionaries";
 import { PAST_YEARS } from "@/lib/history";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.bigPicture.title };
+  return { robots: SHOW_PRICES ? undefined : { index: false }, title: dict.bigPicture.title };
 }
 
 /** "Mon Dec 7 – Fri Dec 11" style range in the reader's language. */
@@ -24,6 +26,7 @@ const monthName = (month: string, intl: string) =>
   new Intl.DateTimeFormat(intl, { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
 
 export default async function BigPicturePage() {
+  if (!SHOW_PRICES) return <PricesLater />;
   const { locale, dict } = await getI18n();
   const intl = LOCALE_META[locale].intl;
   const b = dict.bigPicture;

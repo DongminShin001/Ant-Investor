@@ -1,7 +1,7 @@
 // Saves "this explanation looks wrong" reports. The only place a visitor can write anything:
 // one insert into a table the site itself cannot read back. It never calls an AI or a data provider.
 import { readPiece } from "@/content";
-import { IS_SAMPLE } from "@/content/mode";
+import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import { hasLocale } from "@/i18n/config";
 import { parseReport } from "@/lib/report";
 
@@ -27,8 +27,8 @@ export async function POST(request: Request) {
 
   try {
     // Only explanations that are really on the site can be reported (a cached read).
-    const why = await readPiece("stockWhy", report.locale, report.ticker);
-    if (!why?.value[report.ticker]?.some((w) => w.time === report.day)) return answer(404);
+    const texts = await readPiece(SHOW_PRICES ? "stockWhy" : "stockNews", report.locale, report.ticker);
+    if (!texts?.value[report.ticker]?.some((w) => w.time === report.day)) return answer(404);
 
     const res = await fetch(`${process.env.SUPABASE_URL}/rest/v1/explanation_reports`, {
       method: "POST",

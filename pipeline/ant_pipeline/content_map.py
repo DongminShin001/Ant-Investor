@@ -36,6 +36,10 @@ class ContentPiece(BaseModel):
     max_age_hours: int | None = Field(alias="maxAgeHours", gt=0)
     """Alert when it is older than this. None = only changes when something happens."""
 
+    needs_prices: bool = Field(alias="needsPrices")
+    """Shows a price or something calculated from one, so the site may only show it with a price
+    licence (`SHOW_PRICES` in the web app)."""
+
 
 _MAP = TypeAdapter(dict[str, ContentPiece])
 

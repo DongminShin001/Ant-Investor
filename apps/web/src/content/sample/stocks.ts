@@ -13,8 +13,8 @@ import {
 } from "@/lib/analysis";
 import type { Candle } from "@/lib/types";
 import type { Basis } from "@/lib/types";
-import type { ByTicker, Content, Correction, Filing, StockWhy, Ticker } from "../types";
-import type { SampleText } from "./text.en";
+import type { ByTicker, Content, Correction, DayHeadlines, Filing, StockWhy, Ticker } from "../types";
+import { textEn, type SampleText } from "./text.en";
 
 const END_DATE = "2026-12-11"; // last sample trading day (a Friday)
 const HISTORY_DAYS = 3 * 252; // ~3 years of trading days
@@ -253,6 +253,26 @@ export function sampleStockWhy(text: SampleText): ByTicker<StockWhy[]> {
   );
 }
 
+/** What today's news said. Stocks without news today have none. */
+export function sampleStockNews(text: SampleText): ByTicker<StockWhy[]> {
+  const news: Partial<Record<ReasonKey, { easy: string; advanced: string }>> = text.news;
+  return Object.fromEntries(
+    Object.entries(sampleStockWhy(text)).flatMap(([ticker, [today]]) => {
+      const words = news[BUILT.get(ticker)!.events[0].seed.reason];
+      return words && today.headline ? [[ticker, [{ ...today, ...words }]]] : [];
+    }),
+  );
+}
+
+export const SAMPLE_NEWS_URL = "https://example.com/";
+
+/** Titles stay in the news site's own language, like real ones. */
+function sampleHeadlines(b: Built): DayHeadlines {
+  const { time, seed } = b.events[0];
+  const title = seed.news ? textEn.reasons[seed.reason].headline : "";
+  return { day: time, items: title ? [{ title, source: "Sample News", url: SAMPLE_NEWS_URL, publishedAt: `${time}T15:00:00Z` }] : [] };
+}
+
 /** One example of a replaced explanation: the stock's newest move with news. */
 export function sampleCorrections(text: SampleText): Correction[] {
   const { time } = BUILT.get("NVDA")!.events[1];
@@ -291,6 +311,7 @@ export const sampleStocks = {
   stockHistory: byTicker((b) => b.candles),
   stockMoveType: byTicker((b) => b.events.map((e) => ({ time: e.time, changePct: e.seed.pct, kind: e.kind, scope: e.scope, checks: e.checks }))),
   stockFilings: byTicker(sampleFilings),
+  stockHeadlines: byTicker(sampleHeadlines),
   stockWeather: byTicker((b) => b.big),
   stockHealth: byTicker((b) => ({ valueCheck: valueCheck(b.candles, b.seed.fundamentals), health: health(b.seed.fundamentals) })),
 } satisfies Partial<Content>;

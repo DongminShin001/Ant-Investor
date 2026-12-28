@@ -60,6 +60,8 @@ class Facts(_Strict):
 
     scope: Literal["market", "both", "stock", "small"] | None = None
     """Whether the whole market moved or just this stock, decided by `signals.move_scope`."""
+    about_move: bool = True
+    """False when we have no prices: the text retells the news and never mentions a price move."""
 
     def for_ai(self) -> str:
         scope = {SCOPE_FACT: SCOPES[self.scope]} if self.scope else {}
@@ -135,6 +137,17 @@ _NO_NEWS = re.compile(
 _HEAVY_VOLUME = re.compile(
     r"(heavy|high|strong|surging|unusual) (trading )?volume|거래량이 (크게|많이|급)", re.IGNORECASE
 )
+# Headlines often say how far a share price went. We could not check that without prices.
+_SHARES_MOVED = re.compile(
+    r"\b(?:shares?|stocks?|market (?:value|cap))\b(?! (?:buyback|split|sale|repurchase))"
+    r"[^.]{0,40}\b(?:rose|rise[sn]?|rising|f[ae]ll(?:s|en|ing)?|gain(?:s|ed)?|jump(?:s|ed)?"
+    r"|surg(?:e[sd]?|ing)|soar(?:s|ed)?|climb(?:s|ed)?|dropp?(?:s|ed)?|slid(?:e[sd]?)?"
+    r"|plung(?:e[sd]?|ing)|tumbl(?:e[sd]?|ing)|s[ai]nk(?:s|ing)?|rall(?:y|ied|ies)|higher|lower"
+    r"|up|down)\b"
+    r"|(?:주가|주식|증시|시가총액)[^.]{0,30}"
+    r"(?:올랐|오르|올라|내렸|내려|내리|떨어|급등|급락|상승|하락|뛰었|빠졌|치솟)",
+    re.IGNORECASE,
+)
 VOLUME_FACT = "volume vs 20-day average (times)"
 
 
@@ -162,8 +175,10 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
     for hid in draft.headline_ids:
         if hid not in known_ids:
             problems.append(f"cites headline {hid}, which does not exist")
+    if not facts.about_move and not draft.headline_ids:
+        problems.append("cites no headline, but must retell one")
     if not facts.news_read:
-        if not draft.headline_ids:
+        if facts.about_move and not draft.headline_ids:
             problems.append("cites no headline, but the news could not be read")
         problems += [
             f"{t.lang}.{t.field} says there was no news, but it could not be read"
@@ -185,6 +200,8 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
                 problems.append(f"{where} uses the number {n}, which is not in the facts")
         if said := advice_in(t.text):
             problems.append(f'{where} sounds like advice or a prediction: "{said}"')
+        if not facts.about_move and (m := _SHARES_MOVED.search(t.text)):
+            problems.append(f'{where} mentions a share price move: "{m.group(0)}"')
         volume = facts.numbers.get(VOLUME_FACT)
         if volume is not None and volume < 1 and _HEAVY_VOLUME.search(t.text):
             problems.append(f"{where} says volume was high, but it was {volume}x the average")

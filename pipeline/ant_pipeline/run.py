@@ -17,7 +17,7 @@ import os
 import sys
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from typing import Any
 
 from .content_models import Filing, JobKey, clean
@@ -28,10 +28,11 @@ from .coverage import (
     NEWS_SITES,
     STOCKS,
     Stock,
+    is_us_economy,
 )
-from .explain import Request, day_sentence, explain, stock_why
+from .explain import NEWS_PROMPT, Request, day_sentence, explain, stock_news, stock_why
 from .fact_check import LANGS, VOLUME_FACT, Facts, Headline
-from .headlines import choose, window
+from .headlines import choose, news_score, window
 from .llm import LLM, providers_from_env
 from .market_calendar import last_finished_day
 from .numbers import ORDER, fetch_numbers
@@ -67,7 +68,8 @@ PROBLEMS = (SourceError, ValueError, ArithmeticError)
 @dataclass
 class Sources:
     prices: Prices | None
-    """None = no price licence yet: only the economic numbers, which are free to show."""
+    """None = no price licence: only what is free to show, which is the news, company filings and
+    economic numbers. Nothing then says how or why a price moved."""
     economy: Economy
     news: News
     ai: Sequence[LLM] | None
@@ -123,30 +125,30 @@ class _Run:
                 )
         return bars
 
-    def won(self) -> list[Bar]:
-        bars = self.fetch("USD/KRW", 10)
-        if len(bars) < 2 or bars[-1].time < self.day - timedelta(days=4):
-            raise SourceError("USD/KRW: no recent rate")
-        return bars
-
     def read_news(self) -> None:
         try:
             self.articles = self.sources.news.articles(*window(self.day))
         except SourceError as e:
             log.error("News: %s", e)
 
-    def headlines(self, stock: Stock | None) -> list[Headline] | None:
-        """None when the news could not be read, which must never look like "no news"."""
+    def headlines(self, stock: Stock | None, *, for_move: bool = True) -> list[Headline] | None:
+        """What may explain a price move, or with `for_move=False` the news in general.
+        None when the news could not be read, which must never look like "no news"."""
         if self.articles is None:
             return None
-        if stock:
-            return choose(self.articles, stock.is_subject_of)
-        return choose(self.articles, lambda title: MARKET_SUBJECT.search(title) is not None)
 
-    def evidence(self, stock: Stock) -> tuple[list[Headline], bool]:
+        def moves_market(title: str) -> bool:
+            return MARKET_SUBJECT.search(title) is not None
+
+        if for_move:
+            return choose(self.articles, stock.is_subject_of if stock else moves_market)
+        subject = stock.is_subject_of if stock else is_us_economy
+        return choose(self.articles, subject, news_score, 1)
+
+    def evidence(self, stock: Stock, *, for_move: bool = True) -> tuple[list[Headline], bool]:
         """News and official filings that may explain the move, and whether that is everything:
         if a source could not be read, an empty list does not mean "no news"."""
-        news = self.headlines(stock)
+        news = self.headlines(stock, for_move=for_move)
         known = news or []
         filed = self.filed.get(stock.ticker, [])
         known = known + filing_headlines(stock.name, filed, *window(self.day), len(known) + 1)
@@ -172,18 +174,23 @@ class _Run:
                 self.filed[s.ticker] = found
         self.outcomes["filings"] = Outcome.of([s.ticker for s in STOCKS], failed)
 
-    def numbers(self) -> dict[str, Any] | None:
-        """Economic numbers, every run. Returns the exchange rate for the index row."""
-        won: list[Bar] = []
+    def save_headlines(self, todo: Sequence[Stock], *, market: bool) -> None:
+        """The day's headlines with their links. News that could not be read changes nothing."""
+        if self.articles is None:
+            return
+        rows = []
+        for stock in [*todo, *([None] if market else [])]:
+            items = [
+                {"title": h.title, "source": h.source, "url": h.url, "publishedAt": h.published_at}
+                for h in self.headlines(stock, for_move=False) or []
+            ]
+            key, item = ("stockHeadlines", stock.ticker) if stock else ("marketHeadlines", "")
+            rows.append(make_row(key, {"day": self.day, "items": items}, item=item))
+        self.store.save(rows)
 
-        def fetch_won() -> list[Bar]:
-            won.extend(self.won())
-            return won
-
-        has_prices = self.sources.prices is not None
-        numbers, notes, failed = fetch_numbers(
-            self.sources.economy, fetch_won if has_prices else None, self.now
-        )
+    def numbers(self) -> None:
+        """Economic numbers, every run."""
+        numbers, notes, failed = fetch_numbers(self.sources.economy, self.now)
         # A number that failed keeps its last good value.
         old = {n["key"]: n for n in self.store.get("numbers", "", "all") or []}
         merged = [m for k in ORDER if (m := numbers.get(k) or old.get(k))]
@@ -197,11 +204,8 @@ class _Run:
         if rows:
             self.store.save(rows)
         self.outcomes["numbers"] = Outcome.of(list(ORDER), failed)
-        if not won:
-            return None
-        return {"key": "usdkrw", "value": won[-1].close, "changePct": change_pct(won)}
 
-    def market(self, won: dict[str, Any] | None) -> dict[str, float]:
+    def market(self) -> dict[str, float]:
         """The four funds and everything calculated from them. Returns each fund's move in %."""
         moves: dict[str, float] = {}
         quotes: list[dict[str, Any]] = []
@@ -218,7 +222,7 @@ class _Run:
             moves[symbol] = change_pct(bars)
             quotes.append({"key": key, "value": bars[-1].close, "changePct": moves[symbol]})
         if quotes:
-            publish(self.store, "indices", quotes + ([won] if won else []))
+            publish(self.store, "indices", quotes)
         self.outcomes["market"] = Outcome.of(list(FUNDS.values()), failed)
         return moves
 
@@ -281,6 +285,7 @@ class _Run:
         requests: list[Request] = []
         if market_pct is not None:
             self.read_news()
+            self.save_headlines(todo, market=sentence)
         for stock in todo:
             if market_pct is None:
                 no_price.append(stock.ticker)  # its move type needs the market's move
@@ -312,6 +317,43 @@ class _Run:
         if market_pct is not None:
             self.correct_move_types(done & self.traded.keys(), market_pct)
         self.outcomes["why"] = Outcome.of([*tickers, MARKET_NEWS], sorted(set(wanted) - done))
+
+    def news(self, todo: Sequence[Stock], *, market: bool) -> None:
+        """Without prices: what the news and filings say about each stock, and about the market if
+        asked for. Nothing here says how or why a price moved."""
+        self.read_news()
+        self.save_headlines(todo, market=market)
+        requests: list[Request] = []
+        no_news: list[str] = []
+        for stock in todo:
+            news, complete = self.evidence(stock, for_move=False)
+            if not complete:
+                no_news.append(stock.ticker)
+            if news:
+                subject = f"{stock.name} ({stock.ticker}), {self.day}"
+                facts = Facts(subject=subject, headlines=news, news_read=complete, about_move=False)
+                requests.append(stock_news(stock.ticker, self.day, facts))
+        if market:
+            news = self.headlines(None, for_move=False) or []
+            if self.articles is None:
+                no_news.append(MARKET_NEWS)
+            if news:
+                facts = Facts(
+                    subject=f"News about the US economy, {self.day}",
+                    headlines=news,
+                    about_move=False,
+                )
+                requests.append(day_sentence("marketNews", self.day, facts, NEWS_PROMPT))
+        parts = [*(s.ticker for s in STOCKS), MARKET_NEWS]
+        self.outcomes["news"] = Outcome.of(parts, no_news)
+        if self.sources.ai is None:
+            self.outcomes["why"] = Outcome("off")
+            return
+        published = explain(self.store, self.sources.ai, requests).published
+        done = {rid.partition(":")[2] or MARKET_NEWS for rid in published}
+        # A stock that was not in the news needs no text.
+        wanted = {r.item or MARKET_NEWS for r in requests} | set(no_news)
+        self.outcomes["why"] = Outcome.of(parts, sorted(wanted - done))
 
     def market_requests(self, moves: dict[str, float], no_news: list[str]) -> list[Request]:
         news = self.headlines(None)
@@ -346,13 +388,19 @@ def run(
     # What already worked for this day is not fetched again.
     again: set[str] = set()
     fresh = everything
-    connected = {"why": sources.ai, "filings": sources.filings}
+    connected: dict[str, object] = {
+        "market": sources.prices,
+        "prices": sources.prices,
+        "news": sources.news,
+        "filings": sources.filings,
+        "why": sources.ai,
+    }
     for key in ("market", "prices", "news", "filings", "why"):
         job = job_in(old, key)
         if job is None or (job["state"] != "off" and job["day"] != r.day.isoformat()):
             fresh = True
         elif job["state"] == "off":
-            fresh = fresh or key not in connected or connected[key] is not None
+            fresh = fresh or connected[key] is not None
         else:
             again |= set(job["failed"])
     todo = [s for s in STOCKS if fresh or s.ticker in again]
@@ -361,9 +409,8 @@ def run(
     publish(
         store, "tickers", [{k: getattr(s, k) for k in ("ticker", "name", "sector")} for s in STOCKS]
     )
-    won = None
     try:
-        won = r.numbers()
+        r.numbers()
     except Exception:
         log.exception("The numbers job stopped")
         r.outcomes["numbers"] = Outcome("failed", list(ORDER))
@@ -373,12 +420,18 @@ def run(
         log.exception("The filings job stopped")
         r.outcomes["filings"] = Outcome("failed", [s.ticker for s in STOCKS])
     if sources.prices is None:
-        # Explanations are about a price move, so without prices there is nothing to explain.
-        for off in ("market", "prices", "news", "why"):
-            r.outcomes[off] = Outcome("off")
+        r.outcomes["market"] = r.outcomes["prices"] = Outcome("off")
+        if fresh or again:
+            try:
+                r.news(todo, market=fresh or MARKET_NEWS in again)
+            except Exception:
+                log.exception("The news job stopped")
+                failed = Outcome("failed", [*(s.ticker for s in STOCKS), MARKET_NEWS])
+                r.outcomes.setdefault("news", failed)
+                r.outcomes.setdefault("why", failed)
     elif fresh or again:
         try:
-            r.stocks(todo, r.market(won), sentence=fresh or MARKET_NEWS in again)
+            r.stocks(todo, r.market(), sentence=fresh or MARKET_NEWS in again)
         except Exception:
             log.exception("The stocks job stopped")
             r.outcomes.setdefault("market", Outcome("failed", list(FUNDS.values())))

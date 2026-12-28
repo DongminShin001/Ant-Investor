@@ -2,11 +2,12 @@
 
 import json
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
-from ant_pipeline.fact_check import advice_in
+from ant_pipeline.fact_check import Draft, DraftText, Facts, Headline, advice_in, rule_problems
 
 ROOT = Path(__file__).parents[2]
 
@@ -87,3 +88,25 @@ def test_the_site_itself_gives_no_advice() -> None:
     texts += [json.dumps(r["value"], ensure_ascii=False) for r in sample]
     texts = [t for t in texts if not any(a in t for a in ALLOWED)]
     assert {t: said for t in texts if (said := advice_in(t))} == {}
+
+
+@pytest.mark.parametrize(
+    ("en", "ko", "ok"),
+    [
+        ("Tesla delivered more cars.", "테슬라가 차를 더 많이 인도했어요.", True),
+        ("Tesla will split its stock.", "테슬라가 주식을 나눠요.", True),
+        ("Tesla shares rose after deliveries.", "테슬라가 차를 더 많이 인도했어요.", False),
+        ("Tesla delivered more cars.", "인도량 소식에 테슬라 주가가 올랐어요.", False),
+    ],
+)
+def test_without_prices_no_text_mentions_a_price_move(en: str, ko: str, ok: bool) -> None:
+    when = datetime(2026, 12, 28, 20, tzinfo=UTC)
+    news = Headline(
+        id="h1", title="Tesla deliveries", source="R", url="https://r.com", published_at=when
+    )
+    facts = Facts(subject="Tesla", headlines=[news], about_move=False)
+    texts = [DraftText(lang="en", field="t", text=en), DraftText(lang="ko", field="t", text=ko)]
+    draft = Draft(id="x", texts=texts, headline_ids=["h1"])
+    assert (rule_problems(draft, facts, {"t": 200}) == []) is ok
+    uncited = draft.model_copy(update={"headline_ids": []})
+    assert rule_problems(uncited, facts, {"t": 200})
