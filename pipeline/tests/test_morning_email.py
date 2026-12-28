@@ -95,7 +95,14 @@ def without_prices(lang: Lang) -> MemoryStore:
     store.rows[("marketNews", "", lang)] = {"date": day, "text": "MARKET NEWS"}
     for ticker, time in (("AAPL", day), ("NVDA", day), ("TSLA", "2020-01-02")):
         store.rows[("stockNews", ticker, lang)] = [
-            {"time": time, "easy": f"{ticker} NEWS", "advanced": "More."}
+            {
+                "time": time,
+                "easy": f"{ticker} NEWS",
+                "advanced": "More.",
+                "headline": "H",
+                "headlineSource": {"name": "Reuters", "url": "https://news.example/1"},
+                "basis": "news",
+            }
         ]
     return store
 
@@ -109,6 +116,7 @@ def test_works_without_prices(lang: Lang) -> None:
     for tickers, heading in (([], t.news), (["NVDA"], t.mine)):
         e = render(i, person(lang=lang, tickers=tickers), SITE, ADDRESS)
         assert "NVDA NEWS" in e.text and heading in e.text
+        assert "https://news.example/1" in e.html, "the source is linked"
         assert "%" not in e.subject + e.text
         assert t.prices.partition("{")[0] not in e.text
         assert "None" not in e.text and "{" not in e.text + e.subject

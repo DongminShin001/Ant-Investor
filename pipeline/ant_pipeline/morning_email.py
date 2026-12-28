@@ -76,13 +76,6 @@ def load_texts(lang: Lang) -> Texts:
     return Texts.model_validate_json(path.read_text(encoding="utf-8"))
 
 
-class StockNews(BaseModel):
-    """What the news said about a stock, published while the site may not show prices."""
-
-    time: date
-    easy: str
-
-
 @dataclass(frozen=True)
 class Stock:
     ticker: str
@@ -133,7 +126,8 @@ def load_issue(store: Store, lang: Lang) -> Issue | None:
     names: dict[str, str] = {}
     moves: dict[str, list[StockMoveType]] = {}
     whys: dict[str, list[StockWhy]] = {}
-    news: dict[str, list[StockNews]] = {}
+    # What the news said, published while the site may not show prices. Same shape as a "why".
+    news: dict[str, list[StockWhy]] = {}
     for t in TypeAdapter(list[TickerInfo]).validate_python(store.get("tickers", "", "all") or []):
         names[t.ticker] = t.name
         moves[t.ticker] = TypeAdapter(list[StockMoveType]).validate_python(
@@ -142,7 +136,7 @@ def load_issue(store: Store, lang: Lang) -> Issue | None:
         whys[t.ticker] = TypeAdapter(list[StockWhy]).validate_python(
             store.get("stockWhy", t.ticker, lang) or []
         )
-        news[t.ticker] = TypeAdapter(list[StockNews]).validate_python(
+        news[t.ticker] = TypeAdapter(list[StockWhy]).validate_python(
             store.get("stockNews", t.ticker, lang) or []
         )
     days = [m.date for m in markets]
@@ -164,7 +158,7 @@ def load_issue(store: Store, lang: Lang) -> Issue | None:
                     name,
                     move.change_pct if move else None,
                     said.easy if said else None,
-                    why.headline_source if why else None,
+                    said.headline_source if said else None,
                 )
             )
     stocks.sort(key=lambda s: -abs(s.pct or 0))
