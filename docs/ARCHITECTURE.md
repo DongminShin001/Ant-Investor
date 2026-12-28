@@ -170,7 +170,7 @@ Checked on 2026-12-28. "Public" means shown on a website anyone can open.
 | [Twelve Data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) | Prices, funds that follow the indexes, USD/KRW | Only from the Venture plan (from $149/month). The free plan is for private testing. This also covers signals calculated from the prices. | "Data provided by Twelve Data" near the data |
 | [FRED](https://fred.stlouisfed.org/docs/api/terms_of_use.html) | US inflation, jobs, rates | Yes, for series made by the government or the Fed. Not S&P 500, VIX or consumer sentiment, which have other owners. | Their notice and terms link |
 | [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Company filings | Yes, free and official | Nothing, but every request must name a contact email (`SEC_USER_AGENT`) |
-| [GDELT](https://gdeltproject.org/about) | Finding headlines (title and link) | Yes, any use | Credit and link |
+| [GDELT](https://gdeltproject.org/about) | Finding headlines and press releases (title and link), from its [public files](https://blog.gdeltproject.org/?p=14974): one download covers every stock, without the search API's limit | Yes, any use | Credit and link |
 
 Not usable for a public site: yfinance (personal use only), Finnhub (personal use unless they
 approve in writing), FMP (separate display agreement).
@@ -194,7 +194,18 @@ Every explanation carries a `basis`, set by our code from the headline it cites:
 |---|---|---|
 | `official` | Company confirmed | It cites an SEC filing. The filing is a fact; that it moved the price is still our reading, and the page says so. |
 | `news` | From the news | It cites a news headline |
-| `none` | Reason unclear | It cites nothing |
+| `none` | We don't know why | It cites nothing |
+
+**Before any reason** the page says whether the whole market moved or just this stock
+(`move_scope` in `signals.py` and `analysis.ts`). `headlines.py` keeps only headlines that could
+explain a price move, so a phone review never counts as "there was news". If the AI finds no
+reason in them, the page says "We don't know why it moved", and the move is not called
+news-driven. `advice_in` in `fact_check.py` blocks advice and predictions in both languages.
+
+**The test before launch** (`python -m ant_pipeline.past_moves`, needs both AI keys) writes about
+19 real past moves in `evals/past_moves.json` and compares the reason with the known one. With
+headlines that do not explain the move, the right answer is "we don't know". It must pass
+before launch and before a prompt or model changes.
 
 **SEC filings** (`ant_pipeline/sources/sec.py`) are free and official. The stock page explains each one
 with a fixed text per form and 8-K item, so no AI is involved. `filing_headlines` offers the

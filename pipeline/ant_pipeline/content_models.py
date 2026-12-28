@@ -117,6 +117,7 @@ class StockMoveType(_Piece):
         "profitTaking",
         "normal",
     ]
+    scope: Literal["market", "both", "stock", "small"]
     checks: list[Check]
 
 

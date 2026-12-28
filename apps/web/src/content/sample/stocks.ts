@@ -9,6 +9,7 @@ import {
   type Check,
   type Fundamentals,
   type MoveKind,
+  type MoveScope,
 } from "@/lib/analysis";
 import type { Candle } from "@/lib/types";
 import type { Basis } from "@/lib/types";
@@ -195,7 +196,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 interface Built {
   seed: StockSeed;
   candles: Candle[];
-  events: { time: string; index: number; seed: EventSeed; kind: MoveKind; checks: Check[] }[];
+  events: { time: string; index: number; seed: EventSeed; kind: MoveKind; scope: MoveScope; checks: Check[] }[];
   big: BigPicture;
 }
 
@@ -226,12 +227,12 @@ function build(seed: StockSeed): Built {
   const events = seed.events
     .map((e) => {
       const index = days.length - 1 - e.daysAgo;
-      const { kind, checks } = diagnose(candles, index, {
+      const { kind, scope, checks } = diagnose(candles, index, {
         hasNews: e.news,
         marketMovePct: e.market,
         shortInterestPct: seed.shortInterestPct,
       });
-      return { time: days[index], index, seed: e, kind, checks };
+      return { time: days[index], index, seed: e, kind, scope, checks };
     })
     .sort((a, b) => b.time.localeCompare(a.time));
 
@@ -288,7 +289,7 @@ export const sampleStocks = {
   tickers: SEEDS.map(({ ticker, name, sector }) => ({ ticker, name, sector })),
   stockPrices: byTicker((b) => ({ price: b.candles[b.candles.length - 1].close, changePct: b.events[0].seed.pct })),
   stockHistory: byTicker((b) => b.candles),
-  stockMoveType: byTicker((b) => b.events.map((e) => ({ time: e.time, changePct: e.seed.pct, kind: e.kind, checks: e.checks }))),
+  stockMoveType: byTicker((b) => b.events.map((e) => ({ time: e.time, changePct: e.seed.pct, kind: e.kind, scope: e.scope, checks: e.checks }))),
   stockFilings: byTicker(sampleFilings),
   stockWeather: byTicker((b) => b.big),
   stockHealth: byTicker((b) => ({ valueCheck: valueCheck(b.candles, b.seed.fundamentals), health: health(b.seed.fundamentals) })),

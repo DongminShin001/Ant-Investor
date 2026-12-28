@@ -5,12 +5,14 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
+from pydantic import BaseModel
 from test_explain import FakeLLM
 from test_signals import make_bars
 
 from ant_pipeline.content_map import MadeBy, load_content_map
 from ant_pipeline.content_models import Filing, JobKey
 from ant_pipeline.coverage import STOCKS
+from ant_pipeline.explain import DraftBatch
 from ant_pipeline.llm import LLM
 from ant_pipeline.run import Sources, run
 from ant_pipeline.sources import Article, Bar, SourceError
@@ -23,12 +25,19 @@ DAY = date(2026, 12, 28)
 
 
 class World:
-    """Every provider at once. `down` names what fails: tickers, series, "news:TSLA"."""
+    """Every provider at once. `down` names what fails: tickers, series, "news", "sec:TSLA"."""
 
-    def __init__(self, day: date = DAY, down: Iterable[str] = (), jump: float = 1.062) -> None:
+    def __init__(
+        self,
+        day: date = DAY,
+        down: Iterable[str] = (),
+        jump: float = 1.062,
+        titles: Iterable[str] = (),
+    ) -> None:
         self.day = day
         self.down = set(down)
         self.jump = jump
+        self.titles = list(titles)
         self.asked: list[str] = []
 
     def _ask(self, name: str) -> None:
@@ -49,11 +58,10 @@ class World:
     def next_release(self, release_id: int, today: date) -> date | None:
         return date(2027, 1, 13)
 
-    def search(self, query: str, start: datetime, end: datetime) -> list[Article]:
-        name = next((s.ticker for s in STOCKS if s.search == query), "market")
-        self._ask(f"news:{name}")
-        title = "Tesla deliveries beat estimates" if name == "TSLA" else "Nothing to see"
-        return [Article(title, "Reuters", "https://reuters.com/1", start)]
+    def articles(self, start: datetime, end: datetime) -> list[Article]:
+        self._ask("news")
+        titles = ["Tesla deliveries beat estimates", *self.titles]
+        return [Article(t, "Reuters", f"https://reuters.com/{t[:3]}", end) for t in titles]
 
     def latest(self, ticker: str, cik: int) -> list[Filing]:
         self._ask(f"sec:{ticker}")
@@ -114,7 +122,7 @@ def test_a_good_night_without_ai_keys() -> None:
 
 def test_only_what_failed_is_tried_again() -> None:
     store = MemoryStore()
-    first = run(store, sources(World(down={"NVDA", "news:AAPL"})), NIGHT)
+    first = run(store, sources(World(down={"NVDA", "sec:AAPL"})), NIGHT)
     assert (job(first, "prices")["state"], job(first, "prices")["failed"]) == ("partial", ["NVDA"])
     assert job(first, "news")["failed"] == ["AAPL"]
     assert ("stockPrices", "NVDA", "all") not in store.rows
@@ -126,7 +134,7 @@ def test_only_what_failed_is_tried_again() -> None:
     second = run(store, sources(world), RETRY)
     assert {"NVDA", "AAPL"} <= set(world.asked) and "TSLA" not in world.asked
     assert job(second, "prices")["state"] == job(second, "news")["state"] == "ok"
-    assert [p["job"] for p in second["problems"]] == ["prices", "news"]
+    assert [p["job"] for p in second["problems"]] == ["prices", "news", "filings"]
     assert all(p["end"] for p in second["problems"])
 
     world = World()
@@ -153,12 +161,12 @@ def test_a_filing_counts_as_news_and_missing_filings_as_unknown() -> None:
 
 
 def test_a_filing_explains_a_move_when_the_news_is_down() -> None:
-    down = {f"news:{s.ticker}" for s in STOCKS} | {"news:market"}
+    down = {"news"}
     store = MemoryStore()
     world = World(down=down)
     status = run(store, sources(world, writers()), NIGHT)
     assert job(status, "news")["state"] == "failed"
-    assert len([a for a in world.asked if a.startswith("news:")]) == 3  # then it gives up
+    assert world.asked.count("news") == 1
     assert got(store, "stockWhy", "NVDA", "en")[0]["basis"] == "official"
     assert got(store, "stockWhy", "AAPL", "en") is None  # nothing known, so nothing said
     assert got(store, "stockMoveType", "NVDA")[0]["kind"] == "news"
@@ -251,3 +259,24 @@ def test_free_start_without_a_price_licence() -> None:
     # Prices start by themselves once there is a key.
     status = run(store, sources(World()), RETRY)
     assert job(status, "prices")["state"] == "ok"
+
+
+def test_headlines_that_explain_nothing_do_not_make_a_move_news_driven() -> None:
+    class Honest(FakeLLM):
+        """Finds no reason in any headline."""
+
+        def ask[T: BaseModel](self, system: str, user: str, answer: type[T]) -> T:
+            result = super().ask(system, user, answer)
+            if isinstance(result, DraftBatch):
+                for d in result.drafts:
+                    d.headline_ids = []
+            return result
+
+    store = MemoryStore()
+    run(store, sources(World()), NIGHT)
+    before = got(store, "stockMoveType", "TSLA")[0]
+    assert (before["kind"], before["scope"]) == ("news", "stock")
+    ai: list[LLM] = [Honest(n, write=lambda _: "We don't know why.") for n in ("a/1", "b/2")]
+    run(store, sources(World(), ai), RETRY)
+    assert got(store, "stockWhy", "TSLA", "en")[0]["basis"] == "none"
+    assert got(store, "stockMoveType", "TSLA")[0]["kind"] != "news"

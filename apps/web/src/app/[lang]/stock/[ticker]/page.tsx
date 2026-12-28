@@ -18,7 +18,7 @@ import type { Basis } from "@/lib/types";
 import { DEFAULT_LOCALE, fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import type { MoveKind } from "@/lib/analysis";
-import { fmtDay, fmtUsd } from "@/lib/format";
+import { fmtDay, fmtSignedPct, fmtUsd } from "@/lib/format";
 import { pageAlternates } from "@/lib/site";
 import { stockName } from "@/lib/universe";
 
@@ -114,8 +114,18 @@ async function StockContent({ ticker }: { ticker: string }) {
           <KindBadge kind={s.kind} label={kinds[s.kind]} size="md" />
           {today.basis && <BasisBadge basis={today.basis} label={dict.trust.basis[today.basis].label} />}
         </div>
-        <p className="text-xl font-bold leading-snug sm:text-2xl">{s.easy}</p>
-        <p className="text-[15px] text-muted">{dict.diag.kinds[s.kind].explain}</p>
+        <p className="text-[15px] font-medium">
+          {fmt(dict.diag.scope[today.scope], {
+            pct: fmtSignedPct(today.changePct, intl),
+            market: fmtSignedPct(today.checks.find((c) => c.key === "market")?.value as number, intl),
+          })}
+        </p>
+        <p className="text-xl font-bold leading-snug sm:text-2xl">{today.basis === "none" ? dict.stock.unknownTitle : s.easy}</p>
+        {today.basis === "none" && <p className="text-[15px]">{dict.stock.unknownBody}</p>}
+        <p className="text-[15px] text-muted">
+          {today.basis === "none" && `${dict.stock.numbersOnly} `}
+          {dict.diag.kinds[s.kind].explain}
+        </p>
         <Evidence kind={today.kind} checks={today.checks} headline={today.headline} source={today.headlineSource} basis={today.basis} correction={s.corrections.get(today.time)} ticker={s.ticker} time={today.time} dict={dict} intl={intl} locale={locale} />
         <p className="text-xs text-faint">{dict.common.notAdvice}</p>
       </section>

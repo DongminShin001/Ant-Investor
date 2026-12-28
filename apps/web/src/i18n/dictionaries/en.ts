@@ -89,7 +89,10 @@ export const en = {
     checkupTitle: "Today's move check-up",
     checkupHint: "The signals behind today's move",
     whyTitle: "Why it moved",
-    whyPending: "We're still checking why it moved.",
+    whyPending: "No confirmed reason yet.",
+    unknownTitle: "We don't know why it moved",
+    unknownBody: "We looked at news headlines, company filings and the whole market, and nothing clearly explains it.",
+    numbersOnly: "Going by the numbers alone:",
     whyHint: "Every big-move day, explained",
     markersHint: "Arrows mark big-move days. Tap one to see why.",
     chartRange: "Chart period",
@@ -124,6 +127,12 @@ export const en = {
     status: { good: "Strong", ok: "OK", weak: "Weak" },
   },
   diag: {
+    scope: {
+      market: "The whole market moved: the S&P 500 went {market} and this stock {pct}. So this is mostly the market, not the company.",
+      both: "The market moved the same way ({market}), but this stock moved much more ({pct}).",
+      stock: "Just this stock: it moved {pct} while the S&P 500 went {market}.",
+      small: "A small move ({pct}, S&P 500 {market}). Prices move this much on ordinary days.",
+    },
     checks: {
       volume: "Trading volume",
       news: "News",
@@ -599,7 +608,7 @@ export const en = {
     basis: {
       official: { label: "Company confirmed", hint: "The reason comes from the company's own filing. That the filing moved the price is still our reading." },
       news: { label: "From the news", hint: "A news report gives this reason. The company has not confirmed it here." },
-      none: { label: "Reason unclear", hint: "We found no news or filing that explains this move. Anything we say about it is a reading of the numbers." },
+      none: { label: "We don't know why", hint: "We found no news or filing that explains this move. Anything we say about it is a reading of the numbers." },
     },
     report: {
       open: "This explanation looks wrong",

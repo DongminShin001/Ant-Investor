@@ -86,6 +86,19 @@ def volume_ratio(bars: Sequence[Bar], i: int = -1) -> float:
     return bars[i].volume / (sum(b.volume for b in before) / len(before))
 
 
+def move_scope(pct: float, market: float) -> str:
+    """Was it the whole market, or this stock? Asked before any reason is given."""
+    same_way = (market > 0) - (market < 0) == (pct > 0) - (pct < 0)
+    beyond = abs(pct - market)
+    if same_way and abs(market) >= 1 and beyond < abs(market):
+        return "market"
+    if abs(pct) < 1 and beyond < 1:
+        return "small"
+    if same_way and abs(market) >= 0.5:
+        return "market" if beyond < abs(market) else "both"
+    return "stock"
+
+
 def diagnose(bars: Sequence[Bar], ctx: Context, i: int = -1) -> dict[str, Any]:
     """What kind of move it was, and the checks behind that. Unknown checks are left out."""
     i %= len(bars)
@@ -135,7 +148,7 @@ def diagnose(bars: Sequence[Bar], ctx: Context, i: int = -1) -> dict[str, Any]:
         if ctx.short_pct is not None
         else None,
     ]
-    return {"kind": kind, "checks": [c for c in checks if c]}
+    return {"kind": kind, "scope": move_scope(pct, market), "checks": [c for c in checks if c]}
 
 
 # ---------------------------------------------------------------- the whole market

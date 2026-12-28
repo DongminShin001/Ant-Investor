@@ -1,6 +1,6 @@
 // The shape of every piece of content that changes over time. Each key has one row in
 // map.json saying where it shows, who makes it and how often.
-import type { BigPicture, Check, HealthCheck, MoveKind, Trend, ValueCheck } from "@/lib/analysis";
+import type { BigPicture, Check, HealthCheck, MoveKind, MoveScope, Trend, ValueCheck } from "@/lib/analysis";
 import type { CalendarKey, NumberCategory, NumberKey } from "@/lib/numbers";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { Basis, Candle } from "@/lib/types";
@@ -58,6 +58,7 @@ export interface StockMoveType {
   time: string; // YYYY-MM-DD
   changePct: number;
   kind: MoveKind;
+  scope: MoveScope;
   checks: Check[];
 }
 

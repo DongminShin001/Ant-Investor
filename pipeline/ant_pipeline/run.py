@@ -24,7 +24,6 @@ from .content_models import Filing, JobKey, clean
 from .coverage import (
     FUNDS,
     MARKET,
-    MARKET_SEARCH,
     MARKET_SUBJECT,
     NEWS_SITES,
     STOCKS,
@@ -45,7 +44,7 @@ from .signals import (
     market_pieces,
     volume_ratio,
 )
-from .sources import Bar, Economy, Filings, News, Prices, SourceError
+from .sources import Article, Bar, Economy, Filings, News, Prices, SourceError
 from .sources.fred import Fred
 from .sources.gdelt import Gdelt
 from .sources.sec import Sec, filing_headlines
@@ -61,9 +60,6 @@ SUSPICIOUS_PCT = 35.0
 """A move this large is more often a badly adjusted split than real. A person must allow it."""
 SUSPICIOUS_DAYS = 10
 MARKET_NEWS = "market"
-MAX_NEWS_FAILURES = 3
-"""After this many the news source is down or blocking us: waiting for each stock would take
-longer than the job may run. The next run tries again."""
 PROBLEMS = (SourceError, ValueError, ArithmeticError)
 """What bad data can cause. Anything else (e.g. the database is down) stops the job."""
 
@@ -91,7 +87,10 @@ class _Run:
     outcomes: dict[JobKey, Outcome] = field(default_factory=dict)
     filed: dict[str, list[Filing]] = field(default_factory=dict)
     """Filings read in this run. A stock that failed is not in here."""
-    news_failures: int = 0
+    articles: list[Article] | None = None
+    """All of the day's news in one read. None when it could not be read."""
+    traded: dict[str, list[Bar]] = field(default_factory=dict)
+    """Prices of the stocks saved in this run."""
 
     def __post_init__(self) -> None:
         self.day = last_finished_day(self.now)
@@ -130,21 +129,19 @@ class _Run:
             raise SourceError("USD/KRW: no recent rate")
         return bars
 
+    def read_news(self) -> None:
+        try:
+            self.articles = self.sources.news.articles(*window(self.day))
+        except SourceError as e:
+            log.error("News: %s", e)
+
     def headlines(self, stock: Stock | None) -> list[Headline] | None:
         """None when the news could not be read, which must never look like "no news"."""
-        if self.news_failures >= MAX_NEWS_FAILURES:
-            log.error("News for %s: not tried", stock.ticker if stock else MARKET_NEWS)
-            return None
-        start, end = window(self.day)
-        try:
-            found = self.sources.news.search(stock.search if stock else MARKET_SEARCH, start, end)
-        except SourceError as e:
-            self.news_failures += 1
-            log.error("News for %s: %s", stock.ticker if stock else MARKET_NEWS, e)
+        if self.articles is None:
             return None
         if stock:
-            return choose(found, stock.is_subject_of)
-        return choose(found, lambda title: MARKET_SUBJECT.search(title) is not None)
+            return choose(self.articles, stock.is_subject_of)
+        return choose(self.articles, lambda title: MARKET_SUBJECT.search(title) is not None)
 
     def evidence(self, stock: Stock) -> tuple[list[Headline], bool]:
         """News and official filings that may explain the move, and whether that is everything:
@@ -225,28 +222,44 @@ class _Run:
         self.outcomes["market"] = Outcome.of(list(FUNDS.values()), failed)
         return moves
 
+    def moves(
+        self, ticker: str, bars: list[Bar], market_pct: float, has_news: bool | None
+    ) -> list[dict[str, Any]]:
+        """Today's move type, then the earlier big ones."""
+        today = {
+            "time": self.day,
+            "changePct": change_pct(bars),
+            **diagnose(bars, Context(market_pct, has_news)),
+        }
+        earlier = [
+            m
+            for m in self.store.get("stockMoveType", ticker, "all") or []
+            if m["time"] < self.day.isoformat() and abs(m["changePct"]) >= KEEP_MOVE_PCT
+        ]
+        return [today, *earlier]
+
+    def correct_move_types(self, tickers: Iterable[str], market_pct: float) -> None:
+        """There were headlines, but none explained the move: then it was not "news-driven"."""
+        for ticker in tickers:
+            why = (self.store.get("stockWhy", ticker, "en") or [None])[0]
+            if why and why["time"] == self.day.isoformat() and why["basis"] == "none":
+                moves = self.moves(ticker, self.traded[ticker], market_pct, False)
+                self.store.save([make_row("stockMoveType", moves, item=ticker)])
+
     def stock(self, stock: Stock, market_pct: float, news: list[Headline], complete: bool) -> Facts:
         """Publish one stock's numbers together, and return the facts the AI may use."""
         bars = self.bars(stock.ticker)
         pct = change_pct(bars)
         weather = big_picture(bars)
-        move = {
-            "time": self.day,
-            "changePct": pct,
-            **diagnose(bars, Context(market_pct, bool(news) if news or complete else None)),
-        }
-        earlier = [
-            m
-            for m in self.store.get("stockMoveType", stock.ticker, "all") or []
-            if m["time"] < self.day.isoformat() and abs(m["changePct"]) >= KEEP_MOVE_PCT
-        ]
+        moves = self.moves(stock.ticker, bars, market_pct, bool(news) if news or complete else None)
         pieces = {
             "stockPrices": {"price": bars[-1].close, "changePct": pct},
             "stockHistory": [vars(b) for b in bars],
             "stockWeather": weather,
-            "stockMoveType": [move, *earlier],
+            "stockMoveType": moves,
         }
         self.store.save([make_row(k, v, item=stock.ticker) for k, v in pieces.items()])
+        self.traded[stock.ticker] = bars
         return Facts(
             subject=f"{stock.name} ({stock.ticker}), {self.day}",
             numbers={
@@ -257,6 +270,7 @@ class _Run:
             },
             headlines=news,
             news_read=complete,
+            scope=moves[0]["scope"],
         )
 
     def stocks(self, todo: Sequence[Stock], moves: dict[str, float], *, sentence: bool) -> None:
@@ -265,6 +279,8 @@ class _Run:
         no_news: list[str] = []
         no_price: list[str] = []
         requests: list[Request] = []
+        if market_pct is not None:
+            self.read_news()
         for stock in todo:
             if market_pct is None:
                 no_price.append(stock.ticker)  # its move type needs the market's move
@@ -293,6 +309,8 @@ class _Run:
         wanted = [*(s.ticker for s in todo), *([MARKET_NEWS] if sentence else [])]
         published = explain(self.store, self.sources.ai, requests).published
         done = {rid.partition(":")[2] or MARKET_NEWS for rid in published}
+        if market_pct is not None:
+            self.correct_move_types(done & self.traded.keys(), market_pct)
         self.outcomes["why"] = Outcome.of([*tickers, MARKET_NEWS], sorted(set(wanted) - done))
 
     def market_requests(self, moves: dict[str, float], no_news: list[str]) -> list[Request]:

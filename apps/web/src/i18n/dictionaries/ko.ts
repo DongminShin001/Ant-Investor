@@ -89,7 +89,10 @@ export const ko: Dictionary = {
     checkupTitle: "오늘 움직임 진단",
     checkupHint: "오늘 움직임 뒤에 있는 신호들",
     whyTitle: "왜 움직였나",
-    whyPending: "왜 움직였는지 아직 확인하고 있어요.",
+    whyPending: "아직 확인된 이유가 없어요.",
+    unknownTitle: "왜 움직였는지 몰라요",
+    unknownBody: "뉴스 제목, 회사 공시, 시장 전체를 살펴봤지만 뚜렷한 이유를 찾지 못했어요.",
+    numbersOnly: "숫자만 보면 이래요.",
     whyHint: "크게 움직인 날마다 이유를 설명해요",
     markersHint: "화살표는 크게 움직인 날이에요. 눌러서 이유를 보세요.",
     chartRange: "차트 기간",
@@ -124,6 +127,12 @@ export const ko: Dictionary = {
     status: { good: "튼튼함", ok: "보통", weak: "약함" },
   },
   diag: {
+    scope: {
+      market: "시장 전체가 움직였어요. S&P 500이 {market}, 이 종목이 {pct}예요. 회사보다는 시장 영향이 커요.",
+      both: "시장도 같은 방향({market})이었지만, 이 종목이 훨씬 크게 움직였어요({pct}).",
+      stock: "이 종목만 따로 움직였어요. S&P 500은 {market}, 이 종목은 {pct}예요.",
+      small: "작은 움직임이에요({pct}, S&P 500은 {market}). 평범한 날에도 이 정도는 움직여요.",
+    },
     checks: {
       volume: "거래량",
       news: "뉴스",
@@ -599,7 +608,7 @@ export const ko: Dictionary = {
     basis: {
       official: { label: "회사 발표로 확인", hint: "회사가 직접 낸 공시에 나온 이유예요. 다만 그 공시 때문에 주가가 움직였다는 건 저희 해석이에요." },
       news: { label: "뉴스로 추정", hint: "뉴스에 나온 이유예요. 회사가 직접 확인한 내용은 아니에요." },
-      none: { label: "이유 불확실", hint: "이 움직임을 설명하는 뉴스나 공시를 찾지 못했어요. 여기 적힌 내용은 숫자를 보고 짐작한 거예요." },
+      none: { label: "이유를 몰라요", hint: "이 움직임을 설명하는 뉴스나 공시를 찾지 못했어요. 여기 적힌 내용은 숫자를 보고 짐작한 거예요." },
     },
     report: {
       open: "이 설명 이상해요",

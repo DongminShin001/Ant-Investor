@@ -1590,6 +1590,7 @@
     "time": "2026-12-11",
     "changePct": 2.4,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -1627,6 +1628,7 @@
     "time": "2026-11-30",
     "changePct": -5.2,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -1664,6 +1666,7 @@
     "time": "2026-10-15",
     "changePct": 8.7,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -1701,6 +1704,7 @@
     "time": "2026-06-26",
     "changePct": -6.1,
     "kind": "profitTaking",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -1738,6 +1742,7 @@
     "time": "2026-01-23",
     "changePct": 7.3,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -1775,6 +1780,7 @@
     "time": "2025-05-30",
     "changePct": -7.8,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -1812,6 +1818,7 @@
     "time": "2024-10-18",
     "changePct": 9.4,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -1857,6 +1864,7 @@
     "time": "2026-12-11",
     "changePct": -1.8,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -1894,6 +1902,7 @@
     "time": "2026-11-20",
     "changePct": 6.9,
     "kind": "shortCover",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -1931,6 +1940,7 @@
     "time": "2026-09-10",
     "changePct": -9.1,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -1968,6 +1978,7 @@
     "time": "2026-03-20",
     "changePct": 11.2,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2005,6 +2016,7 @@
     "time": "2025-08-08",
     "changePct": -8.4,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2042,6 +2054,7 @@
     "time": "2024-12-13",
     "changePct": 10.5,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -2087,6 +2100,7 @@
     "time": "2026-12-11",
     "changePct": 0.6,
     "kind": "normal",
+    "scope": "small",
     "checks": [
      {
       "key": "volume",
@@ -2124,6 +2138,7 @@
     "time": "2026-10-30",
     "changePct": 4.6,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2161,6 +2176,7 @@
     "time": "2026-05-01",
     "changePct": -4.9,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2198,6 +2214,7 @@
     "time": "2025-10-17",
     "changePct": 5.8,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -2235,6 +2252,7 @@
     "time": "2025-05-30",
     "changePct": -4.1,
     "kind": "market",
+    "scope": "market",
     "checks": [
      {
       "key": "volume",
@@ -2272,6 +2290,7 @@
     "time": "2024-08-09",
     "changePct": -4.4,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -2317,6 +2336,7 @@
     "time": "2026-12-11",
     "changePct": 1.1,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2354,6 +2374,7 @@
     "time": "2026-09-30",
     "changePct": 5.4,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2391,6 +2412,7 @@
     "time": "2025-12-26",
     "changePct": -4.6,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2428,6 +2450,7 @@
     "time": "2025-05-30",
     "changePct": -4.3,
     "kind": "market",
+    "scope": "market",
     "checks": [
      {
       "key": "volume",
@@ -2465,6 +2488,7 @@
     "time": "2025-02-07",
     "changePct": 6.2,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -2510,6 +2534,7 @@
     "time": "2026-12-11",
     "changePct": -0.9,
     "kind": "lowVolume",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2547,6 +2572,7 @@
     "time": "2026-10-23",
     "changePct": 7.8,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2584,6 +2610,7 @@
     "time": "2026-02-20",
     "changePct": -5.7,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2621,6 +2648,7 @@
     "time": "2025-03-21",
     "changePct": 8.1,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -2666,6 +2694,7 @@
     "time": "2026-12-11",
     "changePct": 3.2,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2703,6 +2732,7 @@
     "time": "2026-11-11",
     "changePct": -6.4,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2740,6 +2770,7 @@
     "time": "2026-05-29",
     "changePct": 9.8,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2777,6 +2808,7 @@
     "time": "2025-06-27",
     "changePct": -7.2,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -2814,6 +2846,7 @@
     "time": "2024-09-06",
     "changePct": 12.4,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -2859,6 +2892,7 @@
     "time": "2026-12-11",
     "changePct": 1.4,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2896,6 +2930,7 @@
     "time": "2026-10-20",
     "changePct": 6.1,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2933,6 +2968,7 @@
     "time": "2026-04-10",
     "changePct": -5.3,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -2970,6 +3006,7 @@
     "time": "2025-05-02",
     "changePct": 5.2,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -3015,6 +3052,7 @@
     "time": "2026-12-11",
     "changePct": 4.3,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -3052,6 +3090,7 @@
     "time": "2026-11-04",
     "changePct": -4.8,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -3089,6 +3128,7 @@
     "time": "2026-02-27",
     "changePct": 7.6,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -3126,6 +3166,7 @@
     "time": "2025-05-30",
     "changePct": -6,
     "kind": "market",
+    "scope": "market",
     "checks": [
      {
       "key": "volume",
@@ -3171,6 +3212,7 @@
     "time": "2026-12-11",
     "changePct": -3.6,
     "kind": "profitTaking",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -3208,6 +3250,7 @@
     "time": "2026-11-09",
     "changePct": 9.2,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -3245,6 +3288,7 @@
     "time": "2026-05-15",
     "changePct": -8.8,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -3282,6 +3326,7 @@
     "time": "2025-09-05",
     "changePct": 10.7,
     "kind": "news",
+    "scope": "both",
     "checks": [
      {
       "key": "volume",
@@ -3327,6 +3372,7 @@
     "time": "2026-12-11",
     "changePct": 1.9,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -3364,6 +3410,7 @@
     "time": "2026-10-27",
     "changePct": -6.7,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -3401,6 +3448,7 @@
     "time": "2026-02-06",
     "changePct": 8.3,
     "kind": "news",
+    "scope": "stock",
     "checks": [
      {
       "key": "volume",
@@ -3438,6 +3486,7 @@
     "time": "2025-05-30",
     "changePct": -5.9,
     "kind": "market",
+    "scope": "market",
     "checks": [
      {
       "key": "volume",
