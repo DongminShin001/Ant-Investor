@@ -25,7 +25,8 @@ def tidy(title: str) -> str:
     title = re.sub(r"(\w) ([’']) (s|t|re|ve|ll|d|m)\b", r"\1\2\3", title)
     title = re.sub(r"\s+([,.;:!?%)])", r"\1", title)
     title = re.sub(r"([$(])\s+", r"\1", title)
-    return re.sub(r"\s*\|[^|]*$", "", title)  # "... | Reuters"
+    title = re.sub(r"\s*\|[^|]*$", "", title)  # "... | Reuters"
+    return re.sub(r"(?<!\.)\.$", "", title)
 
 
 class Gdelt:
@@ -36,8 +37,11 @@ class Gdelt:
         sleep: Callable[[float], None] = real_sleep,
     ) -> None:
         self._sites = sites
-        # They ask for at most one call every 5 seconds.
-        self._get = Getter("GDELT", seconds_between=6, retry_after=15, client=client, sleep=sleep)
+        # They allow one call every 5 seconds per address, and cloud servers share addresses,
+        # so another user's calls often use up our turn. Patience is the only fix.
+        self._get = Getter(
+            "GDELT", seconds_between=8, retry_after=10, tries=7, client=client, sleep=sleep
+        )
 
     def search(self, query: str, start: datetime, end: datetime) -> list[Article]:
         params = {
