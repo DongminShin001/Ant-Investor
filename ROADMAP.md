@@ -86,6 +86,10 @@ investment advice in most countries).
 - [x] My stocks (`/my`): weather first, returns in won for Korean readers, "why I bought" journal per stock (saved on the device)
 - [x] Sign-up flow on the device (`/start`): pick from the most-held US stocks, write why you bought, done (no account yet)
 - [x] Ant Pro plan page (`/pro`), marked "coming soon" (payments stay in Phase 4)
+- [x] "Ant playground" (`/play`): two just-for-fun quizzes, "How ant are you?" (12 habits → ant percentage, whale to pure ant) and "What kind of investor are you?" (12 questions → one of 16 ant characters with strengths and weaknesses); one question per screen on phones, share button, answers saved on the device
+- [x] "Today's why?" (`/play/why`): one real, sourced price move a day, four reasons, three tries with clues, and a spoiler-free share text; starts with 20 checked events
+- [ ] Fresh "Today's why?" questions drafted from the day's biggest real move (needs the Phase 2 news fetchers; each one checked against its source before it is shown)
+- [x] "Ant match" (`/play/match`): compare your ant type and ant percentage with a friend's through a link, no account needed
 - [ ] Supabase Auth (sign-in), so My index syncs across devices
 - [ ] Side panel: Ant Mood Meter, macro, economic calendar
 - [ ] Disclaimer page and Terms of Service
@@ -105,7 +109,8 @@ investment advice in most countries).
 ## Phase 6: Growth
 - [ ] "Ants vs Whales" (Pro): insider trades (SEC Form 4) and big-fund holdings (13F) explained simply
 - [ ] Earnings explained (Pro): plain-words preview before and recap after each earnings report
-- [ ] Automated YouTube Shorts generator (script → TTS → chart → FFmpeg → upload)
+- [x] Shorts maker (pulled forward): a 30-second vertical video from any "Today's why?" question, in English or Korean, made by hand from GitHub Actions
+- [ ] Shorts: voice-over and automatic YouTube upload
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
@@ -156,3 +161,7 @@ investment advice in most countries).
   - Added the investing journal and the device-only sign-up flow: writing down why you bought, and seeing it again on big-move days, is the main reason to come back (retention before sign-in exists).
   - Added the Ant Pro plan page as a "coming soon" page; Stripe and the actual Pro features stay in Phase 4.
   - Weather keeps the three levels in `lib/analysis.ts` (sunny / cloudy / rainy); a finer scale can come with real data.
+- 2026-12-22: Added the "Ant playground" quizzes to Phase 3 (Dongmin's request): a light, shareable way in for beginners, and the results point to Ant school and the investing journal. Rule-based, so no AI cost. The results describe habits only and never suggest what to buy (guardrail). We keep the Korean word "ant" in English and explain it on the page. Both quizzes show one question per screen that moves on by itself, so they are easy to do with one thumb.
+- 2026-12-28: Added "Today's why?", "Ant match" and the shorts maker (Dongmin's request) to bring people in and give them a reason to share.
+  - The daily question uses past events checked against news reports, so it needs no price-data license and no AI, and never shows made-up news. Fresh daily questions wait for the real news fetchers.
+  - The shorts maker moved forward from Phase 6 because it only needs the quiz questions. Voice-over and uploading stay in Phase 6: uploading publishes in public and needs a YouTube key.
