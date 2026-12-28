@@ -16,7 +16,7 @@ const CHECK_ICON: Record<Check["key"], LucideIcon> = {
 const STATUS_DOT: Record<CheckStatus, string> = {
   strong: "bg-accent-bg",
   weak: "bg-faint",
-  warn: "bg-up",
+  warn: "bg-alert",
   neutral: "bg-border",
 };
 

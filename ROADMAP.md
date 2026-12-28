@@ -49,7 +49,7 @@ investment advice in most countries).
 - [x] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
 - [x] Stock detail page: long-term daily candle chart (TradingView Lightweight Charts, with its attribution) and **"why it moved" markers** on big-move days
 - [x] Languages: English and Korean (`/en`, `/ko`, auto-picked from the browser), UI text in dictionaries, no runtime machine translation
-- [x] Themes (match device, light, dark, Ant hill) and up/down colors (red-up for ko, green-up for en, user can override)
+- [x] Themes (match device, light, dark, Ant hill) and up/down colors (green up, red down in both languages; the reader can switch to red up)
 - [x] Mobile-first layout with a bottom tab bar (same structure the Expo app will use)
 - [x] "Big picture" card: long-term trend as weather (sunny/cloudy/rainy), distance from the 200-day average, 52-week range
 - [x] "Today's move check-up": what kind of move (news, short covering, bounce, uptrend buying, market-wide, low volume, profit-taking) and the signals behind it
@@ -66,6 +66,8 @@ investment advice in most countries).
 - [x] Big picture archive (`/big-picture`): this week day by day, last week, month by month, year by year (sample data except past yearly returns)
 - [x] Big numbers page (`/numbers`): every macro number by category, star up to 4 to show on home (saved on the device)
 - [x] Calendar event pages (`/calendar/[event]`): upcoming / released / delayed states, expected vs actual, last release and market reaction, linked number
+- [x] US service standard in both languages: green up and red down, search by English or Korean name
+- [ ] Dollars only in both languages (drop won returns), and S&P 500 / Nasdaq / Dow on home instead of USD/KRW
 - [x] Times in the reader's own time zone with New York time next to it
 - [x] "How we decide the weather" page (`/weather`), linked from every weather label
 - [x] My stocks (`/my`): weather first, returns in won for Korean readers, "why I bought" journal per stock (saved on the device)
@@ -94,6 +96,7 @@ investment advice in most countries).
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
+- 2026-12-28: The app is a US service, in English and Korean (Dongmin's decision). Korean readers are in the US too, so Korean no longer flips colors to red-up. Next: drop won returns, and move USD/KRW off the home page (it stays on `/numbers`). A day with company news is no longer labeled "ordinary move, no big news".
 - 2026-12-14: Roadmap created (Phase 1 PR).
 - 2026-12-14: Design review before Phase 2.
   - Dropped Upstash QStash and Redis from Phases 2-3: ~25 batches per run fit in one cron job with retries, and pages are cached so Supabase is read once per refresh, not per visitor. Fewer services and keys. Re-add in Phase 6 only if needed.

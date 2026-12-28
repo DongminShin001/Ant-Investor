@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ant Investor explains in plain words why a stock went up or down today (Easy = one sentence, Advanced = paragraph + drivers), plus a macro panel (Ant Mood Meter, indicators, econ calendar). Full design: `docs/ARCHITECTURE.md`.
 
+**Market:** a US service. English is the default and source language with Korean alongside; dollars, US indices and US conventions in both.
+
 ## Scope rule
 
 `ROADMAP.md` is the agreed scope: **only build what is on it.** Any change to scope must edit `ROADMAP.md` in the same PR and add a dated line to its change log with the reason. Check which phase an item belongs to before starting work (Phase 1 is done; Phase 2 pipeline is next).
@@ -49,7 +51,7 @@ Web: Next.js on Vercel reads from Supabase into cached pages that refresh every 
 
 Web structure:
 - **i18n:** every route lives under `app/[lang]/` (that folder holds the root layout). `src/proxy.ts` redirects un-prefixed URLs using the `ant-lang` cookie, then `Accept-Language`. UI strings live in `src/i18n/dictionaries/{en,ko}.ts` (zh/hi were removed until a native speaker can review them); `en.ts` is the source and its `Dictionary` type forces the others to have the same keys. Server components get strings via `getI18n()` (uses `next/root-params`); client components receive only the strings they need as props. Format numbers and dates with `src/lib/format.ts` (Intl, locale-aware). Never translate at runtime.
-- **Themes:** CSS variables in `src/app/globals.css`, switched by `data-theme` (no attribute = follow the device's light/dark; `light` / `dark` / `warm` override) and `data-updown` on `<html>`. Up/down colors default by language (red-up for ko, green-up for en). `ThemeScript` applies saved choices before paint. The canvas chart (TradingView Lightweight Charts, attribution required) reads the same variables via `src/lib/chart-colors.ts` and rebuilds on change. Use the Tailwind tokens (`text-up`, `bg-panel`, ...), never hard-coded colors.
+- **Themes:** CSS variables in `src/app/globals.css`, switched by `data-theme` (no attribute = follow the device's light/dark; `light` / `dark` / `warm` override) and `data-updown` on `<html>`. Up/down colors follow the US convention in every language (green up, red down); Settings can flip them to red up, blue down. Warnings use the `alert` colors, never up/down. `ThemeScript` applies saved choices before paint. The canvas chart (TradingView Lightweight Charts, attribution required) reads the same variables via `src/lib/chart-colors.ts` and rebuilds on change. Use the Tailwind tokens (`text-up`, `bg-panel`, ...), never hard-coded colors.
 - **Icons:** lucide-react only; no emoji in the UI. Shared badges (weather, move kind, value) live in `src/components/Badges.tsx`.
 - **My index:** the user's own equal-weight basket, stored in localStorage (`src/lib/my-index.ts`, free limit 5) until sign-in; return and DCA math in `src/lib/index-math.ts`.
 - **Analysis:** `src/lib/analysis.ts` holds the rule-based "big picture" (trend-as-weather), "move check-up", value check and company health logic. It is meant to move into the Python pipeline in Phase 2; keep it pure and descriptive (no buy/sell wording).

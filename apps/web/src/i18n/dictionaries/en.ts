@@ -141,7 +141,7 @@ export const en = {
       short: "{pct} of shares",
     },
     kinds: {
-      news: { label: "News-driven", explain: "Fresh news plus heavy trading. Many people reacted to the same headline." },
+      news: { label: "News-driven", explain: "There was fresh news about this company, and investors reacted to it." },
       shortCover: { label: "Short covering likely", explain: "Many investors had bet on a fall. When the price rose they had to buy back, pushing it up faster. These jumps can fade quickly." },
       oversoldBounce: { label: "Bounce after a big drop", explain: "The stock had fallen a lot in a short time, and bargain hunters stepped in. A bounce is not the same as a new uptrend." },
       trendUp: { label: "Strong buying in an uptrend", explain: "Heavy volume in a stock already in a long-term uptrend. This is what a healthy rise usually looks like." },
@@ -212,8 +212,8 @@ export const en = {
     theme: "Theme",
     themes: { system: "Match device", light: "Light", dark: "Dark", warm: "Ant hill" },
     colors: "Up / down colors",
-    colorsHint: "Korea usually shows rises in red. The US shows rises in green.",
-    colorModes: { auto: "Auto (by language)", red: "Red up · blue down", green: "Green up · red down" },
+    colorsHint: "Green for up is the US standard. Pick red for up if you are used to Korean charts.",
+    colorModes: { green: "Green up · red down", red: "Red up · blue down" },
     language: "Language",
     savedLocally: "Saved on this device. Synced to your account after sign-in (coming soon).",
   },
@@ -345,7 +345,7 @@ export const en = {
   start: {
     steps: ["Pick stocks", "Why you bought", "Done"],
     title: "Which stocks are you curious about?",
-    intro: "These are the US stocks everyday investors hold most. Pick up to 5.",
+    intro: "Popular US stocks and ETFs. Pick up to 5.",
     groups: { bigTech: "Big tech", ai: "AI, chips and themes", index: "Index and dividend ETFs", leveraged: "Leveraged ETFs" },
     leveragedWarn: "These follow 2–3× the daily move. Held for a long time, they can lose value even if the index ends flat.",
     soon: "Soon",

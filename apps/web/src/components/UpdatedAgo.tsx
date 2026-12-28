@@ -39,7 +39,7 @@ export function UpdatedAgo({
   }, []);
   const stale = staleLabel && now !== null && now - new Date(iso).getTime() > STALE_HOURS * 3_600_000;
   return (
-    <span className={`inline-flex items-center gap-1 text-xs ${stale ? "text-up" : "text-faint"}`}>
+    <span className={`inline-flex items-center gap-1 text-xs ${stale ? "text-alert" : "text-faint"}`}>
       <Clock className="h-3 w-3" aria-hidden />
       {prefix ? `${prefix} · ` : ""}
       {now === null ? "…" : format(iso, now, intl)}

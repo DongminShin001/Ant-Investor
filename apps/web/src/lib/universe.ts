@@ -9,15 +9,17 @@ export interface UniverseItem {
   en: string;
   ko: string;
   group: UniverseGroup;
+  /** Other names people type into search, in lower case. */
+  aliases?: string[];
 }
 
 export const UNIVERSE: UniverseItem[] = [
   { ticker: "TSLA", en: "Tesla", ko: "테슬라", group: "bigTech" },
-  { ticker: "GOOGL", en: "Alphabet", ko: "알파벳", group: "bigTech" },
+  { ticker: "GOOGL", en: "Alphabet", ko: "알파벳", group: "bigTech", aliases: ["google", "구글"] },
   { ticker: "AAPL", en: "Apple", ko: "애플", group: "bigTech" },
-  { ticker: "MSFT", en: "Microsoft", ko: "마이크로소프트", group: "bigTech" },
+  { ticker: "MSFT", en: "Microsoft", ko: "마이크로소프트", group: "bigTech", aliases: ["마소"] },
   { ticker: "AMZN", en: "Amazon", ko: "아마존", group: "bigTech" },
-  { ticker: "META", en: "Meta", ko: "메타", group: "bigTech" },
+  { ticker: "META", en: "Meta", ko: "메타", group: "bigTech", aliases: ["facebook", "페이스북"] },
   { ticker: "NVDA", en: "NVIDIA", ko: "엔비디아", group: "ai" },
   { ticker: "PLTR", en: "Palantir", ko: "팔란티어", group: "ai" },
   { ticker: "AVGO", en: "Broadcom", ko: "브로드컴", group: "ai" },
@@ -38,3 +40,15 @@ export const UNIVERSE: UniverseItem[] = [
 ];
 
 export const UNIVERSE_GROUPS: UniverseGroup[] = ["bigTech", "ai", "index", "leveraged"];
+
+const BY_TICKER = new Map(UNIVERSE.map((u) => [u.ticker, u]));
+
+/** Does a stock match what someone typed? English, Korean and nicknames work in both languages. */
+export function matchesStock(item: { ticker: string; name: string }, typed: string): boolean {
+  // Phones may send Korean as separate letters (NFD), and "마이크로 소프트" should match too.
+  const clean = (s: string) => s.normalize("NFC").toLowerCase().replace(/\s+/g, "");
+  const query = clean(typed);
+  const known = BY_TICKER.get(item.ticker);
+  const names = [item.ticker, item.name, ...(known ? [known.en, known.ko, ...(known.aliases ?? [])] : [])];
+  return names.some((n) => clean(n).includes(query));
+}
