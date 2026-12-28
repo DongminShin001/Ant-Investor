@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body className="flex min-h-full flex-col font-sans">
         <Header locale={locale} dict={dict} />
         <main className="flex-1">{children}</main>
-        <Footer dict={dict} />
+        <Footer locale={locale} dict={dict} />
         <BottomTabs items={navItems(locale, dict)} />
       </body>
     </html>

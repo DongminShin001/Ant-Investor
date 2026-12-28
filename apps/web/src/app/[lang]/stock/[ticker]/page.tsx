@@ -99,7 +99,7 @@ async function StockContent({ ticker }: { ticker: string }) {
         </div>
         <p className="text-xl font-bold leading-snug sm:text-2xl">{s.easy}</p>
         <p className="text-[15px] text-muted">{dict.diag.kinds[s.kind].explain}</p>
-        <Evidence kind={today.kind} checks={today.checks} headline={today.headline} source={today.headlineSource} time={today.time} dict={dict} intl={intl} />
+        <Evidence kind={today.kind} checks={today.checks} headline={today.headline} source={today.headlineSource} time={today.time} pending={s.sources === null} dict={dict} intl={intl} />
         <p className="text-xs text-faint">{dict.common.notAdvice}</p>
       </section>
 
@@ -113,6 +113,8 @@ async function StockContent({ ticker }: { ticker: string }) {
           whyTitle: dict.stock.whyTitle,
           whyHint: dict.stock.whyHint,
           markersHint: dict.stock.markersHint,
+          chartRange: dict.stock.chartRange,
+          chartRanges: dict.stock.chartRanges,
           proLock: dict.stock.proLock,
           proHref: `/${locale}/pro`,
           mode: { easy: dict.common.easy, advanced: dict.common.advanced, viewMode: dict.common.viewMode },

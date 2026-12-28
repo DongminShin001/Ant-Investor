@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import { StatusBoard } from "@/components/status/StatusBoard";
+import { Card, Page, PageTitle, SectionTitle } from "@/components/ui";
+import { getContent } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
+import { LOCALE_META } from "@/i18n/config";
+import { getI18n } from "@/i18n/dictionaries";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n();
+  return { title: dict.status.title, description: dict.status.intro };
+}
+
+const SOURCES = [
+  { key: "prices", name: "Twelve Data", url: "https://twelvedata.com" },
+  { key: "numbers", name: "FRED", url: "https://fred.stlouisfed.org/docs/api/terms_of_use.html" },
+  { key: "news", name: "GDELT Project", url: "https://www.gdeltproject.org/" },
+] as const;
+
+/** Public record of every update job: last update, what is broken now, and past problems. */
+export default async function StatusPage() {
+  const { locale, dict } = await getI18n();
+  const s = dict.status;
+  // Sample mode has no jobs, and must not look as if it had.
+  const status = IS_SAMPLE ? null : await getContent("dataStatus");
+  return (
+    <Page narrow>
+      <PageTitle title={s.title} intro={s.intro} />
+      <StatusBoard status={status} empty={IS_SAMPLE ? s.sample : s.waiting} labels={s} intl={LOCALE_META[locale].intl} />
+
+      <section className="space-y-3">
+        <SectionTitle title={s.soonTitle} />
+        <p className="text-[15px] leading-relaxed text-muted">{s.soonBody}</p>
+      </section>
+
+      <section className="space-y-4">
+        <SectionTitle title={s.sourcesTitle} />
+        <Card className="divide-y divide-border px-6">
+          {SOURCES.map(({ key, name, url }) => (
+            <div key={key} className="space-y-1 py-4">
+              <a href={url} className="inline-flex min-h-11 items-center font-bold underline underline-offset-2" target="_blank" rel="noopener noreferrer">
+                {name}
+              </a>
+              <p className="text-[15px] leading-relaxed text-muted">{s.sources[key]}</p>
+            </div>
+          ))}
+        </Card>
+      </section>
+    </Page>
+  );
+}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { fmt } from "@/i18n/config";
 import type { MacroNumber } from "@/content/types";
-import { MAX_PINS, NUMBER_CATEGORIES, type NumberCategory, type NumberKey } from "@/lib/numbers";
+import { DAILY_NUMBERS, MAX_PINS, NUMBER_CATEGORIES, type NumberCategory, type NumberKey } from "@/lib/numbers";
 import { togglePin, usePins } from "@/lib/pins";
 import { LocalTime } from "../LocalTime";
 
@@ -89,7 +89,7 @@ export function NumbersTable({ numbers, labels, locale, intl }: { numbers: Macro
                   <td className="num border-b border-border py-3 pr-3 text-right text-faint">{n.previous}</td>
                   <td className="border-b border-border py-3 pl-3 text-sm">
                     {n.next === null ? (
-                      <span className="text-faint">{labels.daily}</span>
+                      <span className="text-faint">{DAILY_NUMBERS.includes(n.key) ? labels.daily : "–"}</span>
                     ) : n.event ? (
                       <Link href={`/${locale}/calendar/${n.event}`} className="font-medium underline underline-offset-2">
                         <LocalTime iso={n.next} intl={intl} nyLabel={labels.ny} />

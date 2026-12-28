@@ -18,24 +18,23 @@ hosting bandwidth grows with traffic (see [Cost](#cost)).
 ```mermaid
 flowchart LR
     subgraph Schedule["GitHub Actions cron"]
-        CRON["Every 30 min in US market hours<br/>hourly or less otherwise"]
+        CRON["After the US close<br/>two retries for what failed"]
     end
 
     subgraph Fetch["1. Fetch (Python)"]
-        YF[yfinance<br/>prices, volume]
-        FH[Finnhub<br/>news, econ calendar]
-        FRED[FRED<br/>CPI, rates, yields]
-        MM[Ant Mood Meter<br/>VIX, momentum, breadth]
+        TD[Twelve Data<br/>daily prices, volume]
+        GD[GDELT<br/>news headlines]
+        FRED[FRED<br/>CPI, rates, jobs]
     end
 
-    CD{"2. Change detection<br/>moved ≥2%? volume spike?<br/>new news? older than 24h?"}
-    REUSE[Reuse last summary<br/>no AI call]
+    CD{"2. Check + calculate<br/>right day? believable?<br/>weather, move type"}
+    REUSE[Keep the last good data<br/>say so on /status]
 
     subgraph AI["3. Summarize, ~20 tickers per batch"]
         GEM[Gemini Flash<br/>one call per batch<br/>headlines in the prompt]
         GROQ[Groq<br/>fallback]
         VAL[Pydantic validation<br/>+ sanity + grounding rules]
-        FAIL[Log + Sentry alert<br/>keep last good summary]
+        FAIL[Log + failed run (GitHub emails)<br/>keep last good summary]
     end
 
     subgraph Store["4. Store"]
@@ -50,9 +49,10 @@ flowchart LR
 
     USERS([Visitors])
 
-    CRON --> YF & FH & FRED & MM --> CD
-    CD -- no --> REUSE
-    CD -- yes --> GEM
+    CRON --> TD & GD & FRED --> CD
+    CD -- bad or missing --> REUSE
+    CD -- good --> SB
+    CD -- numbers + headlines --> GEM
     GEM -- error / rate limit --> GROQ
     GEM & GROQ --> VAL
     VAL -- invalid after retries --> FAIL
@@ -65,9 +65,9 @@ flowchart LR
 
 | Step | What happens | Why this way |
 |---|---|---|
-| **Schedule** | GitHub Actions cron starts the pipeline every 30 min during US market hours and hourly or less often otherwise (nights, weekends). Cron can start late or skip a run, so a Sentry alert fires when the newest data is older than expected. | Free for public repos and generous for private ones. No server to run. |
-| **1. Fetch** | Python pulls prices/volume (yfinance), news and the economic calendar (Finnhub), macro series (FRED), and the inputs for our own market mood score, the **Ant Mood Meter**. | All have free tiers. yfinance is for the prototype only: its terms forbid commercial use, so we switch to FMP or Polygon before ads go live (Phase 4). |
-| **2. Change detection** | `pipeline/ant_pipeline/change_detection.py` decides per ticker: re-analyze only if the price moved ≥2% since the last summary, volume is ≥2x its 20-day average, there is new news, or the summary is >24h old. | **Biggest cost saver.** On a normal day most stocks are quiet and keep yesterday's summary. |
+| **Schedule** | `.github/workflows/update-data.yml` runs once after the US close and twice more to redo only what failed. Off until the repo variable `LIVE_JOBS` is `on`. | We show closing prices, so running more often would change nothing. No server to run. |
+| **1. Fetch** | `ant_pipeline/run.py` gets daily prices (Twelve Data), headlines (GDELT) and economic numbers (FRED) for the stocks in `coverage.py`. Each provider sits behind an interface in `sources/`, so it can be swapped by writing one class. | See [Data sources](#data-sources-and-licences) for what each may be used for. |
+| **2. Check and calculate** | Prices of the wrong day, impossible prices and moves above 35% (usually a split error) are refused. `signals.py` then calculates weather and move type, and one stock's pieces are saved together. | A stock never shows a price from one day beside a reason from another. `change_detection.py` is for running several times a day and is not used yet. |
 | **3. Summarize** | Tickers that need work are split into batches of ~20 (`batching.py`). Each batch goes to **Gemini Flash in one call**, with that ticker's fetched headlines in the prompt, asking for strict JSON. On error or rate limit it falls back to **Groq**. The JSON is checked against `schemas.py` (Pydantic): wrong tickers, missing fields, made-up sentiment values, over-long text, or drivers that don't cite a fetched headline are rejected and retried. A ticker with no relevant news gets "no clear news" rather than a guess. A batch that still fails is logged and alerted; the last good summary stays up. | 20 stocks per call means ~20x fewer AI calls. ~25 batches fit easily in one cron run, so no separate queue is needed. Grounding keeps the AI from inventing reasons. |
 | **4. Store** | Valid summaries go to **Supabase Postgres**, which holds both the full history (charts, "why it moved" timeline) and the latest rows the site shows. | One source of truth, one set of keys. |
 | **5. Serve** | The Next.js site on Vercel reads from Supabase and renders cached pages that refresh every few minutes. Vercel's CDN serves those pages to every visitor, and each card shows "updated X min ago". The mobile app (Phase 5) reads the same tables. | A visitor costs one CDN hit, not a database query or AI call: Supabase is read once per page refresh. |
@@ -89,6 +89,28 @@ old it may get before we alert.
   the map and the code disagree.
 - Fixed text (buttons, names, Ant school, past crashes) stays in `src/i18n/dictionaries/`
   and no job writes to it.
+
+## Where text lives
+
+No component contains words a reader sees. Switching the language swaps every string because
+each one is looked up by language:
+
+| Text | Lives in | Changed by |
+|---|---|---|
+| **Fixed** (buttons, titles, explanations, `aria-label`s) | `src/i18n/dictionaries/en.ts` and `ko.ts`, same keys in both | A person, in a pull request |
+| **Changing** (why it moved, market sentence, notes) | Its own row in `map.json`, saved in `site_content` once per language | The pipeline |
+
+To add text:
+
+1. Fixed: add the key to `en.ts` and `ko.ts`. The type check fails if a language misses it.
+   Server components read it with `getI18n()`; client components get it as a prop.
+2. Changing: add a piece as described in the content map above. An AI update names its piece
+   (`key` + ticker), so it can only ever replace that text, never a page.
+3. Save words with `make_word_rows` (`explain.py` does this for AI text). It refuses to build
+   rows unless English and Korean are both there and valid, and one save is one database
+   transaction, so both languages change together or neither does.
+
+ESLint fails on words typed directly into a component.
 
 ## Sample mode and real mode
 
@@ -135,8 +157,32 @@ flowchart LR
 - An explanation shows only next to the day it was written for. If today's was held back, the
   site says it is still checking instead of showing yesterday's reason for today's move.
 
-Not built yet: the jobs that fetch real prices, numbers and news and call this code on a
-schedule, and sending the alerts.
+The jobs in `run.py` call this code. Without both AI keys everything else still runs, and
+the site says explanations have not started.
+
+## Data sources and licences
+
+Checked on 2026-12-28. "Public" means shown on a website anyone can open.
+
+| Source | Used for | Public use | We must show |
+|---|---|---|---|
+| [Twelve Data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) | Prices, funds that follow the indexes, USD/KRW | Only from the Venture plan (from $149/month). The free plan is for private testing. This also covers signals calculated from the prices. | "Data provided by Twelve Data" near the data |
+| [FRED](https://fred.stlouisfed.org/docs/api/terms_of_use.html) | US inflation, jobs, rates | Yes, for series made by the government or the Fed. Not S&P 500, VIX or consumer sentiment, which have other owners. | Their notice and terms link |
+| [GDELT](https://gdeltproject.org/about) | Finding headlines (title and link) | Yes, any use | Credit and link |
+
+Not usable for a public site: yfinance (personal use only), Finnhub (personal use unless they
+approve in writing), FMP (separate display agreement).
+
+**Without a price licence** leave `TWELVE_DATA_API_KEY` empty: the job then publishes only the
+economic numbers, which are free to show, and `/status` lists prices as not started.
+**While testing prices on the free plan, keep the site with `DATA_MODE=live` private.**
+
+## Status page
+
+Every run saves `dataStatus`: per job the last try, last success, the trading day it covers,
+what failed and `dueBy`, the time new data must have arrived. `/status` compares `dueBy` with
+the reader's clock, so it also shows "late" when the schedule or the database itself is down.
+Problems stay listed for 90 days. In sample mode the page only says that no live updates run.
 
 ## Easy vs Advanced
 
@@ -155,7 +201,8 @@ Rough monthly picture. **Prices change; check each provider's pricing page befor
 |---|---|---|---|
 | GitHub Actions cron | Free | Free | No |
 | Gemini Flash / Groq | Free tier | Free tier or a few dollars | **No** (runs on a schedule) |
-| yfinance / Finnhub / FRED | Free | ~$20-30 for FMP/Polygon (required before ads) | No |
+| FRED, GDELT | Free | Free | No |
+| Twelve Data (prices) | Free for private testing | **From $149/month** (Venture; $124 paid yearly), required before the public sees prices | No |
 | Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (pages are cached, so it is read once per refresh, not per visitor) |
 | Vercel | Hobby (free) | **Pro (~$20)**, required for anything commercial such as ads | **Yes, slowly:** bandwidth. Pro includes a large monthly transfer allowance; beyond it you pay per GB. |
 
@@ -170,15 +217,15 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 
 | Area | What we do | Why |
 |---|---|---|
-| Prices | Use split/dividend-adjusted daily closes. Cross-check each close against a second source (FMP vs yfinance during the prototype, later two licensed feeds); if they differ by >0.5%, keep yesterday's data and alert. | A bad split adjustment shows a fake -75% "crash". |
+| Prices | Use split/dividend-adjusted daily closes. Hold a stock when a day is missing, prices are impossible or it moved more than 35% until a person allows it. A second licensed source to compare with is not affordable yet. | A bad split adjustment shows a fake -75% "crash". |
 | Context | Store daily moves of the S&P 500, Nasdaq and the stock's sector ETF (XLK, XLY, ...). | "Market-wide" vs "only this stock" becomes a measurement, not an AI guess. |
-| Events | Earnings calendar and dividend/split dates from Finnhub. | An earnings-day move is labeled as such even if headlines are slow. |
+| Events | Earnings dates: not connected yet (needs a source we may use publicly). | An earnings-day move is labeled as such even if headlines are slow. |
 | Fundamentals | P/E, 5-year P/E average, revenue growth, profit margin, debt/equity from FMP, refreshed after each quarterly report. Shown with the "as of" quarter. | Value check and company health depend on them. |
 | Short interest | FINRA twice-monthly data, always shown with its "as of" date. | It is never real-time; saying so avoids false precision. |
 | News | Keep only headlines where the ticker is the subject (title or first sentence), dedupe near-identical stories, keep source, URL and timestamp. Only news from the 24h before the move counts. | Irrelevant or late news is the main cause of wrong "why" answers. |
 | AI | Temperature 0. Prompt contains the numbers and numbered headlines; each driver must cite a headline ID. A rule check after validation rejects drivers that contradict the numbers (e.g. "heavy volume" when volume < 1x, "market-wide" when the index moved < 0.3%). No headline = "no clear news". | Grounding plus a numeric sanity check catches most made-up reasons. |
 | Move type | Chosen by rules (`analysis.ts`, moving to Python), not by the AI, so the badge is reproducible. The AI only writes the words. | Same inputs always give the same label. |
-| Freshness | Every row stores `as_of`; the UI shows "updated X ago" and a stale warning after 72h. Sentry alerts when the newest data is older than expected. | Old data shown as new is worse than no data. |
+| Freshness | Every row stores `as_of`; the UI shows "updated X ago" and a stale warning after 100h (a long weekend is 96h). `/status` shows late data and past problems. | Old data shown as new is worse than no data. |
 | Feedback | "Report a wrong explanation" writes to a Supabase table; reports are reviewed weekly with 20 random spot-checks, and the accuracy rate is tracked. | Measures whether the rules above work. |
 
 ## Security
@@ -191,7 +238,7 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 
 ```
 apps/web/            Next.js + TypeScript + Tailwind (web app)
-pipeline/            Python package: schemas, change detection, batching (+ fetchers, AI in Phase 2)
+pipeline/            Python package: sources, jobs (run.py), rules, AI writer and fact check
 supabase/migrations/ SQL schema, applied in filename order
 supabase/ci/         CI-only stub so migrations can be tested on plain Postgres
 docs/                This file

@@ -25,6 +25,8 @@ export interface StockViewLabels {
   whyTitle: string;
   whyHint: string;
   markersHint: string;
+  chartRange: string;
+  chartRanges: string[];
   proLock: string;
   proHref: string;
   mode: ModeLabels;
@@ -57,7 +59,7 @@ export function StockView({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-      <PriceChart candles={candles} events={events} selected={selected} onSelect={select} intl={intl} hint={labels.markersHint} />
+      <PriceChart candles={candles} events={events} selected={selected} onSelect={select} intl={intl} hint={labels.markersHint} rangeLabel={labels.chartRange} rangeNames={labels.chartRanges} />
 
       <section className="flex min-h-0 flex-col rounded-3xl border border-border bg-panel">
         <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">

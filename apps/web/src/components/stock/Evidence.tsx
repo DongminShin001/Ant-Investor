@@ -26,6 +26,7 @@ export function Evidence({
   time,
   dict,
   intl,
+  pending = false,
   defaultOpen = false,
 }: {
   kind: MoveKind;
@@ -35,6 +36,8 @@ export function Evidence({
   time: string;
   dict: Dictionary;
   intl: string;
+  /** No explanation has been published for this day yet, which is not the same as no news. */
+  pending?: boolean;
   defaultOpen?: boolean;
 }) {
   const e = dict.stock.evidence;
@@ -67,7 +70,7 @@ export function Evidence({
               </div>
             </div>
           ) : (
-            <p className="mt-1 text-muted">{e.noNews}</p>
+            <p className="mt-1 text-muted">{pending ? dict.stock.whyPending : e.noNews}</p>
           )}
         </div>
 
