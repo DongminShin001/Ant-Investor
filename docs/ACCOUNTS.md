@@ -8,10 +8,12 @@ year card work on each device. Nothing here costs money at the start (checked 20
 1. Create a project at [supabase.com](https://supabase.com), region East US.
 2. Apply `supabase/migrations/` (`supabase db push`).
 3. **Authentication > Emails:** paste `supabase/templates/code.html` into both "Confirm sign up"
-   and "Magic link or OTP". Without this, people get a link instead of the 6-digit code.
+   and "Magic link or OTP". Without this, people get a link instead of the code. In the email
+   provider settings set the code length to 6; some new projects start with 8, which also works.
+   Then turn off writing Auth audit logs to the database: they hold email addresses.
 4. Copy the project URL and the publishable key (`sb_publishable_...`) into Vercel as
    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never the secret key.
-5. Set `NEXT_PUBLIC_CONTACT_EMAIL` for the privacy page, then redeploy.
+5. Set `NEXT_PUBLIC_CONTACT_EMAIL` for the privacy page and the terms, then redeploy.
 
 Supabase's own mail sender only reaches your team, 2 emails an hour. Real visitors can sign in
 only after step 2.
@@ -35,6 +37,17 @@ The email goes out on weekday mornings, once per market day per person. It sends
 there is no fresh, published explanation. At more than 80 readers it stops at 80 and the job
 fails, so you notice: that is the moment for Resend's paid plan (`MAIL_DAILY_LIMIT`).
 
+## Terms of Service
+
+`/terms` is a draft in English and Korean. It says so at the top, stays out of search engines, and
+nobody is asked to agree to it yet. To put it in effect, after reading it (best with a lawyer):
+
+1. Vercel: `TERMS_OWNER` (your legal or business name), `TERMS_STATE` (the state whose law applies)
+   and `TERMS_EFFECTIVE` (first day, like `2027-01-31`), plus `NEXT_PUBLIC_CONTACT_EMAIL` from step 1.
+2. Redeploy. The draft note goes away and the sign-in form asks people to agree.
+
+Do this before real people sign up. The words are in `apps/web/src/i18n/dictionaries/terms.{en,ko}.ts`.
+
 ## What is stored, and who can read it
 
 | Table | What | Who can read it |
@@ -50,7 +63,8 @@ fails, so you notice: that is the moment for Resend's paid plan (`MAIL_DAILY_LIM
   on every pull request.
 - Whoever holds the Supabase dashboard login or secret key can read everything, so turn on
   two-step sign-in there. The privacy page says so in plain words.
-- "Delete my account" removes every row above right away.
+- "Delete my account" removes every row above and the person's login history right away.
+- Ending a friendship also changes your invite link, so the old one cannot be used to come back.
 - Notes hold up to 5,000 characters, and lists show a short preview.
 - A note is saved on the device first and synced after. If two devices change the same note,
   the newest change wins.

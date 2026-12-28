@@ -34,7 +34,7 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter
 from .content_map import MAP_PATH
 from .content_models import DayText, HeadlineSource, StockMoveType, StockWhy, TickerInfo
 from .market_calendar import NEW_YORK, previous_open
-from .store import MemoryStore, Store, SupabaseStore
+from .store import MemoryStore, Store, SupabaseStore, shows_prices
 
 log = logging.getLogger(__name__)
 Lang = Literal["en", "ko"]
@@ -120,11 +120,6 @@ class Email:
 def day_text(store: Store, key: str, lang: Lang) -> DayText | None:
     raw = store.get(key, "", lang)
     return DayText.model_validate(raw) if raw else None
-
-
-def shows_prices() -> bool:
-    """The site's own switch, off unless it says "on": never email a price the site hides."""
-    return os.environ.get("SHOW_PRICES", "").strip() == "on"
 
 
 def load_issue(store: Store, lang: Lang, *, prices: bool) -> Issue | None:

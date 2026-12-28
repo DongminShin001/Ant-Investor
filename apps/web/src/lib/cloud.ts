@@ -151,8 +151,9 @@ function clearDevice() {
 export async function signOut(): Promise<boolean> {
   if (!(await syncNow())) return false;
   const db = await client();
-  await db.auth.signOut({ scope: "local" });
+  // First, because signing out waits for the network: closing the tab then must leave nothing behind.
   clearDevice();
+  await db.auth.signOut({ scope: "local" });
   return true;
 }
 
@@ -160,8 +161,8 @@ export async function deleteAccount(): Promise<boolean> {
   try {
     const db = await client();
     ok(await db.rpc("delete_my_account"));
-    await db.auth.signOut({ scope: "local" });
     clearDevice();
+    await db.auth.signOut({ scope: "local" });
     update({ status: "out", userId: null, email: null, sync: "idle" });
     return true;
   } catch {
@@ -275,7 +276,9 @@ async function syncDays(db: SupabaseClient, userId: string) {
   const there = new Set(rows.map((r) => String(r.day)));
   const mine = daysStore.get();
   apply(() => daysStore.set(cleanDays([...mine, ...there])));
-  const push = mine.filter((d) => !there.has(d) && d >= oldest).map((day) => ({ day }));
+  // A day from a device whose clock was ahead would be refused, and block every later sync.
+  const newest = addDays(new Date().toISOString().slice(0, 10), 1);
+  const push = mine.filter((d) => !there.has(d) && d >= oldest && d <= newest).map((day) => ({ day }));
   if (push.length) ok(await db.from("activity_days").upsert(push, { onConflict: "user_id,day", ignoreDuplicates: true }));
 }
 

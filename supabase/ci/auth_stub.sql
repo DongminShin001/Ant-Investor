@@ -3,6 +3,7 @@
 -- Never run this against a real Supabase project.
 create schema if not exists auth;
 create table if not exists auth.users (id uuid primary key, email varchar(255));
+create table if not exists auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json);
 create or replace function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 do $$ begin

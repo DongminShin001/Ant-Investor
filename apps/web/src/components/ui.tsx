@@ -101,5 +101,5 @@ export function StepScale({ steps, active, marker, label }: { steps: string[]; a
 
 /** Big two-digit index number used in "01 02 03" lists. */
 export function StepNum({ n, strong = false }: { n: number; strong?: boolean }) {
-  return <span className={`num text-2xl font-bold ${strong ? "text-foreground" : "text-ghost"}`}>{String(n).padStart(2, "0")}</span>;
+  return <span className={`num text-2xl font-bold ${strong ? "text-foreground" : "text-faint"}`}>{String(n).padStart(2, "0")}</span>;
 }

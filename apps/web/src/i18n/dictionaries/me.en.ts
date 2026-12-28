@@ -163,10 +163,11 @@ export const me = {
     email: "Email",
     emailPlaceholder: "you@example.com",
     age: "I'm 13 or older and I've read the",
+    ageTerms: "I'm 13 or older, I agree to the terms, and I've read the privacy page. Read them here:",
     privacy: "privacy page",
     send: "Email me a code",
-    codeSent: "We sent a 6-digit code to {email}.",
-    code: "6-digit code",
+    codeSent: "We sent a code to {email}.",
+    code: "Code from the email",
     verify: "Sign in",
     otherEmail: "Use another email",
     noPassword: "No password to remember.",
@@ -213,9 +214,16 @@ export const me = {
   privacy: {
     title: "Privacy",
     updated: "Last updated December 28, 2026",
-    intro: "In plain words: your diary is yours. We don't sell your data and we don't show it to anyone.",
+    intro: "In plain words: your diary is yours. We don't sell your data, and other people on the site can't read your diary.",
     sections: [
       { h: "Without an account", p: ["Your diary, rules, stocks, streak and settings stay in your browser. We never receive them."] },
+      {
+        h: "When you open a page",
+        p: [
+          "Like every website, the companies that run our servers receive your internet (IP) address, browser type and the page you asked for. This keeps the site working and stops abuse.",
+          "We use no advertising or tracking cookies. One cookie remembers your language. We don't follow you across other sites, and don't let others do it here, so a \"do not track\" signal changes nothing.",
+        ],
+      },
       {
         h: "If you report an explanation",
         p: ["When you tell us an explanation looks wrong, we store the stock, the day, your language, the reason you picked, your note and a random number your browser made, so one browser counts once. It isn't linked to your name or account."],
@@ -237,7 +245,7 @@ export const me = {
       },
       {
         h: "Companies that help us run this",
-        p: ["Vercel shows the website, Supabase stores accounts, and Resend delivers email. They handle the data only to do that job."],
+        p: ["Vercel shows the website, Supabase stores accounts and reports, Resend delivers email, and GitHub runs the job that sends the morning email. They handle the data only to do that job."],
       },
       { h: "What we don't do", p: ["We don't sell or share personal data for ads, and we don't use your diary to train AI."] },
       {

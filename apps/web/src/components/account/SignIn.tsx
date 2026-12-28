@@ -7,8 +7,8 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { sendCode, verifyCode, type CodeError } from "@/lib/cloud";
 import { INPUT, PRIMARY, TEXT_BUTTON } from "./controls";
 
-/** Sign in or sign up: the same two steps, an email address and the code we send there. */
-export function SignIn({ locale, t }: { locale: string; t: Dictionary["me"]["account"] }) {
+/** Sign in or sign up: the same two steps, an email address and the code we send there. `terms` is the link text once the terms are in effect. */
+export function SignIn({ locale, t, terms }: { locale: string; t: Dictionary["me"]["account"]; terms: string | null }) {
   const id = useId();
   const [email, setEmail] = useState("");
   const [age, setAge] = useState(false);
@@ -53,7 +53,15 @@ export function SignIn({ locale, t }: { locale: string; t: Dictionary["me"]["acc
           <div className="flex items-start gap-2.5 text-sm leading-relaxed">
             <input id={`${id}-age`} type="checkbox" required checked={age} onChange={(e) => setAge(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent-bg)]" />
             <span>
-              <label htmlFor={`${id}-age`}>{t.age}</label>{" "}
+              <label htmlFor={`${id}-age`}>{terms ? t.ageTerms : t.age}</label>{" "}
+              {terms && (
+                <>
+                  <Link href={`/${locale}/terms`} className="font-bold underline underline-offset-2">
+                    {terms}
+                  </Link>
+                  {" · "}
+                </>
+              )}
               <Link href={`/${locale}/privacy`} className="font-bold underline underline-offset-2">
                 {t.privacy}
               </Link>
@@ -76,8 +84,8 @@ export function SignIn({ locale, t }: { locale: string; t: Dictionary["me"]["acc
             autoFocus
             inputMode="numeric"
             autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
+            pattern="[0-9]{6,10}" // the length is a Supabase setting, 6 to 10
+            maxLength={10}
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
             className={`${INPUT} num text-center text-2xl font-bold tracking-[0.4em]`}

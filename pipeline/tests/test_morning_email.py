@@ -22,9 +22,8 @@ from ant_pipeline.morning_email import (
     pick,
     render,
     send_all,
-    shows_prices,
 )
-from ant_pipeline.store import MemoryStore
+from ant_pipeline.store import MemoryStore, shows_prices
 
 FIXTURE = Path(__file__).parent / "fixtures/sample_content.json"
 SITE = "https://ant.example"

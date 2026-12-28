@@ -13,6 +13,7 @@ export default async function SearchPage() {
   const tickers = await getContent("tickers");
   return (
     <div className="mx-auto min-h-[60vh] w-full max-w-2xl px-4 py-6">
+      <h1 className="sr-only">{dict.nav.search}</h1>
       <SearchBox
         autoFocus
         items={(tickers ?? []).map(({ ticker, name }) => ({ ticker, name }))}
