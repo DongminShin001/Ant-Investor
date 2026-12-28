@@ -5,7 +5,8 @@
 /* "Calm weather report" design.
    Themes: no data-theme = follow the device (light or dark).
    <html data-theme="light|dark|warm"> forces one.
-   Up/down: Korean shows rises in red, English in green; <html data-updown="red|green"> overrides.
+   Up/down: US convention (green up, red down) in every language; <html data-updown="red"> flips to red up, blue down.
+   Warnings use the fixed "alert" colors, never up/down: green must not mean "watch out".
    The canvas chart reads these variables at runtime (src/lib/chart-colors.ts), so keep them as #rrggbb.
    All text colors meet WCAG AA (4.5:1) on their panel color.
    "ink" is the dark card used for the banner, the Pro card and the storm banner. */
@@ -121,22 +122,14 @@ html[data-theme="warm"] {
   color-scheme: dark;
 }
 
-/* Up/down convention: green-up by default, red-up for Korean, user override last. */
+/* Up/down convention: green up, red down, unless the reader picks red up in Settings. */
 :root {
   --up: var(--green);
   --down: var(--red);
 }
-html[lang="ko"] {
-  --up: var(--red);
-  --down: var(--blue);
-}
 html[data-updown="red"] {
   --up: var(--red);
   --down: var(--blue);
-}
-html[data-updown="green"] {
-  --up: var(--green);
-  --down: var(--red);
 }
 
 @theme inline {
@@ -196,11 +189,30 @@ p {
 .text-alert {
   color: var(--red);
 }
+.bg-alert {
+  background: var(--red);
+}
 .bg-alert-soft {
   background: color-mix(in srgb, var(--red) 12%, transparent);
 }
 .bg-down-soft {
   background: color-mix(in srgb, var(--down) 12%, transparent);
+}
+
+/* Small phones, or a phone browser with its toolbars showing: tighten so nothing needs scrolling. */
+@custom-variant short (@media (max-width: 767px) and (max-height: 760px));
+
+/* A new quiz question slides in from the right. */
+@media (prefers-reduced-motion: no-preference) {
+  .quiz-in {
+    animation: quiz-in 180ms ease-out;
+  }
+}
+@keyframes quiz-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
 }
 
 /* Hide scrollbars on horizontal chip rows. */

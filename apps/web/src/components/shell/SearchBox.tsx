@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { matchesStock } from "@/lib/universe";
 
 export interface SearchItem {
   ticker: string;
@@ -36,10 +37,8 @@ export function SearchBox({
   const [open, setOpen] = useState(autoFocus);
   const [active, setActive] = useState(0);
 
-  const query = q.trim().toLowerCase();
-  const results = query
-    ? items.filter((i) => i.ticker.toLowerCase().includes(query) || i.name.toLowerCase().includes(query))
-    : items;
+  const query = q.trim();
+  const results = query ? items.filter((i) => matchesStock(i, query)) : items;
   const go = (t: string) => {
     setOpen(false);
     setQ("");
