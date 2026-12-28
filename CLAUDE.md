@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ant Investor explains in plain words why a stock went up or down today (Easy = one sentence, Advanced = paragraph + drivers), plus a macro panel (Ant Mood Meter, indicators, econ calendar). Full design: `docs/ARCHITECTURE.md`.
 
+**Market:** a US service. English is the default and source language with Korean alongside; dollars, US indices and US conventions in both.
+
 ## Scope rule
 
 `ROADMAP.md` is the agreed scope: **only build what is on it.** Any change to scope must edit `ROADMAP.md` in the same PR and add a dated line to its change log with the reason. Check which phase an item belongs to before starting work (Phase 1 is done; Phase 2 pipeline is next).
@@ -18,12 +20,12 @@ npm install
 npm run dev          # http://localhost:3000
 npm run lint
 npm run typecheck    # next typegen && tsc --noEmit
-npm test             # node --test on src/**/*.test.ts (pure logic only)
+npm test             # node --test on *.test.ts and *.test.mjs in src (pure logic only)
 npm run sample:check # sample content still matches the pipeline's test fixture
 npm run build
 ```
 
-Tests import with the `.ts` ending because Node runs them directly.
+Test files import with the `.ts` ending because Node runs them directly.
 
 Pipeline (`pipeline`, Python 3.12+):
 
@@ -55,10 +57,14 @@ Web structure:
 - **Content that changes over time:** `src/content/map.json` lists every piece (where it shows, `madeBy` data / rules / ai, how often). Pages read pieces with `getContent()` from `@/content`, never from the sample files (ESLint blocks it). To add a piece, add it to `map.json`, `src/content/types.ts`, the sample and `pipeline/ant_pipeline/content_models.py`, then run `npm run sample:export`; the type check and pipeline tests fail if they disagree. The pipeline reads the same file through `ant_pipeline/content_map.py`. Text that changes from day to day never goes in the dictionaries; only `ai` pieces may be written by the AI, and those are words only.
 - **Sample or live:** `DATA_MODE` (`src/content/mode.ts`) picks the store: `sample` (default, with the banner) or `live` (Supabase table `site_content`). `getContent()` returns null when a piece was never published; show `<NotReady>`, never sample data. Quizzes, buttons and explanations are fixed content and the same in both.
 - **i18n:** every route lives under `app/[lang]/` (that folder holds the root layout). `src/proxy.ts` redirects un-prefixed URLs using the `ant-lang` cookie, then `Accept-Language`. UI strings live in `src/i18n/dictionaries/{en,ko}.ts` (zh/hi were removed until a native speaker can review them); `en.ts` is the source and its `Dictionary` type forces the others to have the same keys. Server components get strings via `getI18n()` (uses `next/root-params`); client components receive only the strings they need as props. Format numbers and dates with `src/lib/format.ts` (Intl, locale-aware). Never translate at runtime.
-- **Themes:** CSS variables in `src/app/globals.css`, switched by `data-theme` (no attribute = follow the device's light/dark; `light` / `dark` / `warm` override) and `data-updown` on `<html>`. Up/down colors default by language (red-up for ko, green-up for en). `ThemeScript` applies saved choices before paint. The canvas chart (TradingView Lightweight Charts, attribution required) reads the same variables via `src/lib/chart-colors.ts` and rebuilds on change. Use the Tailwind tokens (`text-up`, `bg-panel`, ...), never hard-coded colors.
+- **Themes:** CSS variables in `src/app/globals.css`, switched by `data-theme` (no attribute = follow the device's light/dark; `light` / `dark` / `warm` override) and `data-updown` on `<html>`. Up/down colors follow the US convention in every language (green up, red down); Settings can flip them to red up, blue down. Warnings use the `alert` colors, never up/down. `ThemeScript` applies saved choices before paint. The canvas chart (TradingView Lightweight Charts, attribution required) reads the same variables via `src/lib/chart-colors.ts` and rebuilds on change. Use the Tailwind tokens (`text-up`, `bg-panel`, ...), never hard-coded colors.
 - **Icons:** lucide-react only; no emoji in the UI. Shared badges (weather, move kind, value) live in `src/components/Badges.tsx`.
 - **My index:** the user's own equal-weight basket, stored in localStorage (`src/lib/my-index.ts`, free limit 5) until sign-in; return and DCA math in `src/lib/index-math.ts`.
 - **Diary, streak, recap, account:** strings in `src/i18n/dictionaries/me.{en,ko}.ts` (`dict.me`). Everything is stored on the device first (`src/lib/diary.ts`, `streak.ts`); `src/lib/cloud.ts` syncs it after sign-in (newest version of a note wins, deletes leave an empty marker). Pure logic with tests: `diary-model.ts`, `market-days.ts`. `lib/journal.ts` ("why I bought") is a view of the diary. Put `<MarkToday />` on, or call `markToday()` from, anything that should count for the streak; never count trades. Diary text is shown exactly as written, never translated or sent to an AI. If what we store changes, update `/privacy` and `docs/ACCOUNTS.md` too.
+- **Play:** quiz scoring is pure code in `src/lib/play.ts`, words in `dict.play`, last answers in localStorage (`src/lib/play-store.ts`). For fun only: describe habits, never suggest what to buy, and don't call the type test "MBTI" as a product name (trademark).
+- **Today's why?** (`/play/why`, `/play/why/[n]`): one real past price move a day. Questions are in `src/content/why-quiz.json`, rules in `src/lib/why.ts` (no imports, so Node tests and `shorts/` load it directly). Real events only: every question needs a news source you have read that states the closing move and the reason, and wrong answers must be false but harmless. The day changes at midnight New York time; only the asked question is sent to the browser. The list starts over after the last question, so only add at the end. English and Korean sit side by side in that one file and `npm test` fails if either is missing; it is fixed content, the same with sample or live data. Shared text shows squares, never the answer.
+- **Ant match** (`/play/match/[code]?ant=`): the friend's result travels in the link; nothing is stored on a server.
+- **Shorts:** `shorts/make-short.mjs` turns a question into a 30-second MP4 plus a title and description (needs `npm ci` in `apps/web` for the fonts, Playwright and ffmpeg; `--check` only tests that the words fit). All its words are in `shorts/text.json`. `shorts/cards.mjs` draws the link pictures in `apps/web/public/share`. The "Make a short" workflow runs it by hand on GitHub; nothing is uploaded to YouTube.
 - **Analysis:** `src/lib/analysis.ts` holds the rule-based "big picture" (trend-as-weather), "move check-up", value check and company health logic. It is meant to move into the Python pipeline in Phase 2; keep it pure and descriptive (no buy/sell wording).
 - **Layout:** mobile-first with a bottom tab bar below `md` (mirrors the planned Expo app), top nav above.
 

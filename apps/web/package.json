@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --test \"src/**/*.test.ts\" \"src/**/*.test.mjs\"",
     "sample:export": "node scripts/export-sample.mjs",
     "sample:check": "node scripts/export-sample.mjs --check"
   },

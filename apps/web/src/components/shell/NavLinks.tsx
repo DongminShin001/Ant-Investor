@@ -1,10 +1,10 @@
 "use client";
 
-import { GraduationCap, Home, PieChart, Settings, type LucideIcon } from "lucide-react";
+import { Gamepad2, GraduationCap, Home, PieChart, Settings, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const ICONS = { home: Home, index: PieChart, learn: GraduationCap, settings: Settings } satisfies Record<string, LucideIcon>;
+const ICONS = { home: Home, index: PieChart, learn: GraduationCap, play: Gamepad2, settings: Settings } satisfies Record<string, LucideIcon>;
 
 export interface NavItem {
   href: string;
@@ -21,7 +21,7 @@ function isActive(pathname: string, href: string) {
 export function TopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <nav className="hidden items-center gap-1 text-[15px] md:flex">
+    <nav className="hidden items-center text-[15px] md:flex lg:gap-1">
       {items.map((it) => {
         const active = isActive(pathname, it.href);
         return (
@@ -29,7 +29,7 @@ export function TopNav({ items }: { items: NavItem[] }) {
             key={it.href}
             href={it.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-full px-3.5 py-2.5 transition ${
+            className={`whitespace-nowrap rounded-full px-2 py-2.5 transition lg:px-2.5 xl:px-3.5 ${
               active ? "bg-ink font-bold text-on-ink" : "font-medium text-muted hover:bg-panel-2 hover:text-foreground"
             }`}
           >
@@ -46,7 +46,7 @@ export function BottomTabs({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {items.map((it) => {
           const active = isActive(pathname, it.href);
           const Icon = ICONS[it.icon];

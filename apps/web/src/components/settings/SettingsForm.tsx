@@ -7,7 +7,7 @@ import { THEME_KEY, UPDOWN_KEY } from "../shell/ThemeScript";
 import { rememberLocale, switchLocalePath } from "../shell/LanguageSwitcher";
 
 type Theme = "system" | "light" | "dark" | "warm";
-type UpDown = "auto" | "red" | "green";
+type UpDown = "green" | "red";
 
 const SWATCH: Record<Theme, [string, string, string]> = {
   system: ["#f3f5f7", "#0e1116", "#f2b705"],
@@ -61,7 +61,7 @@ export function SettingsForm({ locale, labels }: { locale: Locale; labels: Setti
   const router = useRouter();
   const pathname = usePathname();
   const theme = useHtmlAttr<Theme>("data-theme", "system");
-  const updown = useHtmlAttr<UpDown>("data-updown", "auto");
+  const updown = useHtmlAttr<UpDown>("data-updown", "green");
 
   const pickTheme = (t: Theme) => {
     setHtmlAttr("data-theme", t === "system" ? null : t);
@@ -69,8 +69,8 @@ export function SettingsForm({ locale, labels }: { locale: Locale; labels: Setti
   };
 
   const pickUpdown = (u: UpDown) => {
-    setHtmlAttr("data-updown", u === "auto" ? null : u);
-    save(UPDOWN_KEY, u === "auto" ? null : u);
+    setHtmlAttr("data-updown", u === "green" ? null : u);
+    save(UPDOWN_KEY, u === "green" ? null : u);
   };
 
   const option = (active: boolean) =>
@@ -97,11 +97,11 @@ export function SettingsForm({ locale, labels }: { locale: Locale; labels: Setti
       <fieldset>
         <legend className="mb-1 text-sm font-semibold">{labels.colors}</legend>
         <p className="mb-3 text-xs text-muted">{labels.colorsHint}</p>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {(["auto", "red", "green"] as const).map((u) => (
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(["green", "red"] as const).map((u) => (
             <button key={u} onClick={() => pickUpdown(u)} className={option(updown === u)} aria-pressed={updown === u}>
               <span className="mr-2 inline-flex gap-0.5 align-middle" aria-hidden>
-                {(u === "red" ? ["#c42b25", "#2160c4"] : u === "green" ? ["#067a67", "#c42b25"] : ["#9aa3b5", "#9aa3b5"]).map((c, i) => (
+                {(u === "red" ? ["#c42b25", "#2160c4"] : ["#067a67", "#c42b25"]).map((c, i) => (
                   <span key={i} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />
                 ))}
               </span>

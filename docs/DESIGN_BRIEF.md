@@ -64,10 +64,9 @@ without an explanation one tap away.
 - **What gets translated:** fixed UI text (buttons, labels) lives in translation
   files. Live content (AI explanations, news) is written by the pipeline in each
   language. Numbers and dates are formatted per locale automatically.
-- **Up/down colors depend on the market culture:**
-  - Korean: **red = up, blue = down**
-  - English: **green = up, red = down**
-  - User can override in Settings. Never encode meaning by color alone: always
+- **Up/down colors follow the US convention in both languages:** green = up, red = down.
+  - The user can switch to red = up, blue = down in Settings.
+  - Warnings have their own `alert` color. Never encode meaning by color alone: always
     pair with ▲/▼ and a sign (+/−).
 - **Themes:** Match device (default: light or dark from the OS), Light, Dark, Ant hill (warm dark).
 
@@ -163,7 +162,7 @@ profit-taking. Future: short lessons, "what to do when your stock drops 10%"-sty
 guides (education only, no advice).
 
 ### 5.5 Settings
-Theme (3 swatches), up/down colors (Auto by language / Red up / Green up),
+Theme (3 swatches), up/down colors (Green up / Red up),
 language. Saved on device now, synced to account after sign-in.
 
 ### 5.6 Coming screens (design ahead)
