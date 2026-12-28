@@ -21,6 +21,7 @@ npm run dev          # http://localhost:3000
 npm run lint
 npm run typecheck    # next typegen && tsc --noEmit
 npm test             # node --test, files named *.test.mjs next to the code
+npm run sample:check # sample content still matches the pipeline's test fixture
 npm run build
 ```
 
@@ -42,13 +43,17 @@ Database: migrations in `supabase/migrations/*.sql` are applied in filename orde
 
 Core rule: **users never trigger AI or data-provider calls.** A scheduled GitHub Actions cron does all fetching and AI summarization and saves results; every visitor reads the same cached snapshot. Don't add code paths where a page request calls an LLM, a market-data API, or writes to the DB.
 
-Pipeline flow: fetch (yfinance, Finnhub, FRED, own "Ant Mood Meter" score — never call it "Fear & Greed", that's CNN's brand) → `change_detection.needs_refresh` (re-analyze only on ≥2% move, ≥2x volume, new news, or >24h stale; otherwise reuse last summary) → `batching.chunk` into ~20 tickers, processed inside the cron job with retries (no queue service) → one Gemini Flash call per batch with the fetched headlines in the prompt, Groq fallback → validate against `schemas.py`, including grounding (every driver cites a fetched headline; no matching news means "no clear news", not a guess) → write Supabase Postgres (history + latest). Failed batches are logged/alerted and keep the last good summary. Redis/QStash were deliberately dropped (see the ROADMAP change log); don't reintroduce them outside Phase 6.
+Pipeline flow (`ant_pipeline/run.py`, scheduled by `.github/workflows/update-data.yml` once a day after the US close plus two retries, off until the repo variable `LIVE_JOBS` is `on`): fetch prices (Twelve Data), headlines (GDELT) and economic numbers (FRED) for the stocks in `coverage.py` → refuse wrong-day or unbelievable prices → `signals.py` (weather, move type) → save each stock's pieces together → `explain.py` writes and fact-checks in batches (no matching news means "no clear news", not a guess) → save `dataStatus`, shown on `/status`. Each part fails alone, keeps its last good data, and only failed parts are retried. News that could not be read is `None`, never "no news". Our mood score is the "Ant Mood Meter", never "Fear & Greed" (CNN's brand). Redis/QStash were deliberately dropped (see the ROADMAP change log); don't reintroduce them outside Phase 6.
 
-yfinance is prototype-only (its terms forbid commercial use); it must be replaced by FMP/Polygon before ads launch in Phase 4, so keep fetchers behind a small interface.
+Data licences: the public may only see Twelve Data prices, or anything calculated from them, on its paid Venture plan; the free plan is for private testing. Don't add yfinance, Finnhub or FMP to the public site. See "Data sources and licences" in `docs/ARCHITECTURE.md`. Keep providers behind the interfaces in `ant_pipeline/sources/`.
 
-Web: Next.js on Vercel reads from Supabase into cached pages that refresh every few minutes, so the DB is hit once per refresh, not per visitor. Every card shows "updated X min ago". Easy/Advanced toggle is client-side only (both versions come from the same AI call). Currently all pages use seeded, deterministic sample data from `src/lib/sample-data.ts` and a site-wide "sample data" banner; keep the banner until real data is wired.
+Web: Next.js on Vercel reads from Supabase into cached pages that refresh every few minutes, so the DB is hit once per refresh, not per visitor. Every card shows "updated X min ago". Easy/Advanced toggle is client-side only (both versions come from the same AI call). The live site still runs in sample mode: seeded, deterministic data from `src/content/sample/` and a site-wide "sample data" banner. The banner must show whenever sample data does.
 
 Web structure:
+- **Where text lives:** never type words into a component (ESLint fails). Fixed text goes in both dictionaries; changing text is a piece in `map.json`, saved with `make_word_rows` so English and Korean update together or not at all. See "Where text lives" in `docs/ARCHITECTURE.md`.
+- **Same rules twice:** weather and move type are in `src/lib/analysis.ts` (sample data) and `pipeline/ant_pipeline/signals.py` (real data). Change both together, then run `npm run sample:export`; a pipeline test compares their answers.
+- **Content that changes over time:** `src/content/map.json` lists every piece (where it shows, `madeBy` data / rules / ai, how often). Pages read pieces with `getContent()` from `@/content`, never from the sample files (ESLint blocks it). To add a piece, add it to `map.json`, `src/content/types.ts`, the sample and `pipeline/ant_pipeline/content_models.py`, then run `npm run sample:export`; the type check and pipeline tests fail if they disagree. The pipeline reads the same file through `ant_pipeline/content_map.py`. Text that changes from day to day never goes in the dictionaries; only `ai` pieces may be written by the AI, and those are words only.
+- **Sample or live:** `DATA_MODE` (`src/content/mode.ts`) picks the store: `sample` (default, with the banner) or `live` (Supabase table `site_content`). `getContent()` returns null when a piece was never published; show `<NotReady>`, never sample data. Quizzes, buttons and explanations are fixed content and the same in both.
 - **i18n:** every route lives under `app/[lang]/` (that folder holds the root layout). `src/proxy.ts` redirects un-prefixed URLs using the `ant-lang` cookie, then `Accept-Language`. UI strings live in `src/i18n/dictionaries/{en,ko}.ts` (zh/hi were removed until a native speaker can review them); `en.ts` is the source and its `Dictionary` type forces the others to have the same keys. Server components get strings via `getI18n()` (uses `next/root-params`); client components receive only the strings they need as props. Format numbers and dates with `src/lib/format.ts` (Intl, locale-aware). Never translate at runtime.
 - **Themes:** CSS variables in `src/app/globals.css`, switched by `data-theme` (no attribute = follow the device's light/dark; `light` / `dark` / `warm` override) and `data-updown` on `<html>`. Up/down colors follow the US convention in every language (green up, red down); Settings can flip them to red up, blue down. Warnings use the `alert` colors, never up/down. `ThemeScript` applies saved choices before paint. The canvas chart (TradingView Lightweight Charts, attribution required) reads the same variables via `src/lib/chart-colors.ts` and rebuilds on change. Use the Tailwind tokens (`text-up`, `bg-panel`, ...), never hard-coded colors.
 - **Icons:** lucide-react only; no emoji in the UI. Shared badges (weather, move kind, value) live in `src/components/Badges.tsx`.
@@ -62,7 +67,9 @@ Web structure:
 
 Cross-boundary contract: `StockSummary` in `pipeline/ant_pipeline/schemas.py` mirrors `apps/web/src/lib/types.ts` — **keep them in sync** when changing either (web uses camelCase and adds price/name/updatedAt fields). Pydantic models are strict (`extra="forbid"`); AI output that fails validation must be retried, then logged and alerted, never saved.
 
-Security model: pipeline writes with the Supabase `service_role` key (server only); web uses the `anon` key with RLS (market tables read-only, user tables owner-only). Env var list is in `.env.example`.
+AI text is published only through `ant_pipeline/explain.py`: write, rule check, second-AI check (`fact_check.py`, always a different company than the writer), then save both languages. Never save AI text another way. `python -m ant_pipeline.check_eval` tries the check on known true and made-up texts (needs both AI keys); run it before changing a prompt or model.
+
+Security model: pipeline writes with the Supabase secret key (server only); web reads with the publishable key, server-side, with RLS (market tables read-only, user tables owner-only). Env var list is in `.env.example`.
 
 ## Next.js version
 

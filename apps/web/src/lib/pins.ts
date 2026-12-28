@@ -2,7 +2,7 @@
 
 // Which "big numbers to know" show on the home page (up to 4). Saved on this device.
 import { createLocalStore } from "./local-store";
-import { DEFAULT_PINS, MAX_PINS, NUMBER_KEYS, type NumberKey } from "./market-sample";
+import { DEFAULT_PINS, MAX_PINS, NUMBER_KEYS, type NumberKey } from "./numbers";
 
 const isKey = (v: unknown): v is NumberKey => typeof v === "string" && (NUMBER_KEYS as readonly string[]).includes(v);
 

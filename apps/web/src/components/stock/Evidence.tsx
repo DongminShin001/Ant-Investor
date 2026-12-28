@@ -3,6 +3,8 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmt } from "@/i18n/config";
 import type { Check, MoveKind } from "@/lib/analysis";
 import { fmtDay, fmtNum, fmtSignedPct } from "@/lib/format";
+import type { MoveEvent } from "@/lib/types";
+import { IS_SAMPLE } from "@/content/mode";
 import { valueText } from "./Checkup";
 
 function decisionText(kind: MoveKind, checks: Check[], dict: Dictionary, intl: string) {
@@ -20,17 +22,22 @@ export function Evidence({
   kind,
   checks,
   headline,
+  source,
   time,
   dict,
   intl,
+  pending = false,
   defaultOpen = false,
 }: {
   kind: MoveKind;
   checks: Check[];
   headline: string | null;
+  source: MoveEvent["headlineSource"];
   time: string;
   dict: Dictionary;
   intl: string;
+  /** No explanation has been published for this day yet, which is not the same as no news. */
+  pending?: boolean;
   defaultOpen?: boolean;
 }) {
   const e = dict.stock.evidence;
@@ -49,12 +56,21 @@ export function Evidence({
               <div>
                 <p className="font-medium">{headline}</p>
                 <p className="mt-0.5 text-xs text-faint">
-                  {dict.common.sampleSource} · {fmtDay(time, intl)}
+                  {source && (
+                    <>
+                      <a href={source.url} className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+                        {source.name}
+                      </a>
+                      {" · "}
+                    </>
+                  )}
+                  {!source && IS_SAMPLE && `${dict.common.sampleSource} · `}
+                  {fmtDay(time, intl)}
                 </p>
               </div>
             </div>
           ) : (
-            <p className="mt-1 text-muted">{e.noNews}</p>
+            <p className="mt-1 text-muted">{pending ? dict.stock.whyPending : e.noNews}</p>
           )}
         </div>
 

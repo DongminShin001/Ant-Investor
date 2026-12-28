@@ -18,6 +18,7 @@ export function SearchBox({
   placeholder,
   noResults,
   popular,
+  clear,
   autoFocus = false,
   compact = false,
 }: {
@@ -26,6 +27,7 @@ export function SearchBox({
   placeholder: string;
   noResults: string;
   popular: string;
+  clear: string;
   autoFocus?: boolean;
   compact?: boolean;
 }) {
@@ -71,7 +73,7 @@ export function SearchBox({
           className={`w-full bg-transparent outline-none placeholder:text-faint ${compact ? "h-10 text-sm" : "h-12 text-base"}`}
         />
         {q && (
-          <button onClick={() => setQ("")} aria-label="Clear" className="text-faint hover:text-foreground">
+          <button onClick={() => setQ("")} aria-label={clear} className="text-faint hover:text-foreground">
             <X className="h-4 w-4" />
           </button>
         )}

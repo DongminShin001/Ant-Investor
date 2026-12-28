@@ -23,12 +23,18 @@ investment advice in most countries).
 - [x] **You:** connect the repo to Vercel for preview deploys (root directory `apps/web`)
 
 ## Phase 2: Pipeline
-- [ ] GitHub Actions cron (every 30 min in market hours, hourly or less otherwise)
-- [ ] Fetchers: yfinance (prices, prototype only), Finnhub (news, calendar), FRED (macro), own market mood score ("Ant Mood Meter")
-- [ ] Daily price history (OHLCV candles) per ticker, backfilled for several years, for long-term charts
+- [x] Content map (`apps/web/src/content/map.json`): one list of everything that changes over time, where it shows, who makes it (data, rules or AI) and how often; daily text moved out of the language files (still sample data)
+- [x] One switch, `DATA_MODE`: `sample` (made-up data with a banner) or `live` (real data from Supabase), sharing the same map, data shapes and pages
+- [x] AI writer with a fact check before publishing: our own rules, then a second AI from another company; text that fails is rewritten, then held back and logged
+- [x] GitHub Actions schedule: once after the US close plus two retries for what failed (`update-data.yml`, off until `LIVE_JOBS` is on)
+- [x] Real data jobs for the first 10 US stocks (TSLA, NVDA, AAPL, MSFT, AMZN, GOOGL, META, AVGO, PLTR, AMD): prices (Twelve Data), headlines (GDELT), economic numbers (FRED). Tested without keys only
+- [x] Public data status page (`/status`): last update per job, what is late or missing now, problems in the last 90 days
+- [ ] First run with real keys, compared by hand with another site
+- [ ] Own market mood score ("Ant Mood Meter") and an economic calendar from sources we may show publicly
+- [x] Daily price history (OHLCV candles) per ticker, a bit over three years, for long-term charts
 - [ ] Keep every day's "why it moved" summary as history, so big-move days can be marked on the chart
 - [ ] Change detection wired to real data (only re-analyze movers and new news)
-- [ ] Move check-up signals per big-move day, computed in the pipeline (port `apps/web/src/lib/analysis.ts`): volume vs 20-day average, 200-day trend, RSI, whole-market move, short interest (FINRA / yfinance)
+- [x] Move check-up signals computed in the pipeline (`signals.py`): volume vs 20-day average, 200-day trend, RSI, whole-market move
 - [ ] AI writes each summary in all site languages (en, ko) in the same batch call, stored per language
 - [ ] Batches of ~20 tickers processed in the cron job, each with retries; failed batches logged and alerted, never block the rest
 - [ ] AI: Gemini Flash batched, Groq fallback; Pydantic validation + sanity rules
@@ -43,7 +49,7 @@ investment advice in most countries).
   - [ ] AI at temperature 0, cites headline IDs; a second rule check rejects drivers that contradict the numbers (e.g. "on heavy volume" when volume < 1x)
   - [ ] Weekly human spot-check of 20 random explanations, logged with an accuracy score
 - [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
-- [ ] **You:** create Supabase, Google AI Studio, Groq, Finnhub, FRED, Sentry accounts and add keys to GitHub Secrets
+- [ ] **You:** create Supabase, FRED, Google AI Studio, Groq and Twelve Data (free plan) accounts and add keys to GitHub Secrets
 
 ## Phase 3: Web UI
 - [x] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
@@ -82,7 +88,7 @@ investment advice in most countries).
 - [ ] Disclaimer page and Terms of Service
 
 ## Phase 4: Launch
-- [ ] Switch market data from yfinance to a licensed provider (FMP or Polygon) before ads go live
+- [ ] Buy the price licence before the public sees prices (Twelve Data Venture, from $149/month), or launch without prices first
 - [ ] Domain, Vercel Pro
 - [ ] Google AdSense on the free tier
 - [ ] Morning brief: daily email of "your stocks that moved and why", built from the batch results (no per-user AI calls)
@@ -129,6 +135,17 @@ investment advice in most countries).
   - Added value check and company health; they need fundamentals (FMP) in the pipeline.
   - Added data-accuracy work to Phase 2 so explanations can be trusted before launch.
   - Done: sources & evidence UI, ticker search, design pass (icons, simpler home, states, logo, contrast). Theme now follows the device by default.
+- 2026-12-22: Added the content map to Phase 2, before the first job.
+  - Jobs need one agreed place that says what they may fill in, so updates never mean editing page text by hand, and the AI can only write the pieces marked `ai`.
+  - Added the sample/live switch, so new screens can be built on sample data and real data can be turned on in one place. Live mode never falls back to sample data.
+  - Added a second AI as fact checker: rules catch wrong numbers, but not a believable made-up reason, which is the biggest trust risk.
+- 2026-12-28: Real data jobs and the status page (Dongmin asked for all ideas to be built; ideas 11 and 12).
+  - yfinance, Finnhub and FMP replaced by Twelve Data and GDELT: the first three may not be shown on a public site without a separate deal. FRED stays, but only for series the government or the Fed owns.
+  - One run after the close instead of every 30 minutes: we show closing prices, and it fits the free plan for testing.
+  - Indexes are shown through funds (SPY, QQQ, DIA, IWM) and named as such, because index levels need their own licence.
+  - The licence is needed when the public sees prices, not only when ads start, so the site must stay on sample data or go without prices until then.
+  - Added `/status`, so readers can see when data is late instead of trusting old numbers.
+  - No words inside components: a lint rule enforces the dictionaries, and words are saved in both languages or not at all.
 - 2026-12-16: "Calm weather report" redesign from the Claude Design canvas.
   - Replaced the dark trading-style look with a calm light-first design (dark and Ant hill themes kept). Fonts are now self-hosted from npm, so builds no longer need Google Fonts.
   - Removed the scrolling index tape and the home sparklines: they invite daily chart watching, the opposite of our slogan. The home shows three indices; the rest moved to `/numbers`.

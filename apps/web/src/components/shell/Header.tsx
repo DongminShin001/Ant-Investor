@@ -1,8 +1,9 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
+import { getContent } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { SAMPLE_SEARCH } from "@/lib/sample-data";
 import { Logo } from "../Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { TopNav, type NavItem } from "./NavLinks";
@@ -18,10 +19,11 @@ export function navItems(locale: Locale, dict: Dictionary): NavItem[] {
   ];
 }
 
-export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export async function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const tickers = await getContent("tickers");
   return (
     <header className="sticky top-0 z-20">
-      <div className="bg-ink px-4 py-2 text-center text-xs text-on-ink">{dict.common.sampleBanner}</div>
+      {IS_SAMPLE && <div className="bg-ink px-4 py-2 text-center text-xs text-on-ink">{dict.common.sampleBanner}</div>}
       <div className="border-b border-border bg-panel/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:gap-6 sm:px-8">
           <Link href={`/${locale}`} className="shrink-0" aria-label={dict.meta.title}>
@@ -33,11 +35,12 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             <div className="hidden lg:block">
               <SearchBox
                 compact
-                items={SAMPLE_SEARCH}
+                items={(tickers ?? []).map(({ ticker, name }) => ({ ticker, name }))}
                 locale={locale}
                 placeholder={`${dict.nav.search}…`}
                 noResults={dict.search.noResults}
                 popular={dict.search.popular}
+                clear={dict.search.clear}
               />
             </div>
             <Link
@@ -61,7 +64,7 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   );
 }
 
-export function Footer({ dict }: { dict: Dictionary }) {
+export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
     <footer className="border-t border-border px-4 pb-24 pt-8 text-xs text-faint sm:px-8 md:pb-10">
       <div className="mx-auto max-w-6xl space-y-2">
@@ -70,7 +73,26 @@ export function Footer({ dict }: { dict: Dictionary }) {
           <a href="https://www.tradingview.com/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
             {dict.footer.charts}
           </a>
+          {" · "}
+          <Link href={`/${locale}/status`} className="underline hover:text-muted">
+            {dict.status.title}
+          </Link>
         </p>
+        {!IS_SAMPLE && (
+          <p className="max-w-3xl leading-relaxed">
+            <a href="https://twelvedata.com" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.prices}
+            </a>
+            {" · "}
+            <a href="https://www.gdeltproject.org/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.news}
+            </a>
+            {" · "}
+            <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.fred}
+            </a>
+          </p>
+        )}
       </div>
     </footer>
   );

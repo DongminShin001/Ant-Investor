@@ -31,6 +31,8 @@ export function PriceChart({
   onSelect,
   intl,
   hint,
+  rangeLabel,
+  rangeNames,
 }: {
   candles: Candle[];
   events: MoveEvent[];
@@ -38,6 +40,9 @@ export function PriceChart({
   onSelect: (time: string) => void;
   intl: string;
   hint: string;
+  rangeLabel: string;
+  /** One name per entry in RANGES. */
+  rangeNames: string[];
 }) {
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -139,10 +144,10 @@ export function PriceChart({
   return (
     <div className="flex flex-col overflow-hidden rounded-3xl border border-border bg-panel">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-        <div className="flex gap-1 rounded-full bg-panel-2 p-1" role="group" aria-label="Chart range">
-          {RANGES.map((r) => (
+        <div className="flex gap-1 rounded-full bg-panel-2 p-1" role="group" aria-label={rangeLabel}>
+          {RANGES.map((r, i) => (
             <button
-              key={r.label}
+              key={rangeNames[i]}
               onClick={() => setRange(r.label)}
               aria-pressed={range === r.label}
               className={`num min-h-9 rounded-full px-3 text-xs font-bold transition ${

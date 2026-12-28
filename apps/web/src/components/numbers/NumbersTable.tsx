@@ -4,7 +4,8 @@ import { Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { fmt } from "@/i18n/config";
-import { MAX_PINS, NUMBER_CATEGORIES, type MacroNumber, type NumberCategory } from "@/lib/market-sample";
+import type { MacroNumber } from "@/content/types";
+import { DAILY_NUMBERS, MAX_PINS, NUMBER_CATEGORIES, type NumberCategory, type NumberKey } from "@/lib/numbers";
 import { togglePin, usePins } from "@/lib/pins";
 import { LocalTime } from "../LocalTime";
 
@@ -17,7 +18,8 @@ export interface NumbersLabels {
   full: string;
   daily: string;
   ny: string;
-  names: Record<string, { name: string; note: string }>;
+  names: Record<NumberKey, string>;
+  notes: Partial<Record<NumberKey, string>>;
 }
 
 /** Every number we track, filterable by category, with a star to show it on the home page. */
@@ -73,21 +75,21 @@ export function NumbersTable({ numbers, labels, locale, intl }: { numbers: Macro
                     <button
                       onClick={() => setFull(!togglePin(pins, n.key))}
                       aria-pressed={pinned}
-                      aria-label={fmt(pinned ? labels.unpin : labels.pin, { name: name.name })}
+                      aria-label={fmt(pinned ? labels.unpin : labels.pin, { name })}
                       className={`flex h-10 w-10 items-center justify-center rounded-full ${pinned ? "bg-soft" : "border border-border"}`}
                     >
                       <Star className={`h-5 w-5 ${pinned ? "fill-accent-bg text-accent" : "text-faint"}`} aria-hidden />
                     </button>
                   </td>
                   <th scope="row" className="border-b border-border py-3 pr-3 text-left font-normal">
-                    <span className="block font-bold">{name.name}</span>
-                    <span className="block text-sm text-faint">{name.note}</span>
+                    <span className="block font-bold">{name}</span>
+                    <span className="block text-sm text-faint">{labels.notes[n.key]}</span>
                   </th>
                   <td className="num border-b border-border py-3 pr-3 text-right text-lg font-bold">{n.value}</td>
                   <td className="num border-b border-border py-3 pr-3 text-right text-faint">{n.previous}</td>
                   <td className="border-b border-border py-3 pl-3 text-sm">
                     {n.next === null ? (
-                      <span className="text-faint">{labels.daily}</span>
+                      <span className="text-faint">{DAILY_NUMBERS.includes(n.key) ? labels.daily : "–"}</span>
                     ) : n.event ? (
                       <Link href={`/${locale}/calendar/${n.event}`} className="font-medium underline underline-offset-2">
                         <LocalTime iso={n.next} intl={intl} nyLabel={labels.ny} />

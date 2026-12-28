@@ -1,6 +1,7 @@
 // Rule-based signals behind "the big picture" and "today's move check-up".
-// Pure functions of price history plus a little context, so the pipeline can
-// compute the same thing in Python later (Phase 2) and store the result.
+// Pure functions of price history plus a little context. Used by the sample data; real data
+// uses the same rules in pipeline/ant_pipeline/signals.py. Change both together: a pipeline
+// test compares their answers.
 // These describe what happened; they are never buy/sell signals.
 import type { Candle } from "./types";
 
@@ -163,7 +164,9 @@ export function valueCheck(candles: Candle[], f: Fundamentals): ValueCheck {
 
 export type HealthStatus = "good" | "ok" | "weak";
 
-export function health(f: Fundamentals) {
+export type HealthCheck = Record<"growth" | "margin" | "debt", { value: number; status: HealthStatus }>;
+
+export function health(f: Fundamentals): HealthCheck {
   const grade = (v: number, good: number, ok: number, higherIsBetter = true): HealthStatus =>
     higherIsBetter ? (v >= good ? "good" : v >= ok ? "ok" : "weak") : v <= good ? "good" : v <= ok ? "ok" : "weak";
   return {

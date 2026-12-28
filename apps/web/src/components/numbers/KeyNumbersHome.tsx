@@ -1,12 +1,12 @@
 "use client";
 
-import type { NumberKey } from "@/lib/market-sample";
+import type { NumberKey } from "@/lib/numbers";
 import { usePins } from "@/lib/pins";
 
 export interface NumberItem {
   key: NumberKey;
   name: string;
-  note: string;
+  note?: string;
   value: string;
 }
 
