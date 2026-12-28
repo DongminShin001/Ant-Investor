@@ -98,21 +98,48 @@ do $$ begin
   assert (select count(*) from public.morning_email_list(current_date + 1)) = 0, 'unsubscribed without signing in';
 end $$;
 
+-- Prices stay out of reach until the pipeline marks them public.
+insert into public.site_content (key, value) values ('stockPrices', '{}');
+insert into public.site_content (key, value, is_public) values ('tickers', '[]', true);
+set local role anon;
+do $$ begin
+  assert (select array_agg(key) from public.site_content) = '{tickers}', 'private rows are hidden from visitors';
+  assert pg_temp.fails('update public.site_content set is_public = true'), 'visitors cannot publish';
+end $$;
+
 reset role;
 do $$ begin
   assert (select reason from public.diary_entries) = 'secret', 'nobody else changed the note';
   assert (select count(*) from public.friendships) = 1, 'outsider could not end the friendship';
 end $$;
 
--- Leaving removes everything.
+-- A ends it: B's old link no longer works, and a new one does.
 set local role authenticated;
 select pg_temp.act_as('a');
+delete from public.friendships;
+select pg_temp.act_as('b');
+do $$ begin
+  assert (select count(*) from public.activity_days) = 0, 'no more days after the end';
+  assert public.accept_invite((select code from codes where user_id::text like '%a')) = 'not_found', 'old link is dead';
+end $$;
+select pg_temp.act_as('a');
+do $$ begin
+  assert (select code from public.invites) <> (select code from codes where user_id = auth.uid()), 'new link';
+  assert public.accept_invite((select code from codes where user_id::text like '%b')) = 'ok', 'can connect again';
+end $$;
+
+-- Leaving removes everything.
+reset role;
+insert into auth.audit_log_entries (payload) select json_build_object('actor_id', id, 'actor_username', email) from auth.users;
+set local role authenticated;
 select public.delete_my_account();
 reset role;
 do $$ begin
   assert (select count(*) from public.diary_entries) + (select count(*) from public.friendships)
     + (select count(*) from public.activity_days) + (select count(*) from public.email_subscriptions)
     + (select count(*) from public.email_sends) = 0, 'nothing left after leaving';
+  assert (select count(*) from auth.audit_log_entries where payload::text like '%a@example.com%') = 0, 'login history is gone';
+  assert (select count(*) from auth.audit_log_entries) = 2, 'the login history of others stays';
 end $$;
 
 rollback;

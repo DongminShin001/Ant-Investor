@@ -50,7 +50,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <main className="flex-1">{children}</main>
         <Footer locale={locale} dict={dict} />
         <CloudSync />
-        <BottomTabs items={navItems(locale, dict)} />
+        <BottomTabs items={navItems(locale, dict)} label={dict.nav.main} />
       </body>
     </html>
   );

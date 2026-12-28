@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -16,6 +17,12 @@ from .fact_check import LANGS, Lang
 
 Locale = Literal["all", "en", "ko"]
 MAP = load_content_map()
+
+
+def shows_prices() -> bool:
+    """The site's own switch, off unless it says "on". Without it, visitors must not be able to
+    reach a price anywhere: not on the site, not in the email, not in the public database."""
+    return os.environ.get("SHOW_PRICES", "").strip() == "on"
 
 
 @dataclass(frozen=True)
@@ -104,7 +111,14 @@ class SupabaseStore:
     def save(self, rows: list[Row]) -> None:
         now = datetime.now(UTC).isoformat()
         body = [
-            {"key": r.key, "item": r.item, "locale": r.locale, "value": r.value, "updated_at": now}
+            {
+                "key": r.key,
+                "item": r.item,
+                "locale": r.locale,
+                "value": r.value,
+                "updated_at": now,
+                "is_public": shows_prices() or not MAP[r.key].needs_prices,
+            }
             for r in rows
         ]
         # One request is one transaction.
