@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowRight, ThumbsUp, TriangleAlert } from "lucide-react";
+import { ArrowRight, ThumbsUp, TriangleAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { investorType, oppositeType, TYPE_AXES, TYPE_QUESTIONS, type Answer } from "@/lib/play";
-import { saveTypeAnswers, useTypeAnswers } from "@/lib/play-store";
+import { antPercent, investorType, matchPath, oppositeType, TYPE_AXES, TYPE_QUESTIONS, type Answer } from "@/lib/play";
+import { saveTypeAnswers, useAntAnswers, useFriend, useTypeAnswers } from "@/lib/play-store";
 import { Card } from "../ui";
 import { AntGlyph } from "./AntGlyph";
 import { QuestionScreen } from "./QuestionScreen";
@@ -19,13 +19,17 @@ export function TypeQuiz({
   t,
   quiz,
   result,
+  match,
 }: {
   locale: string;
   t: Dictionary["play"]["type"];
   quiz: Dictionary["play"]["quiz"];
   result: Dictionary["play"]["result"];
+  match: Pick<Dictionary["play"]["match"], "waiting" | "privacy">;
 }) {
   const saved = useTypeAnswers();
+  const antAnswers = useAntAnswers();
+  const friend = useFriend();
   const [answers, setAnswers] = useState<Answer[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -81,7 +85,26 @@ export function TypeQuiz({
         <p className="text-[17px] leading-relaxed text-ink-muted">{type.line}</p>
       </section>
 
-      <ResultActions text={fmt(t.shareText, { name: type.name, code })} onRetake={() => go([])} labels={result} />
+      {friend && (
+        <Link
+          href={matchPath(locale, friend.code, friend.ant)}
+          className="flex min-h-14 items-center gap-3 rounded-2xl bg-soft px-5 py-3 font-bold text-on-soft"
+        >
+          <Users className="h-5 w-5 shrink-0" aria-hidden />
+          <span className="flex-1">{fmt(match.waiting, { name: t.types[friend.code].name })}</span>
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+        </Link>
+      )}
+
+      <div className="space-y-1">
+        <ResultActions
+          text={fmt(t.shareText, { name: type.name, code })}
+          path={matchPath(locale, code, antAnswers && antPercent(antAnswers))}
+          onRetake={() => go([])}
+          labels={result}
+        />
+        <p className="text-sm text-faint">{match.privacy}</p>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="space-y-4 p-6">

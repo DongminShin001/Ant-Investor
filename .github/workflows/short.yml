@@ -1,0 +1,41 @@
+# Makes the 30-second videos for one "Today's why?" question. Run it by hand from the Actions
+# tab, then download the videos from the finished run. Nothing is uploaded to YouTube.
+name: Make a short
+
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Question number (empty = today's)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm install --no-save && npx playwright install --with-deps chromium-headless-shell
+        working-directory: shorts
+      - name: Make both languages
+        working-directory: shorts
+        env:
+          NUMBER: ${{ inputs.number }}
+        run: |
+          for lang in en ko; do
+            node make-short.mjs --lang "$lang" --out out ${NUMBER:+--n "$NUMBER"}
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shorts
+          path: shorts/out

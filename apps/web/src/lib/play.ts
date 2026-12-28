@@ -100,3 +100,15 @@ export function investorType(answers: readonly Answer[]): TypeResult {
 export function oppositeType(code: InvestorType): InvestorType {
   return TYPE_AXES.map(([left, right], i) => (code[i] === left ? right : left)).join("") as InvestorType;
 }
+
+export const INVESTOR_TYPES: InvestorType[] = TYPE_AXES.reduce<string[]>(
+  (codes, axis) => codes.flatMap((c) => axis.map((letter) => c + letter)),
+  [""],
+) as InvestorType[];
+
+export const isInvestorType = (raw: unknown): raw is InvestorType => (INVESTOR_TYPES as unknown[]).includes(raw);
+
+/** The link that lets a friend compare their type with this one. */
+export function matchPath(locale: string, code: InvestorType, ant: number | null): string {
+  return `/${locale}/play/match/${code}${ant === null ? "" : `?ant=${ant}`}`;
+}

@@ -1,3 +1,4 @@
+import { WhyCard } from "@/components/play/WhyCard";
 import { ArrowRight, ListChecks, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -19,6 +20,7 @@ export default async function PlayPage() {
   return (
     <Page>
       <PageTitle title={p.title} intro={p.intro} />
+      <WhyCard locale={locale} t={p.why} start={p.start} />
       <div className="grid gap-4 md:grid-cols-2">
         {games.map(({ href, icon: Icon, title, body }) => (
           <Link key={href} href={href} className="flex flex-col gap-4 rounded-3xl border border-border bg-panel p-6 hover:border-foreground sm:p-8">

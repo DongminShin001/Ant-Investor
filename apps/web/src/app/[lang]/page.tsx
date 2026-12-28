@@ -1,6 +1,7 @@
 import { MarketHero, IndexRow, StormBanner } from "@/components/home/MarketHero";
 import { MoverList } from "@/components/home/MoverList";
 import { MyIndexTeaser } from "@/components/home/MyIndexTeaser";
+import { WhyCard } from "@/components/play/WhyCard";
 import { WeekCards } from "@/components/home/WeekCards";
 import { CalendarPanel, MacroPanel, ProCard, TodaysWord } from "@/components/SidePanels";
 import { LOCALE_META } from "@/i18n/config";
@@ -34,6 +35,8 @@ export default async function TodayPage() {
       <MarketHero trend={trend} dateIso={SAMPLE_UPDATED_AT} locale={locale} intl={intl} dict={dict} />
 
       <IndexRow locale={locale} intl={intl} dict={dict} />
+
+      <WhyCard locale={locale} t={dict.play.why} start={dict.play.start} />
 
       <div className="flex flex-wrap items-start gap-8">
         <div className="min-w-0 flex-[999_1_600px] space-y-8">

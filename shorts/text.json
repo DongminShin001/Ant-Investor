@@ -1,0 +1,42 @@
+{
+  "en": {
+    "brand": "Ant Investor",
+    "short": {
+      "day": "in one day",
+      "why": "Why?",
+      "pick": "What's your guess?",
+      "clue": "Clue",
+      "last": "Two are out. Final answer?",
+      "end": "Find out why",
+      "free": "Free. Three tries.",
+      "real": "Real event",
+      "note": "Moves are rounded. Not investment advice.",
+      "title": "{what}: {pct} in one day. Why? #Shorts",
+      "body": "One real stock move a day. Can you find out why?\nPlay and see the answer and its news source: {url}\n\nFor learning only. Not investment advice.\n#stocks #investing #quiz"
+    },
+    "cards": {
+      "why": { "title": "Why did it move?", "line": "One real stock move a day. Three tries." },
+      "match": { "title": "Which ant are you?", "line": "Take 12 quick questions and see how we match." }
+    }
+  },
+  "ko": {
+    "brand": "개미 인베스터",
+    "short": {
+      "day": "하루 만에",
+      "why": "왜?",
+      "pick": "이유가 뭘까요?",
+      "clue": "힌트",
+      "last": "둘은 탈락! 최종 선택은?",
+      "end": "정답 보러 가기",
+      "free": "무료 · 기회는 3번",
+      "real": "실제 사건",
+      "note": "등락률은 반올림했어요. 투자 조언이 아니에요.",
+      "title": "{what} 하루 {pct}, 이유가 뭘까요? #Shorts",
+      "body": "하루에 하나, 진짜 있었던 주가 움직임이에요. 이유를 맞혀 보세요.\n문제 풀고 정답과 뉴스 출처 보기: {url}\n\n공부용이에요. 투자 조언이 아니에요.\n#주식 #미국주식 #퀴즈"
+    },
+    "cards": {
+      "why": { "title": "오늘의 왜?", "line": "하루에 하나, 진짜 주가 움직임. 기회는 3번." },
+      "match": { "title": "우리 개미 궁합은?", "line": "질문 12개에 답하고 비교해 보세요." }
+    }
+  }
+}

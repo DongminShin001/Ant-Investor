@@ -1,0 +1,13 @@
+{
+  "name": "ant-investor-shorts",
+  "private": true,
+  "type": "module",
+  "description": "Turns a daily why question into a 30-second vertical video, and draws the pictures for shared links.",
+  "scripts": {
+    "short": "node make-short.mjs",
+    "cards": "node cards.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}
