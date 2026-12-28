@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Literal, Protocol
@@ -11,6 +12,7 @@ from pydantic import TypeAdapter
 
 from .content_map import MadeBy, load_content_map
 from .content_models import PER_STOCK, clean
+from .fact_check import LANGS, Lang
 
 Locale = Literal["all", "en", "ko"]
 MAP = load_content_map()
@@ -40,6 +42,14 @@ def make_row(key: str, value: object, *, item: str = "", locale: Locale = "all")
     if (key in PER_STOCK) != bool(item):
         raise ValueError(f"{key!r} {'needs' if key in PER_STOCK else 'does not take'} a ticker")
     return Row(key, item, locale, clean(key, value))
+
+
+def make_word_rows(key: str, words: Mapping[Lang, object], *, item: str = "") -> list[Row]:
+    """Rows for words, one per site language. Raises unless every language is there and valid,
+    so saving them in one `Store.save` updates English and Korean together or not at all."""
+    if set(words) != set(LANGS):
+        raise ValueError(f"{key!r} needs words in {LANGS}, got {tuple(words)}")
+    return [make_row(key, words[lang], item=item, locale=lang) for lang in LANGS]
 
 
 def publish(store: Store, key: str, value: object, *, item: str = "") -> None:

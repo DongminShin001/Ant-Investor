@@ -23,7 +23,7 @@ export function StormBanner({ storm, locale, intl, dict }: { storm: Content["big
         <WeatherGlyph trend="down" storm className="h-12 w-12" />
         <span className="space-y-1">
           <span className="block text-xl font-black">
-            {s.title} · S&amp;P 500 <span className="num">{fmtSignedPct(storm.sp500Pct, intl)}</span>
+            {s.title} · {dict.myIndex.sp500} <span className="num">{fmtSignedPct(storm.sp500Pct, intl)}</span>
           </span>
           <span className="block text-sm text-ink-muted">
             {fmt(s.sub, { from: dict.weather[storm.from], to: dict.weather[storm.to] })}

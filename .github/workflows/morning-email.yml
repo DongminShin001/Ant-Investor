@@ -1,10 +1,10 @@
 name: Morning email
 
-# Sends nothing until the repository variable MORNING_EMAIL_ENABLED is "true".
+# Sends nothing until the repository variable MORNING_EMAIL is "on".
 # Setup: docs/ACCOUNTS.md
 on:
   schedule:
-    - cron: "20 11 * * 1-5" # 7:20 AM in New York in summer, 6:20 AM in winter
+    - cron: "20 12 * * 1-5" # after the last data retry; 8:20 AM in New York in summer, 7:20 AM in winter
   workflow_dispatch:
 
 concurrency:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   send:
-    if: vars.MORNING_EMAIL_ENABLED == 'true'
+    if: vars.MORNING_EMAIL == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

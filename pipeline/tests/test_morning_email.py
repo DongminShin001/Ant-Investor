@@ -97,8 +97,8 @@ def test_freshness() -> None:
     i = issue()
     assert not is_fresh(i, i.day)
     assert is_fresh(i, i.day + timedelta(days=1))
-    assert is_fresh(i, i.day + timedelta(days=4))
-    assert not is_fresh(i, i.day + timedelta(days=5))
+    assert is_fresh(i, i.day + timedelta(days=3)), "Friday's news on Monday"
+    assert not is_fresh(i, i.day + timedelta(days=4))
 
 
 class Server:

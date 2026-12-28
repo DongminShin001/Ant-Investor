@@ -39,6 +39,7 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
                 placeholder={`${dict.nav.search}…`}
                 noResults={dict.search.noResults}
                 popular={dict.search.popular}
+                clear={dict.search.clear}
               />
             </div>
             <Link
@@ -75,7 +76,26 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           <Link href={`/${locale}/privacy`} className="underline hover:text-muted">
             {dict.me.privacy.link}
           </Link>
+          {" · "}
+          <Link href={`/${locale}/status`} className="underline hover:text-muted">
+            {dict.status.title}
+          </Link>
         </p>
+        {!IS_SAMPLE && (
+          <p className="max-w-3xl leading-relaxed">
+            <a href="https://twelvedata.com" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.prices}
+            </a>
+            {" · "}
+            <a href="https://www.gdeltproject.org/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.news}
+            </a>
+            {" · "}
+            <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.fred}
+            </a>
+          </p>
+        )}
       </div>
     </footer>
   );

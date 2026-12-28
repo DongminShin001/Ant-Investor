@@ -1,6 +1,7 @@
 // Rule-based signals behind "the big picture" and "today's move check-up".
-// Pure functions of price history plus a little context, so the pipeline can
-// compute the same thing in Python later (Phase 2) and store the result.
+// Pure functions of price history plus a little context. Used by the sample data; real data
+// uses the same rules in pipeline/ant_pipeline/signals.py. Change both together: a pipeline
+// test compares their answers.
 // These describe what happened; they are never buy/sell signals.
 import type { Candle } from "./types";
 
@@ -109,10 +110,11 @@ export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind
   else if (up && ctx.shortInterestPct >= 10 && volRatio >= 2 && !ctx.hasNews) kind = "shortCover";
   else if (up && rsiBefore < 30) kind = "oversoldBounce";
   else if (!up && rsiBefore > 70 && !ctx.hasNews) kind = "profitTaking";
-  else if (ctx.hasNews && volRatio >= 1.5) kind = "news";
+  // "normal" tells readers there was no news, so a day with news must never end up there.
+  else if (ctx.hasNews && volRatio >= 0.8) kind = "news";
   else if (up && volRatio >= 1.5 && bp.trend === "up") kind = "trendUp";
   else if (volRatio < 0.8) kind = "lowVolume";
-  else if (!up && !ctx.hasNews && bp.trend === "up" && volRatio >= 1.5) kind = "profitTaking";
+  else if (!up && bp.trend === "up" && volRatio >= 1.5) kind = "profitTaking";
   else kind = "normal";
 
   const checks: Check[] = [

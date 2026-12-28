@@ -1,118 +1,153 @@
 {
   "tickers": {
-    "where": ["/", "/my", "/search", "/start", "/stock/[ticker]"],
+    "where": [
+      "/",
+      "/my",
+      "/search",
+      "/start",
+      "/stock/[ticker]"
+    ],
     "madeBy": "data",
-    "source": "Our own list of covered stocks",
+    "source": "pipeline/ant_pipeline/coverage.py",
     "updates": "when we add a stock",
     "maxAgeHours": null
   },
   "stockPrices": {
-    "where": ["/", "/my", "/stock/[ticker]"],
+    "where": [
+      "/",
+      "/my",
+      "/stock/[ticker]"
+    ],
     "madeBy": "data",
-    "source": "yfinance (FMP or Polygon from Phase 4)",
-    "updates": "every 30 min in market hours",
-    "maxAgeHours": 72
+    "source": "Twelve Data daily prices",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "stockHistory": {
-    "where": ["/", "/my", "/stock/[ticker]"],
+    "where": [
+      "/",
+      "/my",
+      "/stock/[ticker]"
+    ],
     "madeBy": "data",
-    "source": "yfinance daily candles (FMP or Polygon from Phase 4)",
-    "updates": "daily after the close",
-    "maxAgeHours": 72
+    "source": "Twelve Data daily prices, adjusted for splits",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "stockWhy": {
-    "where": ["/", "/my", "/stock/[ticker]"],
+    "where": [
+      "/",
+      "/my",
+      "/stock/[ticker]"
+    ],
     "madeBy": "ai",
-    "source": "Finnhub headlines + the day's numbers",
-    "updates": "on a 2% move, a volume spike or new news; at least daily",
-    "maxAgeHours": 72
+    "source": "GDELT headlines + the day's numbers",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "stockMoveType": {
-    "where": ["/", "/my", "/stock/[ticker]"],
+    "where": [
+      "/",
+      "/my",
+      "/stock/[ticker]"
+    ],
     "madeBy": "rules",
-    "source": "Volume, market move, RSI, short interest, news",
-    "updates": "with every new price",
-    "maxAgeHours": 72
+    "source": "Volume, market move, RSI, 200-day average, news",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "stockWeather": {
-    "where": ["/", "/my", "/start", "/stock/[ticker]"],
+    "where": [
+      "/",
+      "/my",
+      "/start",
+      "/stock/[ticker]"
+    ],
     "madeBy": "rules",
     "source": "200-day and 50-day averages of stockHistory",
-    "updates": "daily after the close",
-    "maxAgeHours": 72
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "stockHealth": {
-    "where": ["/my", "/stock/[ticker]"],
+    "where": [
+      "/my",
+      "/stock/[ticker]"
+    ],
     "madeBy": "rules",
-    "source": "FMP fundamentals + stockHistory",
+    "source": "Not connected yet: company reports (SEC) + stockHistory",
     "updates": "daily; fundamentals after each quarterly report",
-    "maxAgeHours": 72
+    "maxAgeHours": 100
   },
   "indices": {
     "where": ["/", "/my", "/numbers"],
     "madeBy": "data",
-    "source": "yfinance (FMP or Polygon from Phase 4)",
-    "updates": "every 30 min in market hours",
-    "maxAgeHours": 72
+    "source": "Twelve Data: funds that follow each index (SPY, QQQ, DIA, IWM) and USD/KRW",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "marketHistory": {
     "where": ["/", "/my"],
     "madeBy": "data",
-    "source": "yfinance S&P 500 daily closes",
-    "updates": "daily after the close",
-    "maxAgeHours": 72
+    "source": "Twelve Data: SPY, a fund that follows the S&P 500",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "marketWeather": {
     "where": ["/", "/weather"],
     "madeBy": "rules",
-    "source": "200-day and 50-day averages of the S&P 500",
-    "updates": "daily after the close",
-    "maxAgeHours": 72
+    "source": "200-day and 50-day averages of marketHistory",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "marketSentence": {
     "where": ["/"],
     "madeBy": "ai",
-    "source": "Market headlines + index and sector moves",
-    "updates": "daily after the close",
-    "maxAgeHours": 72
+    "source": "GDELT market headlines + the funds' moves",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "weekTakeaways": {
     "where": ["/"],
     "madeBy": "ai",
     "source": "Market headlines + the week's moves + the calendar",
     "updates": "daily after the close",
-    "maxAgeHours": 72
+    "maxAgeHours": 100
   },
   "moodScore": {
     "where": ["/"],
     "madeBy": "rules",
-    "source": "VIX, momentum, share of stocks rising",
+    "source": "Not connected yet: our own mix of momentum and share of stocks rising",
     "updates": "daily after the close",
-    "maxAgeHours": 72
+    "maxAgeHours": 100
   },
   "numbers": {
     "where": ["/", "/numbers"],
     "madeBy": "data",
-    "source": "FRED; VIX and USD/KRW from the price source",
-    "updates": "daily",
-    "maxAgeHours": 72
+    "source": "FRED; USD/KRW from Twelve Data",
+    "updates": "with every run",
+    "maxAgeHours": 100
   },
   "numberNotes": {
     "where": ["/", "/numbers"],
     "madeBy": "rules",
     "source": "Latest value in numbers against the one before and its target",
-    "updates": "daily",
-    "maxAgeHours": 72
+    "updates": "with every run",
+    "maxAgeHours": 100
   },
   "calendar": {
-    "where": ["/", "/calendar/[event]"],
+    "where": [
+      "/",
+      "/calendar/[event]"
+    ],
     "madeBy": "data",
-    "source": "Finnhub economic calendar",
+    "source": "Not connected yet: no free source for what the market expects may be shown publicly",
     "updates": "daily; hourly on release days",
-    "maxAgeHours": 72
+    "maxAgeHours": 100
   },
   "calendarRecaps": {
-    "where": ["/calendar/[event]"],
+    "where": [
+      "/calendar/[event]"
+    ],
     "madeBy": "ai",
     "source": "The release's result against what was expected + the market reaction",
     "updates": "after each release",
@@ -121,23 +156,23 @@
   "weekMoves": {
     "where": ["/big-picture"],
     "madeBy": "rules",
-    "source": "S&P 500 daily closes",
-    "updates": "daily after the close",
-    "maxAgeHours": 72
+    "source": "Calculated from marketHistory",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "weekLines": {
     "where": ["/big-picture"],
     "madeBy": "ai",
     "source": "Market headlines + weekMoves",
     "updates": "daily after the close",
-    "maxAgeHours": 72
+    "maxAgeHours": 100
   },
   "monthMoves": {
     "where": ["/big-picture"],
     "madeBy": "rules",
-    "source": "S&P 500 daily closes",
-    "updates": "daily after the close",
-    "maxAgeHours": 72
+    "source": "Calculated from marketHistory",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "monthLines": {
     "where": ["/big-picture"],
@@ -149,9 +184,9 @@
   "yearMove": {
     "where": ["/big-picture"],
     "madeBy": "rules",
-    "source": "S&P 500 daily closes",
-    "updates": "daily after the close",
-    "maxAgeHours": 72
+    "source": "Calculated from marketHistory",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "yearLine": {
     "where": ["/big-picture"],
@@ -163,9 +198,9 @@
   "bigMove": {
     "where": ["/", "/big-moves"],
     "madeBy": "rules",
-    "source": "S&P 500 close and its distance from the peak",
-    "updates": "every 30 min in market hours",
-    "maxAgeHours": 72
+    "source": "Calculated from marketHistory",
+    "updates": "once a day after the US close, with two retries",
+    "maxAgeHours": 100
   },
   "bigMoveSentence": {
     "where": ["/big-moves"],
@@ -173,5 +208,12 @@
     "source": "Market headlines + bigMove",
     "updates": "on big-move days",
     "maxAgeHours": null
+  },
+  "dataStatus": {
+    "where": ["/status"],
+    "madeBy": "rules",
+    "source": "The result of every pipeline run",
+    "updates": "with every run",
+    "maxAgeHours": 100
   }
 }

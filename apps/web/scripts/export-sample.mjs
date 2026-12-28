@@ -36,14 +36,32 @@ for (const [key, { madeBy }] of Object.entries(map)) {
   }
 }
 
+// Real data is judged by the same rules in Python: a pipeline test must get these same answers.
+const { bigPicture, diagnose } = await import(new URL("lib/analysis.ts", src).href);
+const PARITY_DAYS = 330;
+const parity = Object.entries(readSample("stockHistory", "en").value)
+  .slice(0, 3)
+  .map(([ticker, all]) => {
+    const candles = all.slice(-PARITY_DAYS);
+    const days = [];
+    for (let i = 215; i < PARITY_DAYS; i += 6) {
+      const ctx = { hasNews: i % 4 === 1, marketMovePct: [0.3, -1.4, 1.2][(i / 6) % 3 | 0], shortInterestPct: (i % 5) * 4 };
+      days.push({ i, ctx, weather: bigPicture(candles, i), ...diagnose(candles, i, ctx) });
+    }
+    return { ticker, bars: candles.map((c) => [c.time, c.open, c.high, c.low, c.close, c.volume]), days };
+  });
+
 const text = JSON.stringify(rows, null, full ? 0 : 1) + "\n";
+const parityText = JSON.stringify(parity) + "\n";
 const fixture = new URL("../../../pipeline/tests/fixtures/sample_content.json", import.meta.url);
+const parityFixture = new URL("signal_parity.json", fixture);
 if (mode === "--check") {
-  if (readFileSync(fixture, "utf8") !== text) {
+  if (readFileSync(fixture, "utf8") !== text || readFileSync(parityFixture, "utf8") !== parityText) {
     console.error("The sample content changed. Run `npm run sample:export` in apps/web and commit the result.");
     process.exit(1);
   }
 } else {
   writeFileSync(full ? out : fixture, text);
+  if (!full) writeFileSync(parityFixture, parityText);
   console.log(`Wrote ${rows.length} rows.`);
 }

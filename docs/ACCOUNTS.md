@@ -27,7 +27,9 @@ only after step 2.
 4. GitHub **Settings > Secrets and variables > Actions**. Secrets: `SUPABASE_URL`,
    `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`. Variables: `SITE_URL`, `MAIL_FROM`,
    `MAIL_POSTAL_ADDRESS`.
-5. When real data is live, set the variable `MORNING_EMAIL_ENABLED` to `true`.
+5. When real data is live, set the variable `MORNING_EMAIL` to `on`. The email shows how much
+   prices moved, so it needs the same public price licence as the site (see "Data sources and
+   licences" in `ARCHITECTURE.md`).
 
 The email goes out on weekday mornings, once per market day per person. It sends nothing when
 there is no fresh, published explanation. At more than 80 readers it stops at 80 and the job

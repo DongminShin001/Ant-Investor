@@ -19,7 +19,7 @@ from typing import Any
 from .batching import DEFAULT_BATCH_SIZE
 from .fact_check import LANGS, Draft, Facts, Headline, Lang, _Strict, ai_problems, rule_problems
 from .llm import LLM, LLMError
-from .store import Row, Store, make_row
+from .store import Row, Store, make_word_rows
 
 log = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
@@ -83,12 +83,13 @@ def _write(writer: LLM, requests: Sequence[Request], problems: dict[str, list[st
 
 def _rows(store: Store, request: Request, draft: Draft) -> list[Row]:
     cited = next((h for h in request.facts.headlines if h.id in draft.headline_ids), None)
-    rows = []
-    for lang in LANGS:
-        words = {t.field: t.text.strip() for t in draft.texts if t.lang == lang}
-        value = request.build(store, lang, words, cited)
-        rows.append(make_row(request.key, value, item=request.item, locale=lang))
-    return rows
+    values = {
+        lang: request.build(
+            store, lang, {t.field: t.text.strip() for t in draft.texts if t.lang == lang}, cited
+        )
+        for lang in LANGS
+    }
+    return make_word_rows(request.key, values, item=request.item)
 
 
 def explain(

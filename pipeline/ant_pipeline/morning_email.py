@@ -25,13 +25,13 @@ from html import escape
 from pathlib import Path
 from typing import Any, Literal
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 import httpx
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 
 from .content_map import MAP_PATH
 from .content_models import DayText, StockMoveType, StockWhy, TickerInfo
+from .market_calendar import NEW_YORK, previous_open
 from .store import MemoryStore, Store, SupabaseStore
 
 log = logging.getLogger(__name__)
@@ -40,8 +40,6 @@ LANGS: tuple[Lang, ...] = ("en", "ko")
 STOCKS_PER_EMAIL = 3
 BATCH = 100
 """Most emails Resend takes in one request."""
-MAX_AGE_DAYS = 4
-"""Friday's news may go out up to Tuesday, when Monday was a holiday."""
 
 
 class Texts(BaseModel):
@@ -132,7 +130,8 @@ def load_issue(store: Store, lang: Lang) -> Issue | None:
 
 
 def is_fresh(issue: Issue, today: date) -> bool:
-    return 0 < (today - issue.day).days <= MAX_AGE_DAYS
+    """About the last day the market was open. Older news is not a morning email."""
+    return issue.day == previous_open(today)
 
 
 def day_label(day: date, lang: Lang) -> str:
@@ -405,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
 
     client = httpx.Client(timeout=30)
     store = SupabaseStore(url, key, client)
-    today = datetime.now(UTC).astimezone(ZoneInfo("America/New_York")).date()
+    today = datetime.now(UTC).astimezone(NEW_YORK).date()
     found: dict[Lang, Any] = {lang: load_issue(store, lang) for lang in LANGS}
     issues: dict[Lang, Issue] = {k: i for k, i in found.items() if i and is_fresh(i, today)}
     if len(issues) != len(LANGS) or len({i.day for i in issues.values()}) != 1:
