@@ -4,7 +4,7 @@ import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmtUsd } from "@/lib/format";
 import type { CardData } from "@/content/stocks";
-import { KindBadge, WeatherBadge } from "../Badges";
+import { BasisBadge, KindBadge, WeatherBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { Change } from "../Change";
 import { Card, SectionTitle } from "../ui";
@@ -55,7 +55,11 @@ export function MoverList({ stocks, dict, locale, intl }: { stocks: CardData[]; 
                   <WeatherBadge trend={s.trend} label={fmt(h.longWeather, { w: dict.weather[s.trend] })} />
                 </span>
                 <span className="text-[15px] leading-snug">{s.easy}</span>
-                <span className="text-xs text-faint">{s.sources === null ? h.sourcesPending : s.sources > 0 ? fmt(h.sources, { n: s.sources }) : h.noNewsSource}</span>
+                {s.basis ? (
+                  <BasisBadge basis={s.basis} label={dict.trust.basis[s.basis].label} />
+                ) : (
+                  <span className="text-xs text-faint">{h.sourcesPending}</span>
+                )}
               </span>
               <ChevronRight className="hidden h-4 w-4 text-faint group-hover:text-foreground md:block" aria-hidden />
             </Link>

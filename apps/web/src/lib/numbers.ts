@@ -13,4 +13,4 @@ export const DEFAULT_PINS: NumberKey[] = ["cpi", "fed", "jobs", "t10"];
 export const MAX_PINS = 4;
 
 /** The three indices the home page shows; the rest live under "big numbers". */
-export const HOME_INDEX_KEYS = ["sp500", "nasdaq", "usdkrw"] as const;
+export const HOME_INDEX_KEYS = ["sp500", "nasdaq", "dow"] as const;

@@ -33,6 +33,26 @@
     "ticker": "META",
     "name": "Meta Platforms",
     "sector": "social"
+   },
+   {
+    "ticker": "GOOGL",
+    "name": "Alphabet",
+    "sector": "internet"
+   },
+   {
+    "ticker": "AVGO",
+    "name": "Broadcom",
+    "sector": "semis"
+   },
+   {
+    "ticker": "PLTR",
+    "name": "Palantir",
+    "sector": "software"
+   },
+   {
+    "ticker": "AMD",
+    "name": "AMD",
+    "sector": "semis"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -94,6 +114,46 @@
   "value": {
    "price": 733.28,
    "changePct": 3.2
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "GOOGL",
+  "locale": "all",
+  "value": {
+   "price": 308.62,
+   "changePct": 1.4
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "AVGO",
+  "locale": "all",
+  "value": {
+   "price": 984.99,
+   "changePct": 4.3
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "PLTR",
+  "locale": "all",
+  "value": {
+   "price": 198.82,
+   "changePct": -3.6
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "AMD",
+  "locale": "all",
+  "value": {
+   "price": 249.96,
+   "changePct": 1.9
   },
   "updated_at": "2026-12-11T21:10:00Z"
  },
@@ -386,6 +446,198 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
+  "key": "stockHistory",
+  "item": "GOOGL",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 298.52,
+    "high": 299.86,
+    "low": 295.89,
+    "close": 298.73,
+    "volume": 30678954
+   },
+   {
+    "time": "2026-12-08",
+    "open": 299.33,
+    "high": 302.83,
+    "low": 299,
+    "close": 301.02,
+    "volume": 31514464
+   },
+   {
+    "time": "2026-12-09",
+    "open": 301.71,
+    "high": 307.03,
+    "low": 299.2,
+    "close": 304.68,
+    "volume": 26446118
+   },
+   {
+    "time": "2026-12-10",
+    "open": 305.39,
+    "high": 305.4,
+    "low": 303.61,
+    "close": 304.36,
+    "volume": 27958710
+   },
+   {
+    "time": "2026-12-11",
+    "open": 304.65,
+    "high": 311.04,
+    "low": 301.41,
+    "close": 308.62,
+    "volume": 45785086
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "AVGO",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 972.03,
+    "high": 981.76,
+    "low": 949.91,
+    "close": 954.53,
+    "volume": 29972491
+   },
+   {
+    "time": "2026-12-08",
+    "open": 952.01,
+    "high": 967.23,
+    "low": 949.65,
+    "close": 958.37,
+    "volume": 27388850
+   },
+   {
+    "time": "2026-12-09",
+    "open": 959.79,
+    "high": 962.99,
+    "low": 954.5,
+    "close": 960.46,
+    "volume": 31418131
+   },
+   {
+    "time": "2026-12-10",
+    "open": 959.95,
+    "high": 962.64,
+    "low": 937.16,
+    "close": 944.38,
+    "volume": 25122747
+   },
+   {
+    "time": "2026-12-11",
+    "open": 943.45,
+    "high": 985.5,
+    "low": 936.23,
+    "close": 984.99,
+    "volume": 83347621
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "PLTR",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 204.48,
+    "high": 207.83,
+    "low": 202.75,
+    "close": 206.43,
+    "volume": 51437404
+   },
+   {
+    "time": "2026-12-08",
+    "open": 206.68,
+    "high": 207.05,
+    "low": 202.87,
+    "close": 205.06,
+    "volume": 58346940
+   },
+   {
+    "time": "2026-12-09",
+    "open": 205.3,
+    "high": 213.5,
+    "low": 204.28,
+    "close": 211.22,
+    "volume": 58869388
+   },
+   {
+    "time": "2026-12-10",
+    "open": 211.48,
+    "high": 211.71,
+    "low": 205.74,
+    "close": 206.25,
+    "volume": 62593734
+   },
+   {
+    "time": "2026-12-11",
+    "open": 206.76,
+    "high": 208.87,
+    "low": 197.86,
+    "close": 198.82,
+    "volume": 142546284
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "AMD",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 259.42,
+    "high": 260.92,
+    "low": 256.49,
+    "close": 257.04,
+    "volume": 51108708
+   },
+   {
+    "time": "2026-12-08",
+    "open": 256.8,
+    "high": 258.7,
+    "low": 251.52,
+    "close": 252.62,
+    "volume": 54768837
+   },
+   {
+    "time": "2026-12-09",
+    "open": 253.16,
+    "high": 256.14,
+    "low": 245.04,
+    "close": 247.38,
+    "volume": 54764120
+   },
+   {
+    "time": "2026-12-10",
+    "open": 247.16,
+    "high": 249.22,
+    "low": 245.24,
+    "close": 245.3,
+    "volume": 47176232
+   },
+   {
+    "time": "2026-12-11",
+    "open": 245.81,
+    "high": 251.78,
+    "low": 245.38,
+    "close": 249.96,
+    "volume": 93127090
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
   "key": "stockWhy",
   "item": "NVDA",
   "locale": "en",
@@ -395,49 +647,56 @@
     "easy": "Strong demand news pushed the stock up.",
     "advanced": "New data showed customers are buying more than expected, and analysts raised their sales estimates.",
     "headline": "Analysts raise sales estimates on stronger-than-expected orders",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-11-30",
     "easy": "New rules or a legal ruling worried investors.",
     "advanced": "Proposed rules or a court decision could limit part of the business, so investors priced in the risk.",
     "headline": "Proposed rules could restrict part of the business",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-10-15",
     "easy": "Earnings beat expectations by a wide margin.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2026-06-26",
-    "easy": "Investors took profits after a long run-up.",
-    "advanced": "No major news. After a strong rally, many investors sold to lock in gains.",
+    "easy": "No clear news. It had climbed a lot, so some investors may have taken profits.",
+    "advanced": "No major news. After a strong rally, some investors were probably locking in gains.",
     "headline": null,
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "none"
    },
    {
     "time": "2026-01-23",
     "easy": "A new product launch got a strong reaction.",
     "advanced": "The company showed a new product and several big customers announced plans to use it.",
     "headline": "New product unveiled; major customers announce plans to adopt",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-05-30",
     "easy": "Interest-rate worries hit the whole market.",
     "advanced": "Signs that rates may stay high for longer hit stocks broadly, especially fast-growing companies.",
     "headline": "Stocks slide as rate-cut hopes fade",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2024-10-18",
     "easy": "The company raised its yearly forecast.",
     "advanced": "Management said business is running ahead of plan and lifted its full-year targets.",
     "headline": "Company raises full-year targets, citing strong demand",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -452,42 +711,48 @@
     "easy": "Worries about weaker demand pulled it down.",
     "advanced": "Analysts cut sales estimates after signs that customers are buying less.",
     "headline": "Analysts trim forecasts as demand shows signs of slowing",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-11-20",
-    "easy": "Short sellers rushed to buy back shares.",
-    "advanced": "No big news, but many investors had bet on a fall. As the price rose they bought back shares, pushing it higher.",
+    "easy": "No clear news. Short sellers may have rushed to buy back shares.",
+    "advanced": "No big news, but many investors had bet on a fall. As the price rose they may have bought back shares, pushing it higher.",
     "headline": null,
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "none"
    },
    {
     "time": "2026-09-10",
     "easy": "Earnings came in below expectations.",
     "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
     "headline": "Margins shrink more than expected in latest quarter",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2026-03-20",
     "easy": "Strong demand news pushed the stock up.",
     "advanced": "New data showed customers are buying more than expected, and analysts raised their sales estimates.",
     "headline": "Analysts raise sales estimates on stronger-than-expected orders",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-08-08",
     "easy": "New rules or a legal ruling worried investors.",
     "advanced": "Proposed rules or a court decision could limit part of the business, so investors priced in the risk.",
     "headline": "Proposed rules could restrict part of the business",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2024-12-13",
     "easy": "Earnings beat expectations by a wide margin.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -502,42 +767,48 @@
     "easy": "A quiet day with no major news.",
     "advanced": "The stock moved with the overall market. No company-specific news stood out.",
     "headline": null,
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "none"
    },
    {
     "time": "2026-10-30",
     "easy": "Strong demand news pushed the stock up.",
     "advanced": "New data showed customers are buying more than expected, and analysts raised their sales estimates.",
     "headline": "Analysts raise sales estimates on stronger-than-expected orders",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-05-01",
     "easy": "New rules or a legal ruling worried investors.",
     "advanced": "Proposed rules or a court decision could limit part of the business, so investors priced in the risk.",
     "headline": "Proposed rules could restrict part of the business",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-10-17",
     "easy": "A big buyback or dividend lifted the stock.",
     "advanced": "The company said it will return more cash to shareholders through buybacks or a dividend.",
     "headline": "Company announces larger buyback and dividend",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2025-05-30",
     "easy": "Interest-rate worries hit the whole market.",
     "advanced": "Signs that rates may stay high for longer hit stocks broadly, especially fast-growing companies.",
     "headline": "Stocks slide as rate-cut hopes fade",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2024-08-09",
     "easy": "Worries about weaker demand pulled it down.",
     "advanced": "Analysts cut sales estimates after signs that customers are buying less.",
     "headline": "Analysts trim forecasts as demand shows signs of slowing",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -552,35 +823,40 @@
     "easy": "An analyst upgrade pushed shares higher.",
     "advanced": "A large bank upgraded the stock, saying the business is recovering faster than expected.",
     "headline": "Major bank upgrades the stock on faster recovery",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-09-30",
     "easy": "Earnings beat expectations by a wide margin.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2025-12-26",
     "easy": "Heavy spending plans worried investors.",
     "advanced": "The company raised its spending forecast, which could squeeze profits for a while.",
     "headline": "Company raises spending plans; investors weigh profit hit",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-05-30",
     "easy": "Interest-rate worries hit the whole market.",
     "advanced": "Signs that rates may stay high for longer hit stocks broadly, especially fast-growing companies.",
     "headline": "Stocks slide as rate-cut hopes fade",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-02-07",
     "easy": "A new product launch got a strong reaction.",
     "advanced": "The company showed a new product and several big customers announced plans to use it.",
     "headline": "New product unveiled; major customers announce plans to adopt",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -595,28 +871,32 @@
     "easy": "Worries about weaker demand pulled it down.",
     "advanced": "Analysts cut sales estimates after signs that customers are buying less.",
     "headline": "Analysts trim forecasts as demand shows signs of slowing",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-10-23",
     "easy": "Earnings beat expectations by a wide margin.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2026-02-20",
     "easy": "Earnings came in below expectations.",
     "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
     "headline": "Margins shrink more than expected in latest quarter",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2025-03-21",
     "easy": "The company raised its yearly forecast.",
     "advanced": "Management said business is running ahead of plan and lifted its full-year targets.",
     "headline": "Company raises full-year targets, citing strong demand",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -631,35 +911,200 @@
     "easy": "An analyst upgrade pushed shares higher.",
     "advanced": "A large bank upgraded the stock, saying the business is recovering faster than expected.",
     "headline": "Major bank upgrades the stock on faster recovery",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-11-11",
     "easy": "Heavy spending plans worried investors.",
     "advanced": "The company raised its spending forecast, which could squeeze profits for a while.",
     "headline": "Company raises spending plans; investors weigh profit hit",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-05-29",
     "easy": "Earnings beat expectations by a wide margin.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2025-06-27",
     "easy": "New rules or a legal ruling worried investors.",
     "advanced": "Proposed rules or a court decision could limit part of the business, so investors priced in the risk.",
     "headline": "Proposed rules could restrict part of the business",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2024-09-06",
     "easy": "A big buyback or dividend lifted the stock.",
     "advanced": "The company said it will return more cash to shareholders through buybacks or a dividend.",
     "headline": "Company announces larger buyback and dividend",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "GOOGL",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A new product launch got a strong reaction.",
+    "advanced": "The company showed a new product and several big customers announced plans to use it.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-20",
+    "easy": "Earnings beat expectations by a wide margin.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2026-04-10",
+    "easy": "New rules or a legal ruling worried investors.",
+    "advanced": "Proposed rules or a court decision could limit part of the business, so investors priced in the risk.",
+    "headline": "Proposed rules could restrict part of the business",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2025-05-02",
+    "easy": "A big buyback or dividend lifted the stock.",
+    "advanced": "The company said it will return more cash to shareholders through buybacks or a dividend.",
+    "headline": "Company announces larger buyback and dividend",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "AVGO",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Earnings beat expectations by a wide margin.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2026-11-04",
+    "easy": "Heavy spending plans worried investors.",
+    "advanced": "The company raised its spending forecast, which could squeeze profits for a while.",
+    "headline": "Company raises spending plans; investors weigh profit hit",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-02-27",
+    "easy": "The company raised its yearly forecast.",
+    "advanced": "Management said business is running ahead of plan and lifted its full-year targets.",
+    "headline": "Company raises full-year targets, citing strong demand",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2025-05-30",
+    "easy": "Interest-rate worries hit the whole market.",
+    "advanced": "Signs that rates may stay high for longer hit stocks broadly, especially fast-growing companies.",
+    "headline": "Stocks slide as rate-cut hopes fade",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "PLTR",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "No clear news. It had climbed a lot, so some investors may have taken profits.",
+    "advanced": "No major news. After a strong rally, some investors were probably locking in gains.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-11-09",
+    "easy": "Earnings beat expectations by a wide margin.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2026-05-15",
+    "easy": "Heavy spending plans worried investors.",
+    "advanced": "The company raised its spending forecast, which could squeeze profits for a while.",
+    "headline": "Company raises spending plans; investors weigh profit hit",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2025-09-05",
+    "easy": "The company raised its yearly forecast.",
+    "advanced": "Management said business is running ahead of plan and lifted its full-year targets.",
+    "headline": "Company raises full-year targets, citing strong demand",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "AMD",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Strong demand news pushed the stock up.",
+    "advanced": "New data showed customers are buying more than expected, and analysts raised their sales estimates.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-27",
+    "easy": "Earnings came in below expectations.",
+    "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
+    "headline": "Margins shrink more than expected in latest quarter",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2026-02-06",
+    "easy": "A new product launch got a strong reaction.",
+    "advanced": "The company showed a new product and several big customers announced plans to use it.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2025-05-30",
+    "easy": "Interest-rate worries hit the whole market.",
+    "advanced": "Signs that rates may stay high for longer hit stocks broadly, especially fast-growing companies.",
+    "headline": "Stocks slide as rate-cut hopes fade",
+    "headlineSource": null,
+    "basis": "news"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -674,49 +1119,56 @@
     "easy": "수요가 강하다는 소식에 주가가 올랐어요.",
     "advanced": "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.",
     "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-11-30",
     "easy": "새 규제나 법원 판결이 투자자들을 걱정시켰어요.",
     "advanced": "새 규제안이나 판결이 사업 일부를 제한할 수 있어서 투자자들이 위험을 반영했어요.",
     "headline": "새 규제안, 사업 일부 제한 가능성",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-10-15",
     "easy": "실적이 기대를 크게 웃돌았어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2026-06-26",
-    "easy": "많이 오른 뒤 차익 실현이 나왔어요.",
-    "advanced": "큰 뉴스는 없었어요. 강하게 오른 뒤 많은 투자자가 이익을 챙기려고 팔았어요.",
+    "easy": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 차익 실현일 수 있어요.",
+    "advanced": "큰 뉴스는 없었어요. 강하게 오른 뒤라 일부 투자자가 이익을 챙긴 것으로 보여요.",
     "headline": null,
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "none"
    },
    {
     "time": "2026-01-23",
     "easy": "신제품 발표에 반응이 뜨거웠어요.",
     "advanced": "회사가 신제품을 공개했고, 여러 대형 고객이 사용 계획을 밝혔어요.",
     "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-05-30",
     "easy": "금리 걱정이 시장 전체를 눌렀어요.",
     "advanced": "금리가 더 오래 높게 유지될 수 있다는 신호에 주식 전반, 특히 성장주가 하락했어요.",
     "headline": "금리 인하 기대 약화에 증시 하락",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2024-10-18",
     "easy": "회사가 연간 전망을 올렸어요.",
     "advanced": "경영진이 사업이 계획보다 잘되고 있다며 연간 목표를 높였어요.",
     "headline": "강한 수요에 연간 목표 상향 조정",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -731,42 +1183,48 @@
     "easy": "수요 둔화 걱정에 주가가 내렸어요.",
     "advanced": "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.",
     "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-11-20",
-    "easy": "공매도 세력이 급하게 주식을 되샀어요.",
-    "advanced": "큰 뉴스는 없었지만 하락에 베팅한 투자자가 많았어요. 가격이 오르자 주식을 되사면서 더 올랐어요.",
+    "easy": "뚜렷한 뉴스가 없어요. 공매도 투자자가 급히 되샀을 수 있어요.",
+    "advanced": "큰 뉴스는 없었지만 하락에 베팅한 투자자가 많았어요. 가격이 오르자 주식을 되사면서 더 올랐을 수 있어요.",
     "headline": null,
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "none"
    },
    {
     "time": "2026-09-10",
     "easy": "실적이 기대에 못 미쳤어요.",
     "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
     "headline": "최근 분기 이익률 예상보다 크게 하락",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2026-03-20",
     "easy": "수요가 강하다는 소식에 주가가 올랐어요.",
     "advanced": "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.",
     "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-08-08",
     "easy": "새 규제나 법원 판결이 투자자들을 걱정시켰어요.",
     "advanced": "새 규제안이나 판결이 사업 일부를 제한할 수 있어서 투자자들이 위험을 반영했어요.",
     "headline": "새 규제안, 사업 일부 제한 가능성",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2024-12-13",
     "easy": "실적이 기대를 크게 웃돌았어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -781,42 +1239,48 @@
     "easy": "큰 뉴스 없는 조용한 하루였어요.",
     "advanced": "시장 전체 흐름을 따라 움직였어요. 회사 관련 특별한 뉴스는 없었어요.",
     "headline": null,
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "none"
    },
    {
     "time": "2026-10-30",
     "easy": "수요가 강하다는 소식에 주가가 올랐어요.",
     "advanced": "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.",
     "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-05-01",
     "easy": "새 규제나 법원 판결이 투자자들을 걱정시켰어요.",
     "advanced": "새 규제안이나 판결이 사업 일부를 제한할 수 있어서 투자자들이 위험을 반영했어요.",
     "headline": "새 규제안, 사업 일부 제한 가능성",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-10-17",
     "easy": "대규모 자사주 매입이나 배당 소식에 주가가 올랐어요.",
     "advanced": "회사가 자사주 매입이나 배당으로 주주에게 더 많은 돈을 돌려주겠다고 밝혔어요.",
     "headline": "자사주 매입·배당 확대 발표",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2025-05-30",
     "easy": "금리 걱정이 시장 전체를 눌렀어요.",
     "advanced": "금리가 더 오래 높게 유지될 수 있다는 신호에 주식 전반, 특히 성장주가 하락했어요.",
     "headline": "금리 인하 기대 약화에 증시 하락",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2024-08-09",
     "easy": "수요 둔화 걱정에 주가가 내렸어요.",
     "advanced": "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.",
     "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -831,35 +1295,40 @@
     "easy": "애널리스트 투자의견 상향에 주가가 올랐어요.",
     "advanced": "대형 은행이 사업 회복이 예상보다 빠르다며 투자의견을 올렸어요.",
     "headline": "대형 은행, 빠른 회복 근거로 투자의견 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-09-30",
     "easy": "실적이 기대를 크게 웃돌았어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2025-12-26",
     "easy": "대규모 투자 계획이 투자자들을 걱정시켰어요.",
     "advanced": "회사가 지출 계획을 늘려서 당분간 이익이 줄어들 수 있어요.",
     "headline": "지출 계획 확대, 이익 감소 우려",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-05-30",
     "easy": "금리 걱정이 시장 전체를 눌렀어요.",
     "advanced": "금리가 더 오래 높게 유지될 수 있다는 신호에 주식 전반, 특히 성장주가 하락했어요.",
     "headline": "금리 인하 기대 약화에 증시 하락",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2025-02-07",
     "easy": "신제품 발표에 반응이 뜨거웠어요.",
     "advanced": "회사가 신제품을 공개했고, 여러 대형 고객이 사용 계획을 밝혔어요.",
     "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -874,28 +1343,32 @@
     "easy": "수요 둔화 걱정에 주가가 내렸어요.",
     "advanced": "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.",
     "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-10-23",
     "easy": "실적이 기대를 크게 웃돌았어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2026-02-20",
     "easy": "실적이 기대에 못 미쳤어요.",
     "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
     "headline": "최근 분기 이익률 예상보다 크게 하락",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2025-03-21",
     "easy": "회사가 연간 전망을 올렸어요.",
     "advanced": "경영진이 사업이 계획보다 잘되고 있다며 연간 목표를 높였어요.",
     "headline": "강한 수요에 연간 목표 상향 조정",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -910,35 +1383,200 @@
     "easy": "애널리스트 투자의견 상향에 주가가 올랐어요.",
     "advanced": "대형 은행이 사업 회복이 예상보다 빠르다며 투자의견을 올렸어요.",
     "headline": "대형 은행, 빠른 회복 근거로 투자의견 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-11-11",
     "easy": "대규모 투자 계획이 투자자들을 걱정시켰어요.",
     "advanced": "회사가 지출 계획을 늘려서 당분간 이익이 줄어들 수 있어요.",
     "headline": "지출 계획 확대, 이익 감소 우려",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2026-05-29",
     "easy": "실적이 기대를 크게 웃돌았어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
    },
    {
     "time": "2025-06-27",
     "easy": "새 규제나 법원 판결이 투자자들을 걱정시켰어요.",
     "advanced": "새 규제안이나 판결이 사업 일부를 제한할 수 있어서 투자자들이 위험을 반영했어요.",
     "headline": "새 규제안, 사업 일부 제한 가능성",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "news"
    },
    {
     "time": "2024-09-06",
     "easy": "대규모 자사주 매입이나 배당 소식에 주가가 올랐어요.",
     "advanced": "회사가 자사주 매입이나 배당으로 주주에게 더 많은 돈을 돌려주겠다고 밝혔어요.",
     "headline": "자사주 매입·배당 확대 발표",
-    "headlineSource": null
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "GOOGL",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "신제품 발표에 반응이 뜨거웠어요.",
+    "advanced": "회사가 신제품을 공개했고, 여러 대형 고객이 사용 계획을 밝혔어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-20",
+    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2026-04-10",
+    "easy": "새 규제나 법원 판결이 투자자들을 걱정시켰어요.",
+    "advanced": "새 규제안이나 판결이 사업 일부를 제한할 수 있어서 투자자들이 위험을 반영했어요.",
+    "headline": "새 규제안, 사업 일부 제한 가능성",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2025-05-02",
+    "easy": "대규모 자사주 매입이나 배당 소식에 주가가 올랐어요.",
+    "advanced": "회사가 자사주 매입이나 배당으로 주주에게 더 많은 돈을 돌려주겠다고 밝혔어요.",
+    "headline": "자사주 매입·배당 확대 발표",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "AVGO",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2026-11-04",
+    "easy": "대규모 투자 계획이 투자자들을 걱정시켰어요.",
+    "advanced": "회사가 지출 계획을 늘려서 당분간 이익이 줄어들 수 있어요.",
+    "headline": "지출 계획 확대, 이익 감소 우려",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-02-27",
+    "easy": "회사가 연간 전망을 올렸어요.",
+    "advanced": "경영진이 사업이 계획보다 잘되고 있다며 연간 목표를 높였어요.",
+    "headline": "강한 수요에 연간 목표 상향 조정",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2025-05-30",
+    "easy": "금리 걱정이 시장 전체를 눌렀어요.",
+    "advanced": "금리가 더 오래 높게 유지될 수 있다는 신호에 주식 전반, 특히 성장주가 하락했어요.",
+    "headline": "금리 인하 기대 약화에 증시 하락",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "PLTR",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 차익 실현일 수 있어요.",
+    "advanced": "큰 뉴스는 없었어요. 강하게 오른 뒤라 일부 투자자가 이익을 챙긴 것으로 보여요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-11-09",
+    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2026-05-15",
+    "easy": "대규모 투자 계획이 투자자들을 걱정시켰어요.",
+    "advanced": "회사가 지출 계획을 늘려서 당분간 이익이 줄어들 수 있어요.",
+    "headline": "지출 계획 확대, 이익 감소 우려",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2025-09-05",
+    "easy": "회사가 연간 전망을 올렸어요.",
+    "advanced": "경영진이 사업이 계획보다 잘되고 있다며 연간 목표를 높였어요.",
+    "headline": "강한 수요에 연간 목표 상향 조정",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "AMD",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "수요가 강하다는 소식에 주가가 올랐어요.",
+    "advanced": "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-27",
+    "easy": "실적이 기대에 못 미쳤어요.",
+    "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
+    "headline": "최근 분기 이익률 예상보다 크게 하락",
+    "headlineSource": null,
+    "basis": "official"
+   },
+   {
+    "time": "2026-02-06",
+    "easy": "신제품 발표에 반응이 뜨거웠어요.",
+    "advanced": "회사가 신제품을 공개했고, 여러 대형 고객이 사용 계획을 밝혔어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2025-05-30",
+    "easy": "금리 걱정이 시장 전체를 눌렀어요.",
+    "advanced": "금리가 더 오래 높게 유지될 수 있다는 신호에 주식 전반, 특히 성장주가 하락했어요.",
+    "headline": "금리 인하 기대 약화에 증시 하락",
+    "headlineSource": null,
+    "basis": "news"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -1218,7 +1856,7 @@
    {
     "time": "2026-12-11",
     "changePct": -1.8,
-    "kind": "normal",
+    "kind": "news",
     "checks": [
      {
       "key": "volume",
@@ -1678,7 +2316,7 @@
    {
     "time": "2026-12-11",
     "changePct": 1.1,
-    "kind": "normal",
+    "kind": "news",
     "checks": [
      {
       "key": "volume",
@@ -2213,6 +2851,630 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
+  "key": "stockMoveType",
+  "item": "GOOGL",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 1.4,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.5177459773898274,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 49.35676184499534,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-20",
+    "changePct": 6.1,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.02453091636934,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.3,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 41.210009502692415,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-04-10",
+    "changePct": -5.3,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.627396307896925,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": -0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 61.093943139678665,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2025-05-02",
+    "changePct": 5.2,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.9442278693058572,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.6,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 63.09030654515327,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "AVGO",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 4.3,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.962164414775785,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 60.38294273979221,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.2,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-11-04",
+    "changePct": -4.8,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.579428114304609,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": -0.5,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 80.72477962781582,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 1.2,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-02-27",
+    "changePct": 7.6,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 4.156495891424688,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 78.22122571001496,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 1.2,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2025-05-30",
+    "changePct": -6,
+    "kind": "market",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.884366244107383,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": -3.2,
+      "status": "warn"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 80.83573487031704,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 1.2,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "PLTR",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": -3.6,
+    "kind": "profitTaking",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.4086618583250683,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 54.50143077261721,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 3.1,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-11-09",
+    "changePct": 9.2,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.7063548593565776,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 84.9666221628838,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 3.1,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-05-15",
+    "changePct": -8.8,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.7146114176465566,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": -0.6,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 30.226144511858834,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 3.1,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2025-09-05",
+    "changePct": 10.7,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 5.096831005969589,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.5,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 80.31018206338501,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 3.1,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "AMD",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 1.9,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.8422549274265323,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 25.931007448059603,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 2.4,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-27",
+    "changePct": -6.7,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.9928566995741885,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": -0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 63.25610006151318,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 2.4,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-02-06",
+    "changePct": 8.3,
+    "kind": "news",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.643345501916769,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.3,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 57.609710550887,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 2.4,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2025-05-30",
+    "changePct": -5.9,
+    "kind": "market",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.6342602587536526,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": -3.2,
+      "status": "warn"
+     },
+     {
+      "key": "trend",
+      "value": false,
+      "status": "weak"
+     },
+     {
+      "key": "rsi",
+      "value": 39.15737298636927,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 2.4,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
   "key": "stockWeather",
   "item": "NVDA",
   "locale": "all",
@@ -2305,6 +3567,70 @@
    "high52": 787.69,
    "pos52": 0.8460384833050366,
    "change1yPct": 48.48834619200939
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "GOOGL",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 16.14431143324495,
+   "monthsOnSide": 5,
+   "aboveMa200": true,
+   "low52": 228.12,
+   "high52": 311.04,
+   "pos52": 0.970815243608297,
+   "change1yPct": 29.63958665882551
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "AVGO",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 44.73201346682609,
+   "monthsOnSide": 26,
+   "aboveMa200": true,
+   "low52": 346.2,
+   "high52": 985.5,
+   "pos52": 0.9992022524636321,
+   "change1yPct": 181.77189118059331
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "PLTR",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 47.285420506468576,
+   "monthsOnSide": 6,
+   "aboveMa200": true,
+   "low52": 93.54,
+   "high52": 213.5,
+   "pos52": 0.8776258752917638,
+   "change1yPct": 71.915261565067
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "AMD",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 3.737664396039131,
+   "monthsOnSide": 16,
+   "aboveMa200": true,
+   "low52": 147.04,
+   "high52": 296.95,
+   "pos52": 0.6865452604896273,
+   "change1yPct": 60.25131427106041
   },
   "updated_at": "2026-12-11T21:10:00Z"
  },
@@ -2480,6 +3806,466 @@
     }
    }
   },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "GOOGL",
+  "locale": "all",
+  "value": {
+   "valueCheck": {
+    "level": "usual",
+    "vsAvg1yPct": 18.243538793239146,
+    "fromHighPct": -0.7780349794238695,
+    "pe": 25,
+    "peAvg5y": 24
+   },
+   "health": {
+    "growth": {
+     "value": 14,
+     "status": "good"
+    },
+    "margin": {
+     "value": 31,
+     "status": "good"
+    },
+    "debt": {
+     "value": 0.1,
+     "status": "good"
+    }
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "AVGO",
+  "locale": "all",
+  "value": {
+   "valueCheck": {
+    "level": "pricey",
+    "vsAvg1yPct": 58.56937819308416,
+    "fromHighPct": -0.05175038051750125,
+    "pe": 41,
+    "peAvg5y": 32
+   },
+   "health": {
+    "growth": {
+     "value": 24,
+     "status": "good"
+    },
+    "margin": {
+     "value": 27,
+     "status": "good"
+    },
+    "debt": {
+     "value": 0.9,
+     "status": "ok"
+    }
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "PLTR",
+  "locale": "all",
+  "value": {
+   "valueCheck": {
+    "level": "pricey",
+    "vsAvg1yPct": 53.88629968100216,
+    "fromHighPct": -6.875878220140519,
+    "pe": 190,
+    "peAvg5y": 150
+   },
+   "health": {
+    "growth": {
+     "value": 38,
+     "status": "good"
+    },
+    "margin": {
+     "value": 22,
+     "status": "good"
+    },
+    "debt": {
+     "value": 0.1,
+     "status": "good"
+    }
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "AMD",
+  "locale": "all",
+  "value": {
+   "valueCheck": {
+    "level": "usual",
+    "vsAvg1yPct": 10.877659663416605,
+    "fromHighPct": -15.82421283044283,
+    "pe": 44,
+    "peAvg5y": 48
+   },
+   "health": {
+    "growth": {
+     "value": 18,
+     "status": "good"
+    },
+    "margin": {
+     "value": 9,
+     "status": "ok"
+    },
+    "debt": {
+     "value": 0.1,
+     "status": "good"
+    }
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "NVDA",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-15T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=NVDA"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-15T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=NVDA"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "7.01"
+    ],
+    "filedAt": "2024-10-18T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=NVDA"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "TSLA",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-09-10T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=TSLA"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-09-10T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=TSLA"
+   },
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2024-12-13T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=TSLA"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2024-12-13T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=TSLA"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "AAPL",
+  "locale": "all",
+  "value": [
+   {
+    "form": "8-K",
+    "items": [
+     "8.01"
+    ],
+    "filedAt": "2025-10-17T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AAPL"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "MSFT",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-09-30T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=MSFT"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-09-30T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=MSFT"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "AMZN",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-23T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AMZN"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-23T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AMZN"
+   },
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-02-20T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AMZN"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-02-20T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AMZN"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "7.01"
+    ],
+    "filedAt": "2025-03-21T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AMZN"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "META",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-05-29T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=META"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-05-29T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=META"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "8.01"
+    ],
+    "filedAt": "2024-09-06T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=META"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "GOOGL",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-20T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=GOOGL"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-20T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=GOOGL"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "8.01"
+    ],
+    "filedAt": "2025-05-02T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=GOOGL"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "AVGO",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-12-11T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AVGO"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-12-11T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AVGO"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "7.01"
+    ],
+    "filedAt": "2026-02-27T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AVGO"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "PLTR",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-11-09T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=PLTR"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-11-09T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=PLTR"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "7.01"
+    ],
+    "filedAt": "2025-09-05T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=PLTR"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "AMD",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-27T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AMD"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-27T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=AMD"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "accuracyWeeks",
+  "item": "",
+  "locale": "all",
+  "value": [
+   {
+    "start": "2026-11-30",
+    "right": 15,
+    "partly": 2,
+    "wrong": 1,
+    "unclear": 2,
+    "reports": 4
+   },
+   {
+    "start": "2026-11-23",
+    "right": 14,
+    "partly": 3,
+    "wrong": 2,
+    "unclear": 1,
+    "reports": 6
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "corrections",
+  "item": "",
+  "locale": "en",
+  "value": [
+   {
+    "ticker": "NVDA",
+    "time": "2026-11-30",
+    "said": "No clear news. It had climbed a lot, so some investors may have taken profits.",
+    "fixed": "New rules or a legal ruling worried investors.",
+    "correctedAt": "2026-12-07"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "corrections",
+  "item": "",
+  "locale": "ko",
+  "value": [
+   {
+    "ticker": "NVDA",
+    "time": "2026-11-30",
+    "said": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 차익 실현일 수 있어요.",
+    "fixed": "새 규제나 법원 판결이 투자자들을 걱정시켰어요.",
+    "correctedAt": "2026-12-07"
+   }
+  ],
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {

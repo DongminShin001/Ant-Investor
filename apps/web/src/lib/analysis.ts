@@ -107,7 +107,7 @@ export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind
   let kind: MoveKind;
   if (Math.abs(ctx.marketMovePct) >= 1 && sameDirAsMarket && Math.abs(pct) < 2 * Math.abs(ctx.marketMovePct)) kind = "market";
   else if (up && ctx.shortInterestPct >= 10 && volRatio >= 2 && !ctx.hasNews) kind = "shortCover";
-  else if (up && rsiBefore < 30) kind = "oversoldBounce";
+  else if (up && rsiBefore < 30 && !ctx.hasNews) kind = "oversoldBounce";
   else if (!up && rsiBefore > 70 && !ctx.hasNews) kind = "profitTaking";
   // "normal" tells readers there was no news, so a day with news must never end up there.
   else if (ctx.hasNews && volRatio >= 0.8) kind = "news";

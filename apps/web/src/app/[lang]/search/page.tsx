@@ -20,6 +20,7 @@ export default async function SearchPage() {
         placeholder={dict.search.placeholder}
         noResults={dict.search.noResults}
         popular={dict.search.popular}
+        clear={dict.search.clear}
       />
     </div>
   );

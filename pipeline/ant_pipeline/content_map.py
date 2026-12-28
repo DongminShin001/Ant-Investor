@@ -21,6 +21,8 @@ class MadeBy(StrEnum):
     """Calculated by our own code."""
     AI = "ai"
     """Written by the AI: words only, never numbers or labels."""
+    PERSON = "person"
+    """Written by a person, such as a corrected explanation."""
 
 
 class ContentPiece(BaseModel):

@@ -31,3 +31,7 @@ export const fmtMarketTime = (iso: string, intl: string) => {
     time: d.toLocaleTimeString(intl, { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }),
   };
 };
+
+/** The New York calendar day of an ISO time. */
+export const fmtMarketDay = (iso: string, intl: string) =>
+  new Date(iso).toLocaleDateString(intl, { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });

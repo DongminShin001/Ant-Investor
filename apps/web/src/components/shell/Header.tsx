@@ -39,6 +39,7 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
                 placeholder={`${dict.nav.search}…`}
                 noResults={dict.search.noResults}
                 popular={dict.search.popular}
+                clear={dict.search.clear}
               />
             </div>
             <Link
@@ -62,11 +63,16 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
   );
 }
 
-export function Footer({ dict }: { dict: Dictionary }) {
+export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
     <footer className="border-t border-border px-4 pb-24 pt-8 text-xs text-faint sm:px-8 md:pb-10">
       <div className="mx-auto max-w-6xl space-y-2">
         <p className="max-w-3xl leading-relaxed">{dict.footer.disclaimer}</p>
+        <p>
+          <Link href={`/${locale}/accuracy`} className="underline hover:text-muted">
+            {dict.trust.howOften}
+          </Link>
+        </p>
         <p>
           <a href="https://www.tradingview.com/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
             {dict.footer.charts}

@@ -26,7 +26,7 @@ const HISTORY = 5;
 
 const rows = [];
 for (const [key, { madeBy }] of Object.entries(map)) {
-  const words = madeBy === "ai" || key === "numberNotes";
+  const words = madeBy === "ai" || madeBy === "person" || key === "numberNotes";
   for (const locale of words ? ["en", "ko"] : ["all"]) {
     let { value, updatedAt } = readSample(key, words ? locale : "en");
     if (!full && key === "marketHistory") value = { days: value.days.slice(-HISTORY), closes: value.closes.slice(-HISTORY) };

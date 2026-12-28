@@ -9,7 +9,6 @@ import { basketSeries, dollarCostAverage, normalize, pctReturn } from "@/lib/ind
 import { fmtSignedPct, fmtUsd } from "@/lib/format";
 import { FREE_LIMIT, toggleInIndex, useMyIndex } from "@/lib/my-index";
 import type { CardData, IndexData } from "@/content/stocks";
-import { fmt } from "@/i18n/config";
 import type { Trend } from "@/lib/analysis";
 import { KindBadge, ValueBadge, WeatherIcon } from "../Badges";
 import { JournalNote, type JournalLabels } from "../journal/JournalNotes";
@@ -28,10 +27,6 @@ export interface MyIndexLabels {
   ms: Dictionary["myStocks"];
   journal: JournalLabels;
   weather: Record<Trend, string>;
-  /** Show returns in won too (Korean readers). */
-  showWon: boolean;
-  /** USD/KRW change today, %. Negative = the won got stronger. */
-  fxPct: number;
 }
 
 function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
@@ -101,19 +96,10 @@ export function MyIndexApp({
             <h2 className="text-xl font-black sm:text-2xl">{labels.ms.weatherTitle}</h2>
             <p className="text-sm text-faint">{labels.ms.weatherIntro}</p>
           </div>
-          {labels.showWon && (
-            <p className="rounded-2xl bg-panel-2 px-4 py-3 text-sm leading-relaxed">
-              {fmt(labels.ms.fxNote, {
-                pct: fmtSignedPct(labels.fxPct, intl),
-                effect: labels.fxPct < 0 ? labels.ms.fxLower : labels.ms.fxHigher,
-              })}
-            </p>
-          )}
           <ul className="divide-y divide-border">
             {cards
               .filter((c) => tickers.includes(c.ticker))
               .map((c) => {
-                const won = ((1 + c.changePct / 100) * (1 + labels.fxPct / 100) - 1) * 100;
                 return (
                   <li key={c.ticker} className="space-y-2.5 py-4">
                     <div className="flex items-center gap-3">
@@ -128,11 +114,6 @@ export function MyIndexApp({
                       </Link>
                       <span className="flex flex-col items-end text-sm">
                         <Change pct={c.changePct} />
-                        {labels.showWon && (
-                          <span className="num text-xs text-faint">
-                            {labels.ms.inWon} {fmtSignedPct(won, intl)}
-                          </span>
-                        )}
                       </span>
                       <button
                         onClick={() => toggleInIndex(tickers, c.ticker)}

@@ -82,7 +82,9 @@ def _write(writer: LLM, requests: Sequence[Request], problems: dict[str, list[st
 
 
 def _rows(store: Store, request: Request, draft: Draft) -> list[Row]:
-    cited = next((h for h in request.facts.headlines if h.id in draft.headline_ids), None)
+    used = [h for h in request.facts.headlines if h.id in draft.headline_ids]
+    # The company's own words are the stronger source.
+    cited = next((h for h in used if h.official), used[0] if used else None)
     rows = []
     for lang in LANGS:
         words = {t.field: t.text.strip() for t in draft.texts if t.lang == lang}
@@ -202,6 +204,7 @@ def stock_why(ticker: str, day: date, facts: Facts) -> Request:
             "advanced": words["advanced"],
             "headline": cited.title if cited else None,
             "headlineSource": source,
+            "basis": "none" if cited is None else "official" if cited.official else "news",
         }
         days = [today, *(d for d in earlier if d["time"] != today["time"])]
         return sorted(days, key=lambda d: str(d["time"]), reverse=True)

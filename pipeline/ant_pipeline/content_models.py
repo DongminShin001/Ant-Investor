@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 from pydantic.alias_generators import to_camel
 
 Trend = Literal["up", "side", "down"]
@@ -35,7 +35,7 @@ class _Piece(BaseModel):
 class TickerInfo(_Piece):
     ticker: Ticker
     name: str = Field(min_length=1)
-    sector: Literal["semis", "autos", "consumerTech", "software", "ecommerce", "social"]
+    sector: Literal["semis", "autos", "consumerTech", "software", "ecommerce", "social", "internet"]
 
 
 class StockPrice(_Piece):
@@ -63,6 +63,38 @@ class StockWhy(_Piece):
     advanced: Text
     headline: str | None
     headline_source: HeadlineSource | None
+    basis: Literal["official", "news", "none"]
+    """Where the reason comes from: a company filing, a news report, or nothing but numbers."""
+
+    @model_validator(mode="after")
+    def _basis_needs_a_headline(self) -> StockWhy:
+        if (self.basis == "none") != (self.headline is None):
+            raise ValueError("a reason has a source exactly when it has a headline")
+        return self
+
+
+class Filing(_Piece):
+    form: Literal["8-K", "10-K", "10-Q", "DEF 14A"]
+    items: list[Annotated[str, Field(pattern=r"^\d\.\d{2}$")]]
+    filed_at: datetime
+    url: str = Field(pattern=r"^https://www\.sec\.gov/")
+
+
+class AccuracyWeek(_Piece):
+    start: date
+    right: int = Field(ge=0)
+    partly: int = Field(ge=0)
+    wrong: int = Field(ge=0)
+    unclear: int = Field(ge=0)
+    reports: int = Field(ge=0)
+
+
+class Correction(_Piece):
+    ticker: Ticker
+    time: date
+    said: Text
+    fixed: str = Field(min_length=1, max_length=200)
+    corrected_at: date
 
 
 class Check(_Piece):
@@ -228,6 +260,7 @@ PER_STOCK: dict[str, TypeAdapter[Any]] = {
     "stockHistory": TypeAdapter(list[Candle]),
     "stockWhy": TypeAdapter(list[StockWhy]),
     "stockMoveType": TypeAdapter(list[StockMoveType]),
+    "stockFilings": TypeAdapter(list[Filing]),
     "stockWeather": TypeAdapter(StockWeather),
     "stockHealth": TypeAdapter(StockHealth),
 }
@@ -235,6 +268,8 @@ PER_STOCK: dict[str, TypeAdapter[Any]] = {
 
 WHOLE: dict[str, TypeAdapter[Any]] = {
     "tickers": TypeAdapter(list[TickerInfo]),
+    "accuracyWeeks": TypeAdapter(list[AccuracyWeek]),
+    "corrections": TypeAdapter(list[Correction]),
     "indices": TypeAdapter(list[IndexQuote]),
     "marketHistory": TypeAdapter(MarketHistory),
     "marketWeather": TypeAdapter(MarketWeather),

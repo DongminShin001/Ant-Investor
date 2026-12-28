@@ -3,7 +3,7 @@
 import type { BigPicture, Check, HealthCheck, MoveKind, Trend, ValueCheck } from "@/lib/analysis";
 import type { CalendarKey, NumberCategory, NumberKey } from "@/lib/numbers";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import type { Candle } from "@/lib/types";
+import type { Basis, Candle } from "@/lib/types";
 
 export type ByTicker<T> = Record<string, T>;
 
@@ -21,6 +21,37 @@ export interface StockWhy {
   /** Main news headline used, or null when there was no clear news. */
   headline: string | null;
   headlineSource: { name: string; url: string } | null;
+  basis: Basis;
+}
+
+/** One company filing with the SEC. The site explains `form` and `items` in fixed plain words. */
+export interface Filing {
+  form: "8-K" | "10-K" | "10-Q" | "DEF 14A";
+  /** 8-K item numbers such as "2.02"; empty for other forms. */
+  items: string[];
+  filedAt: string; // ISO 8601
+  url: string;
+}
+
+/** One week of the accuracy report. Counts are of randomly picked explanations a person checked. */
+export interface AccuracyWeek {
+  start: string; // Monday, YYYY-MM-DD
+  right: number;
+  partly: number;
+  wrong: number;
+  /** Nobody can tell what moved the price that day. */
+  unclear: number;
+  /** "This looks wrong" reports from readers about that week. */
+  reports: number;
+}
+
+/** An explanation we got wrong and replaced. */
+export interface Correction {
+  ticker: string;
+  time: string; // the explained day, YYYY-MM-DD
+  said: string;
+  fixed: string;
+  correctedAt: string; // YYYY-MM-DD
 }
 
 export interface StockMoveType {
@@ -78,6 +109,13 @@ export interface Content {
   stockMoveType: ByTicker<StockMoveType[]>;
   stockWeather: ByTicker<BigPicture>;
   stockHealth: ByTicker<{ valueCheck: ValueCheck; health: HealthCheck }>;
+
+  /** Newest first. */
+  stockFilings: ByTicker<Filing[]>;
+  /** Newest first. */
+  accuracyWeeks: AccuracyWeek[];
+  /** Newest first. */
+  corrections: Correction[];
 
   indices: IndexQuote[];
   marketHistory: { days: string[]; closes: number[] };

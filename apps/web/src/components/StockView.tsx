@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { MoveKind } from "@/lib/analysis";
 import { fmtDay } from "@/lib/format";
-import type { Candle, MoveEvent } from "@/lib/types";
-import { KindBadge } from "./Badges";
+import type { Basis, Candle, MoveEvent } from "@/lib/types";
+import { BasisBadge, KindBadge } from "./Badges";
 import { Change } from "./Change";
 import { ModeToggle, type Mode, type ModeLabels } from "./ModeToggle";
 import { PriceChart } from "./PriceChart";
@@ -25,10 +25,12 @@ export interface StockViewLabels {
   whyTitle: string;
   whyHint: string;
   markersHint: string;
+  chartRange: string;
   proLock: string;
   proHref: string;
   mode: ModeLabels;
   kinds: Record<MoveKind, string>;
+  basis: Record<Basis, string>;
 }
 
 export function StockView({
@@ -57,7 +59,7 @@ export function StockView({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-      <PriceChart candles={candles} events={events} selected={selected} onSelect={select} intl={intl} hint={labels.markersHint} />
+      <PriceChart candles={candles} events={events} selected={selected} onSelect={select} intl={intl} hint={labels.markersHint} rangeLabel={labels.chartRange} />
 
       <section className="flex min-h-0 flex-col rounded-3xl border border-border bg-panel">
         <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">
@@ -95,7 +97,10 @@ export function StockView({
                   </div>
                 ) : (
                   <div className="space-y-2 px-4 pb-3 pt-2">
-                    <KindBadge kind={e.kind} label={labels.kinds[e.kind]} />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <KindBadge kind={e.kind} label={labels.kinds[e.kind]} />
+                      <BasisBadge basis={e.basis} label={labels.basis[e.basis]} />
+                    </div>
                     <p className="text-sm leading-relaxed">{mode === "easy" ? e.easy : e.advanced}</p>
                     {active && evidence[e.time]}
                   </div>

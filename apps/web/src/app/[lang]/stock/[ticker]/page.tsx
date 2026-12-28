@@ -3,20 +3,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { KindBadge } from "@/components/Badges";
+import { BasisBadge, KindBadge } from "@/components/Badges";
 import { Change } from "@/components/Change";
 import { AddToIndexButton } from "@/components/stock/AddToIndexButton";
 import { Checkup } from "@/components/stock/Checkup";
 import { Evidence } from "@/components/stock/Evidence";
+import { FilingsCard } from "@/components/stock/FilingsCard";
 import { BigPictureCard, HealthCard, ValueCard } from "@/components/stock/LongTermCards";
 import { StockView } from "@/components/StockView";
 import { DataAge, NotReady } from "@/components/ContentStatus";
 import { readPiece } from "@/content";
 import { getStock } from "@/content/stocks";
-import { DEFAULT_LOCALE, LOCALE_META } from "@/i18n/config";
+import type { Basis } from "@/lib/types";
+import { DEFAULT_LOCALE, fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import type { MoveKind } from "@/lib/analysis";
-import { fmtUsd } from "@/lib/format";
+import { fmtDay, fmtUsd } from "@/lib/format";
+import { pageAlternates } from "@/lib/site";
+import { stockName } from "@/lib/universe";
 
 export async function generateStaticParams() {
   const tickers = await readPiece("tickers", DEFAULT_LOCALE);
@@ -26,10 +30,19 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/stock/[ticker]">): Promise<Metadata> {
   const { ticker } = await params;
-  const { dict } = await getI18n();
+  const { locale, dict } = await getI18n();
   const s = await getStock(ticker, dict);
-  return s ? { title: `${s.name} (${s.ticker}) · ${dict.stock.whyTitle}` } : {};
+  if (!s) return {};
+  // The question people type into a search engine, answered in the description.
+  const title = fmt(dict.seo[direction(s.changePct)], { name: stockName(s, locale), ticker: s.ticker });
+  return {
+    title,
+    description: `${fmtDay(s.today.time, LOCALE_META[locale].intl)}: ${s.easy}`,
+    alternates: pageAlternates(`/stock/${s.ticker}`, locale),
+  };
 }
+
+const direction = (pct: number) => (pct > 0 ? "up" : pct < 0 ? "down" : "flat");
 
 export default function StockPage({ params }: PageProps<"/[lang]/stock/[ticker]">) {
   // Params are read inside Suspense so the page shell can show instantly.
@@ -49,10 +62,11 @@ async function StockContent({ ticker }: { ticker: string }) {
   const intl = LOCALE_META[locale].intl;
   const kinds = Object.fromEntries(Object.entries(dict.diag.kinds).map(([k, v]) => [k, v.label])) as Record<MoveKind, string>;
   const { today } = s;
+  const name = stockName(s, locale);
   const evidence = Object.fromEntries(
     s.events.map((e) => [
       e.time,
-      <Evidence key={e.time} kind={e.kind} checks={e.checks} headline={e.headline} source={e.headlineSource} time={e.time} dict={dict} intl={intl} />,
+      <Evidence key={e.time} kind={e.kind} checks={e.checks} headline={e.headline} source={e.headlineSource} basis={e.basis} correction={s.corrections.get(e.time)} ticker={s.ticker} time={e.time} dict={dict} intl={intl} locale={locale} />,
     ]),
   );
 
@@ -69,7 +83,7 @@ async function StockContent({ ticker }: { ticker: string }) {
             <span className="num rounded-md bg-ink px-2.5 py-1 text-[15px] font-bold text-on-ink">{s.ticker}</span>
             <span className="text-[15px] text-faint">{s.sector}</span>
           </div>
-          <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-[44px]">{s.name}</h1>
+          <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-[44px]">{name}</h1>
         </div>
         <div className="flex flex-col items-start gap-3 sm:items-end">
           <div className="flex flex-wrap items-baseline gap-3">
@@ -94,14 +108,19 @@ async function StockContent({ ticker }: { ticker: string }) {
       {/* Today: what happened, what kind of move, and the evidence */}
       <section className="space-y-3 rounded-3xl border border-border bg-panel p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-sm font-bold text-faint">{dict.stock.today}</h2>
+          <h2 className="w-full text-sm font-bold text-faint">
+            {fmt(dict.seo[`${direction(s.changePct)}On`], { name, date: fmtDay(today.time, intl) })}
+          </h2>
           <KindBadge kind={s.kind} label={kinds[s.kind]} size="md" />
+          {today.basis && <BasisBadge basis={today.basis} label={dict.trust.basis[today.basis].label} />}
         </div>
         <p className="text-xl font-bold leading-snug sm:text-2xl">{s.easy}</p>
         <p className="text-[15px] text-muted">{dict.diag.kinds[s.kind].explain}</p>
-        <Evidence kind={today.kind} checks={today.checks} headline={today.headline} source={today.headlineSource} time={today.time} dict={dict} intl={intl} />
+        <Evidence kind={today.kind} checks={today.checks} headline={today.headline} source={today.headlineSource} basis={today.basis} correction={s.corrections.get(today.time)} ticker={s.ticker} time={today.time} dict={dict} intl={intl} locale={locale} />
         <p className="text-xs text-faint">{dict.common.notAdvice}</p>
       </section>
+
+      <FilingsCard filings={s.filings} dict={dict} intl={intl} />
 
       {/* Chart + every big-move day */}
       <StockView
@@ -113,10 +132,12 @@ async function StockContent({ ticker }: { ticker: string }) {
           whyTitle: dict.stock.whyTitle,
           whyHint: dict.stock.whyHint,
           markersHint: dict.stock.markersHint,
+          chartRange: dict.stock.chartRange,
           proLock: dict.stock.proLock,
           proHref: `/${locale}/pro`,
           mode: { easy: dict.common.easy, advanced: dict.common.advanced, viewMode: dict.common.viewMode },
           kinds,
+          basis: Object.fromEntries(Object.entries(dict.trust.basis).map(([k, v]) => [k, v.label])) as Record<Basis, string>,
         }}
       />
 

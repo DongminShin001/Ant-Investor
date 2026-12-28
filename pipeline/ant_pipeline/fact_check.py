@@ -34,6 +34,8 @@ class Headline(_Strict):
     source: str = Field(min_length=1)
     url: str = Field(pattern=r"^https?://")
     published_at: datetime
+    official: bool = False
+    """The company said it itself, in an SEC filing."""
 
 
 class Facts(_Strict):

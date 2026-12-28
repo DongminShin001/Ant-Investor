@@ -146,6 +146,7 @@ def test_new_day_is_added_to_the_days_before() -> None:
         "advanced": "y",
         "headline": None,
         "headlineSource": None,
+        "basis": "none",
     }
     store = MemoryStore(rows={("stockWhy", "TSLA", lang): [old] for lang in ("en", "ko")})
     run(FakeLLM("gemini/a"), FakeLLM("groq/b"), store=store)

@@ -11,7 +11,8 @@ import {
   type MoveKind,
 } from "@/lib/analysis";
 import type { Candle } from "@/lib/types";
-import type { ByTicker, Content, StockWhy, Ticker } from "../types";
+import type { Basis } from "@/lib/types";
+import type { ByTicker, Content, Correction, Filing, StockWhy, Ticker } from "../types";
 import type { SampleText } from "./text.en";
 
 const END_DATE = "2026-12-11"; // last sample trading day (a Friday)
@@ -112,7 +113,52 @@ const SEEDS: StockSeed[] = [
       { daysAgo: 590, pct: 12.4, reason: "buyback", market: 0.8, news: true },
     ],
   },
+  {
+    ticker: "GOOGL", name: "Alphabet", sector: "internet", startPrice: 130, drift: 0.11, vol: 1.6, baseVolume: 30e6, shortInterestPct: 0.8,
+    fundamentals: { pe: 25, peAvg5y: 24, revenueGrowthPct: 14, profitMarginPct: 31, debtToEquity: 0.1 },
+    events: [
+      { daysAgo: 0, pct: 1.4, reason: "productLaunch", market: 0.4, news: true },
+      { daysAgo: 38, pct: 6.1, reason: "earningsBeat", market: 0.3, news: true },
+      { daysAgo: 175, pct: -5.3, reason: "regulation", market: -0.4, news: true },
+      { daysAgo: 420, pct: 5.2, reason: "buyback", market: 0.6, news: true },
+    ],
+  },
+  {
+    ticker: "AVGO", name: "Broadcom", sector: "semis", startPrice: 90, drift: 0.18, vol: 2.2, baseVolume: 28e6, shortInterestPct: 1.2,
+    fundamentals: { pe: 41, peAvg5y: 32, revenueGrowthPct: 24, profitMarginPct: 27, debtToEquity: 0.9 },
+    events: [
+      { daysAgo: 0, pct: 4.3, reason: "earningsBeat", market: 0.4, news: true },
+      { daysAgo: 27, pct: -4.8, reason: "spendingWorries", market: -0.5, news: true },
+      { daysAgo: 205, pct: 7.6, reason: "guidanceUp", market: 0.4, news: true },
+      { daysAgo: 400, pct: -6.0, reason: "rateFears", market: -3.2, news: true },
+    ],
+  },
+  {
+    ticker: "PLTR", name: "Palantir", sector: "software", startPrice: 25, drift: 0.24, vol: 3.0, baseVolume: 60e6, shortInterestPct: 3.1,
+    fundamentals: { pe: 190, peAvg5y: 150, revenueGrowthPct: 38, profitMarginPct: 22, debtToEquity: 0.1 },
+    events: [
+      { daysAgo: 0, pct: -3.6, reason: "profitTaking", market: 0.4, news: false },
+      { daysAgo: 24, pct: 9.2, reason: "earningsBeat", market: 0.2, news: true },
+      { daysAgo: 150, pct: -8.8, reason: "spendingWorries", market: -0.6, news: true },
+      { daysAgo: 330, pct: 10.7, reason: "guidanceUp", market: 0.5, news: true },
+    ],
+  },
+  {
+    ticker: "AMD", name: "AMD", sector: "semis", startPrice: 110, drift: 0.09, vol: 2.5, baseVolume: 50e6, shortInterestPct: 2.4,
+    fundamentals: { pe: 44, peAvg5y: 48, revenueGrowthPct: 18, profitMarginPct: 9, debtToEquity: 0.1 },
+    events: [
+      { daysAgo: 0, pct: 1.9, reason: "demandStrong", market: 0.4, news: true },
+      { daysAgo: 33, pct: -6.7, reason: "earningsMiss", market: -0.2, news: true },
+      { daysAgo: 220, pct: 8.3, reason: "productLaunch", market: 0.3, news: true },
+      { daysAgo: 400, pct: -5.9, reason: "rateFears", market: -3.2, news: true },
+    ],
+  },
 ];
+
+/** Reasons a company would announce itself, and the 8-K item it would use. */
+const FILED_AS: Partial<Record<ReasonKey, string>> = { earningsBeat: "2.02", earningsMiss: "2.02", guidanceUp: "7.01", buyback: "8.01" };
+
+const basisOf = (e: EventSeed): Basis => (!e.news ? "none" : FILED_AS[e.reason] ? "official" : "news");
 
 /** Deterministic PRNG so server and client render the same numbers. */
 function mulberry32(seed: number) {
@@ -201,9 +247,27 @@ export function sampleStockWhy(text: SampleText): ByTicker<StockWhy[]> {
   return byTicker((b) =>
     b.events.map((e) => {
       const { easy, advanced, headline } = text.reasons[e.seed.reason];
-      return { time: e.time, easy, advanced, headline: e.seed.news ? headline || null : null, headlineSource: null };
+      return { time: e.time, easy, advanced, headline: e.seed.news ? headline || null : null, headlineSource: null, basis: basisOf(e.seed) };
     }),
   );
+}
+
+/** One example of a replaced explanation: the stock's newest move with news. */
+export function sampleCorrections(text: SampleText): Correction[] {
+  const { time } = BUILT.get("NVDA")!.events[1];
+  return [{ ticker: "NVDA", time, said: text.reasons.profitTaking.easy, fixed: text.reasons.regulation.easy, correctedAt: "2026-12-07" }];
+}
+
+/** Made-up filings. The links open the company's real filing list, since these ones don't exist. */
+function sampleFilings(b: Built): Filing[] {
+  return b.events.flatMap((e): Filing[] => {
+    const item = FILED_AS[e.seed.reason];
+    if (!item) return [];
+    const url = `https://www.sec.gov/edgar/browse/?CIK=${b.seed.ticker}`;
+    const filedAt = `${e.time}T12:30:00Z`;
+    const report: Filing[] = item === "2.02" ? [{ form: "10-Q", items: [], filedAt, url }] : [];
+    return [...report, { form: "8-K", items: [item], filedAt, url }];
+  });
 }
 
 /** Daily closes of an S&P 500 stand-in, scaled so the last value is `lastClose`. */
@@ -225,6 +289,7 @@ export const sampleStocks = {
   stockPrices: byTicker((b) => ({ price: b.candles[b.candles.length - 1].close, changePct: b.events[0].seed.pct })),
   stockHistory: byTicker((b) => b.candles),
   stockMoveType: byTicker((b) => b.events.map((e) => ({ time: e.time, changePct: e.seed.pct, kind: e.kind, checks: e.checks }))),
+  stockFilings: byTicker(sampleFilings),
   stockWeather: byTicker((b) => b.big),
   stockHealth: byTicker((b) => ({ valueCheck: valueCheck(b.candles, b.seed.fundamentals), health: health(b.seed.fundamentals) })),
 } satisfies Partial<Content>;
