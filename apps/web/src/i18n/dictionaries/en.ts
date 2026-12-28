@@ -1,6 +1,9 @@
 // English is the source dictionary: every other language must have the same keys
 // (TypeScript enforces it through the Dictionary type).
+import { me } from "./me.en";
+
 export const en = {
+  me,
   meta: {
     title: "Ant Investor",
     description: "Stop staring at charts. See the big picture. Stock moves explained simply for everyday investors.",
@@ -197,7 +200,7 @@ export const en = {
       worth: "It would be worth",
       note: "Past results. Not a prediction or a promise.",
     },
-    saved: "Saved on this device. Synced to your account after sign-in (coming soon).",
+    saved: "Saved on this device, and in your account once you sign in.",
     periods: { y1: "1 year", y3: "3 years" },
   },
   learn: {
@@ -400,7 +403,7 @@ export const en = {
     colorsHint: "Green for up is the US standard. Pick red for up if you are used to Korean charts.",
     colorModes: { green: "Green up · red down", red: "Red up · blue down" },
     language: "Language",
-    savedLocally: "Saved on this device. Synced to your account after sign-in (coming soon).",
+    savedLocally: "Saved on this device.",
   },
   pro: {
     title: "Ant Pro · coming soon",

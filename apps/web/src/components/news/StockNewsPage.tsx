@@ -8,6 +8,7 @@ import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { fmtDay } from "@/lib/format";
 import { pageAlternates } from "@/lib/site";
+import { MarkToday } from "../account/CloudSync";
 import { BasisBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { AddToIndexButton } from "../stock/AddToIndexButton";
@@ -43,6 +44,7 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-7 px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
+      <MarkToday />
       <Link href={`/${locale}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
         <ChevronLeft className="h-4 w-4" aria-hidden /> {dict.nav.today}
       </Link>

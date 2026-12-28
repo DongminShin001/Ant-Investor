@@ -85,6 +85,10 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               {" · "}
             </>
           )}
+          <Link href={`/${locale}/privacy`} className="underline hover:text-muted">
+            {dict.me.privacy.link}
+          </Link>
+          {" · "}
           <Link href={`/${locale}/status`} className="underline hover:text-muted">
             {dict.status.title}
           </Link>

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { CloudSync } from "@/components/account/CloudSync";
 import { BottomTabs } from "@/components/shell/NavLinks";
 import { Footer, Header, navItems } from "@/components/shell/Header";
 import { ThemeScript } from "@/components/shell/ThemeScript";
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <Header locale={locale} dict={dict} />
         <main className="flex-1">{children}</main>
         <Footer locale={locale} dict={dict} />
+        <CloudSync />
         <BottomTabs items={navItems(locale, dict)} />
       </body>
     </html>

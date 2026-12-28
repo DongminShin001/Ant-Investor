@@ -1,7 +1,7 @@
 "use client";
 
 // "My index": the user's own basket of stocks, equally weighted.
-// Stored on this device until sign-in exists (Phase 3), then synced to Supabase.
+// Stored on this device; after sign-in, lib/cloud.ts keeps it in the account too.
 import { useSyncExternalStore } from "react";
 
 const KEY = "ant-my-index";
@@ -29,7 +29,7 @@ function notify() {
   listeners.forEach((l) => l());
 }
 
-function subscribe(listener: () => void) {
+export function subscribeMyIndex(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
     if (e.key === KEY) {
@@ -46,8 +46,11 @@ function subscribe(listener: () => void) {
 
 /** Tickers in my index (empty during server render). */
 export function useMyIndex(): string[] {
-  return useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  return useSyncExternalStore(subscribeMyIndex, snapshot, () => EMPTY);
 }
+
+/** The same list outside React. */
+export const getMyIndex = snapshot;
 
 export function setMyIndex(tickers: string[]) {
   cache = tickers;

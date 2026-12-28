@@ -6,6 +6,7 @@ import { useState } from "react";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { Trend } from "@/lib/analysis";
+import { MAX } from "@/lib/diary-model";
 import { useJournal, writeJournal } from "@/lib/journal";
 import { FREE_LIMIT, setMyIndex, useMyIndex } from "@/lib/my-index";
 import { UNIVERSE, UNIVERSE_GROUPS, type UniverseItem } from "@/lib/universe";
@@ -185,7 +186,7 @@ export function StartFlow({
               <textarea
                 id={`why-${t}`}
                 rows={2}
-                maxLength={500}
+                maxLength={MAX.reason}
                 value={drafts[t] ?? ""}
                 onChange={(e) => setDrafts({ ...drafts, [t]: e.target.value })}
                 placeholder={s.reasonPlaceholder}

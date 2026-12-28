@@ -180,12 +180,13 @@ approve in writing), FMP (separate display agreement).
 ## Launching without prices
 
 Decided on 2026-12-28: launch free, without stock prices, and add them when there is money for a
-licence. Two settings, both off by default on the live site:
+licence. Three settings, all off by default on the live site:
 
 | | Without prices (launch) | With prices (later) |
 |---|---|---|
 | Pipeline: `TWELVE_DATA_API_KEY` | Empty | Set, on a Venture plan |
 | Web: `SHOW_PRICES` | `off` (default when live) | `on` |
+| Morning email: GitHub variable `SHOW_PRICES` | Empty: news only | `on` |
 | Home page | US economy news, companies in the news, the daily question, big numbers | Market weather, indexes, movers |
 | Stock page | News in plain words, headlines, company filings | Price, chart, weather, why it moved |
 | My stocks | News and why you bought | Weather, returns, monthly buying |
@@ -202,7 +203,8 @@ licence. Two settings, both off by default on the live site:
 - `stockHeadlines` and `marketHeadlines` are always published. Without AI keys the pages show these.
 
 **To turn prices on:** buy Twelve Data Venture, add `TWELVE_DATA_API_KEY` to GitHub Secrets, wait
-for one good run (`/status`), then set `SHOW_PRICES=on` in Vercel and redeploy. No code changes.
+for one good run (`/status`), then set `SHOW_PRICES=on` in Vercel
+and as a GitHub variable (for the email), and redeploy. No code changes.
 About 25 Ant Pro members at $5.99 cover $149, before payment fees.
 
 To see the launch version with sample data: `SHOW_PRICES=off npm run dev`.

@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { AccountApp } from "@/components/account/AccountApp";
+import { Page, PageTitle } from "@/components/ui";
+import { getI18n } from "@/i18n/dictionaries";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n();
+  return { title: dict.me.account.title };
+}
+
+export default async function AccountPage() {
+  const { locale, dict } = await getI18n();
+  return (
+    <Page narrow>
+      <PageTitle title={dict.me.account.title} />
+      <AccountApp locale={locale} t={dict.me.account} />
+    </Page>
+  );
+}

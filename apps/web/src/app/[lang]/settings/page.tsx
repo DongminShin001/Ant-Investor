@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SettingsForm } from "@/components/settings/SettingsForm";
+import { MoreLink } from "@/components/ui";
 import { getI18n } from "@/i18n/dictionaries";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,6 +28,7 @@ export default async function SettingsPage() {
         }}
       />
       </div>
+      <MoreLink href={`/${locale}/account`}>{dict.me.links.account.title}</MoreLink>
       <p className="px-1 text-sm text-faint">{dict.time.note}</p>
     </div>
   );

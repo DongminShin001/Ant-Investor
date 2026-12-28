@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Page, PageTitle } from "@/components/ui";
 import { NotReady } from "@/components/ContentStatus";
+import { MyLinks } from "@/components/account/MyLinks";
 import { MyIndexApp } from "@/components/my-index/MyIndexApp";
 import { MyStocksNews } from "@/components/news/MyStocksNews";
 import { SHOW_PRICES } from "@/content/mode";
@@ -24,6 +25,7 @@ export default async function MyIndexPage() {
     return (
       <Page narrow>
         <PageTitle title={dict.nav.myIndex} intro={t.my.intro} />
+        <MyLinks locale={locale} t={dict.me.links} />
         {cards.length === 0 ? (
           <NotReady dict={dict} />
         ) : (
@@ -44,6 +46,7 @@ export default async function MyIndexPage() {
         <h1 className="text-3xl font-black tracking-tight sm:text-[44px]">{dict.nav.myIndex}</h1>
         <p className="text-base leading-relaxed text-muted sm:text-lg">{dict.myIndex.intro}</p>
       </div>
+      <MyLinks locale={locale} t={dict.me.links} />
       {!data ? (
         <NotReady dict={dict} />
       ) : (

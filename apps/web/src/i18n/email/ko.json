@@ -1,0 +1,23 @@
+{
+  "brand": "개미 인베스터",
+  "subject": "{name} {pct}, 왜 움직였을까요?",
+  "subjectMine": "내 종목 {name} {pct}, 왜 움직였을까요?",
+  "subjectPlain": "{name}, 무슨 일이 있었을까요?",
+  "subjectMinePlain": "내 종목 {name}, 무슨 일이 있었을까요?",
+  "eyebrow": "아침 1분 · {date}",
+  "market": "시장",
+  "mine": "내 종목",
+  "movers": "가장 크게 움직인 종목",
+  "news": "뉴스에 나온 종목",
+  "noWhy": "아직 이유를 확인하지 못했어요. 짐작해서 쓰지 않을게요.",
+  "source": "출처: {name}",
+  "more": "더 보기",
+  "diaryTitle": "샀나요, 팔았나요, 버텼나요?",
+  "diaryLink": "30초 만에 이유 적어두기",
+  "inviteTitle": "\"내 주식 왜 떨어졌어?\" 묻는 친구가 있나요?",
+  "inviteLink": "연속 기록에 친구 초대하기",
+  "disclaimer": "교육용이며 투자 조언이 아니에요. AI가 쓴 설명은 틀릴 수 있어요.",
+  "prices": "가격은 {date} 장 마감 기준이에요.",
+  "why": "Ant Investor에서 아침 메일을 켜서 보내드려요.",
+  "unsubscribe": "그만 받기"
+}

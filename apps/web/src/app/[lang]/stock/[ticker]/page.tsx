@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { MarkToday } from "@/components/account/CloudSync";
 import { BasisBadge, KindBadge } from "@/components/Badges";
 import { Change } from "@/components/Change";
 import { AddToIndexButton } from "@/components/stock/AddToIndexButton";
@@ -73,6 +74,7 @@ async function StockContent({ ticker }: { ticker: string }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-7 px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
+      <MarkToday />
       <Link href={`/${locale}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
         <ChevronLeft className="h-4 w-4" aria-hidden /> {dict.nav.today}
       </Link>

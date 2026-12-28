@@ -8,6 +8,7 @@ import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmtDay } from "@/lib/format";
 import { saveWhyPicks, useWhyPicks } from "@/lib/play-store";
+import { markToday } from "@/lib/streak";
 import { WHY_TRIES, whySquares, whyStatus, type WhyQuestion } from "@/lib/why";
 import { Card } from "../ui";
 import { ResultActions } from "./ResultActions";
@@ -44,6 +45,7 @@ export function WhyQuiz({
     const all = [...picks, option];
     flushSync(() => saveWhyPicks(q.n, q.id, all));
     if (whyStatus(all, q.answer) !== "playing") {
+      if (isToday) markToday();
       window.scrollTo({ top: 0 });
       resultRef.current?.focus({ preventScroll: true });
     }

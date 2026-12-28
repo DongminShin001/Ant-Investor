@@ -20,10 +20,12 @@ npm install
 npm run dev          # http://localhost:3000
 npm run lint
 npm run typecheck    # next typegen && tsc --noEmit
-npm test             # node --test, files named *.test.mjs next to the code
+npm test             # node --test on *.test.ts and *.test.mjs in src (pure logic only)
 npm run sample:check # sample content still matches the pipeline's test fixture
 npm run build
 ```
+
+Test files import with the `.ts` ending because Node runs them directly.
 
 Pipeline (`pipeline`, Python 3.12+):
 
@@ -41,7 +43,7 @@ Database: migrations in `supabase/migrations/*.sql` are applied in filename orde
 
 ## Architecture
 
-Core rule: **users never trigger AI or data-provider calls.** A scheduled GitHub Actions cron does all fetching and AI summarization and saves results; every visitor reads the same cached snapshot. Don't add code paths where a page request calls an LLM, a market-data API, or writes to the DB. The one exception is `POST /api/reports` (reader reports), which only inserts into a private table.
+Core rule: **users never trigger AI or data-provider calls.** A scheduled GitHub Actions cron does all fetching and AI summarization and saves results; every visitor reads the same cached snapshot. Don't add code paths where a page request calls an LLM, a market-data API, or writes to the DB. The two exceptions: a person's own data (diary, streak, friends, email choice), which their browser reads and writes directly in Supabase, limited by row level security; and `POST /api/reports` (reader reports), which only inserts into a private table.
 
 Pipeline flow (`ant_pipeline/run.py`, scheduled by `.github/workflows/update-data.yml` once a day after the US close plus two retries, off until the repo variable `LIVE_JOBS` is `on`): fetch prices (Twelve Data), headlines (GDELT), company filings (SEC) and economic numbers (FRED) for the stocks in `coverage.py` → refuse wrong-day or unbelievable prices → `signals.py` (weather, move type) → save each stock's pieces together → `explain.py` writes and fact-checks in batches (no matching news means "no clear news", not a guess) → save `dataStatus`, shown on `/status`. Each part fails alone, keeps its last good data, and only failed parts are retried. News that could not be read is `None`, never "no news". Our mood score is the "Ant Mood Meter", never "Fear & Greed" (CNN's brand). Redis/QStash were deliberately dropped (see the ROADMAP change log); don't reintroduce them outside Phase 6.
 
@@ -61,6 +63,7 @@ Web structure:
 - **Trust:** each explanation has a `basis` (`official`, `news`, `none`) set by code, not by the AI. Sample mode must stay `noindex`.
 - **Icons:** lucide-react only; no emoji in the UI. Shared badges (weather, move kind, value) live in `src/components/Badges.tsx`.
 - **My index:** the user's own equal-weight basket, stored in localStorage (`src/lib/my-index.ts`, free limit 5) until sign-in; return and DCA math in `src/lib/index-math.ts`.
+- **Diary, streak, recap, account:** strings in `src/i18n/dictionaries/me.{en,ko}.ts` (`dict.me`). Everything is stored on the device first (`src/lib/diary.ts`, `streak.ts`); `src/lib/cloud.ts` syncs it after sign-in (newest version of a note wins, deletes leave an empty marker). Pure logic with tests: `diary-model.ts`, `market-days.ts`. `lib/journal.ts` ("why I bought") is a view of the diary. Put `<MarkToday />` on, or call `markToday()` from, anything that should count for the streak; never count trades. Diary text is shown exactly as written, never translated or sent to an AI. If what we store changes, update `/privacy` and `docs/ACCOUNTS.md` too.
 - **Play:** quiz scoring is pure code in `src/lib/play.ts`, words in `dict.play`, last answers in localStorage (`src/lib/play-store.ts`). For fun only: describe habits, never suggest what to buy, and don't call the type test "MBTI" as a product name (trademark).
 - **Today's why?** (`/play/why`, `/play/why/[n]`): one real past price move a day. Questions are in `src/content/why-quiz.json`, rules in `src/lib/why.ts` (no imports, so Node tests and `shorts/` load it directly). Real events only: every question needs a news source you have read that states the closing move and the reason, and wrong answers must be false but harmless. The day changes at midnight New York time; only the asked question is sent to the browser. The list starts over after the last question, so only add at the end. English and Korean sit side by side in that one file and `npm test` fails if either is missing; it is fixed content, the same with sample or live data. Shared text shows squares, never the answer.
 - **Ant match** (`/play/match/[code]?ant=`): the friend's result travels in the link; nothing is stored on a server.
@@ -72,7 +75,9 @@ Cross-boundary contract: `StockSummary` in `pipeline/ant_pipeline/schemas.py` mi
 
 AI text is published only through `ant_pipeline/explain.py`: write, rule check, second-AI check (`fact_check.py`, always a different company than the writer), then save both languages. Never save AI text another way. `python -m ant_pipeline.check_eval` tries the check on known true and made-up texts (needs both AI keys) and `python -m ant_pipeline.past_moves` tries the writer on real past moves; run both before changing a prompt or model. No text may give advice or predictions (`advice_in`, both languages).
 
-Security model: pipeline writes with the Supabase secret key (server only); web reads with the publishable key, server-side, with RLS (market tables read-only, user tables owner-only). Env var list is in `.env.example`.
+The morning email (`ant_pipeline/morning_email.py`) only repeats published content; its texts are in `apps/web/src/i18n/email/{en,ko}.json`. Preview: `python -m ant_pipeline.morning_email --preview out/ --content tests/fixtures/sample_content.json`.
+
+Security model: pipeline writes with the Supabase secret key (server only); web reads with the publishable key, server-side, with RLS (market tables read-only, user tables owner-only; new tables need explicit grants, and `supabase/ci/privacy_test.sql` must cover them). Env var list is in `.env.example`.
 
 ## Next.js version
 

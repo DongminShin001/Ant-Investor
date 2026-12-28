@@ -1,6 +1,6 @@
 {
   "tickers": {
-    "where": ["/", "/my", "/search", "/start", "/stock/[ticker]"],
+    "where": ["/", "/my", "/search", "/start", "/stock/[ticker]", "/diary"],
     "madeBy": "data",
     "source": "pipeline/ant_pipeline/coverage.py",
     "updates": "when we add a stock",
@@ -24,7 +24,7 @@
     "needsPrices": true
   },
   "stockWhy": {
-    "where": ["/", "/my", "/stock/[ticker]"],
+    "where": ["/", "/my", "/stock/[ticker]", "/diary"],
     "madeBy": "ai",
     "source": "GDELT headlines + the day's numbers",
     "updates": "once a day after the US close, with two retries",
@@ -32,7 +32,7 @@
     "needsPrices": true
   },
   "stockMoveType": {
-    "where": ["/", "/my", "/stock/[ticker]"],
+    "where": ["/", "/my", "/stock/[ticker]", "/diary", "/streak"],
     "madeBy": "rules",
     "source": "Volume, market move, RSI, 200-day average, news",
     "updates": "once a day after the US close, with two retries",
@@ -72,7 +72,7 @@
     "needsPrices": false
   },
   "stockNews": {
-    "where": ["/", "/my", "/stock/[ticker]"],
+    "where": ["/", "/my", "/stock/[ticker]", "/diary"],
     "madeBy": "ai",
     "source": "stockHeadlines + stockFilings, only without a price licence",
     "updates": "once a day after the US close, with two retries, for stocks in the news",
@@ -120,7 +120,7 @@
     "needsPrices": true
   },
   "marketSentence": {
-    "where": ["/"],
+    "where": ["/", "/diary"],
     "madeBy": "ai",
     "source": "GDELT market headlines + the funds' moves",
     "updates": "once a day after the US close, with two retries",
@@ -136,7 +136,7 @@
     "needsPrices": false
   },
   "marketNews": {
-    "where": ["/"],
+    "where": ["/", "/diary"],
     "madeBy": "ai",
     "source": "marketHeadlines, only without a price licence",
     "updates": "once a day after the US close, with two retries",
