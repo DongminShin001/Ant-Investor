@@ -199,7 +199,8 @@ Every explanation carries a `basis`, set by our code from the headline it cites:
 **SEC filings** (`ant_pipeline/sources/sec.py`) are free and official. The stock page explains each one
 with a fixed text per form and 8-K item, so no AI is involved. `filing_headlines` offers the
 same filings to the AI writer as evidence, except routine paperwork such as vote results. If
-filings could not be read and there is no news either, the day counts as unknown, not "no news".
+the news or the filings could not be read, an explanation may still use what was read, but a
+text that says there was no news is held back, and later runs try again.
 
 **Reader reports** are the one thing a visitor can write: `POST /api/reports` adds one row to
 `explanation_reports`. The public key can insert there but not read, one device counts once per

@@ -46,11 +46,15 @@ class Facts(_Strict):
     numbers: dict[str, float] = Field(default_factory=dict)
     """e.g. {"change today %": 6.2, "volume vs 20-day average (times)": 2.4}"""
     headlines: list[Headline] = Field(default_factory=list)
+    news_read: bool = True
+    """False when the news could not be read, so nobody may say that there was none."""
 
     def for_ai(self) -> str:
+        unread = {} if self.news_read else {"news": "could not be read, unknown"}
         return json.dumps(
             {
                 "subject": self.subject,
+                **unread,
                 "numbers": self.numbers,
                 "headlines": [
                     {"id": h.id, "title": h.title, "source": h.source} for h in self.headlines
@@ -84,6 +88,11 @@ _ADVICE = re.compile(
     r"|오를 거|오를 것|내릴 거|내릴 것",
     re.IGNORECASE,
 )
+_NO_NEWS = re.compile(
+    r"\bno (\w+ ){0,2}(news|headlines?)\b|\bwithout (\w+ ){0,2}news\b"
+    r"|(뉴스|소식)(가|는|은|이|도)? ?(\S+ )?없",
+    re.IGNORECASE,
+)
 _HEAVY_VOLUME = re.compile(
     r"(heavy|high|strong|surging|unusual) (trading )?volume|거래량이 (크게|많이|급)", re.IGNORECASE
 )
@@ -114,6 +123,14 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
     for hid in draft.headline_ids:
         if hid not in known_ids:
             problems.append(f"cites headline {hid}, which does not exist")
+    if not facts.news_read:
+        if not draft.headline_ids:
+            problems.append("cites no headline, but the news could not be read")
+        problems += [
+            f"{t.lang}.{t.field} says there was no news, but it could not be read"
+            for t in draft.texts
+            if _NO_NEWS.search(t.text)
+        ]
 
     # Numbers that are part of names we supplied, such as "S&P 500" or "200-day average".
     named = [facts.subject, *facts.numbers, *(h.title for h in facts.headlines), "S&P 500"]
@@ -189,7 +206,9 @@ def ai_problems(checker: LLM, items: Sequence[tuple[Draft, Facts]]) -> dict[str,
 
     result: dict[str, list[str]] = {}
     for draft, facts in items:
-        known = {h.id for h in facts.headlines} | set(facts.numbers) | {NO_HEADLINES}
+        known = {h.id for h in facts.headlines} | set(facts.numbers)
+        if facts.news_read:
+            known.add(NO_HEADLINES)
         problems: list[str] = []
         for t in draft.texts:
             where = f"{t.lang}.{t.field}"

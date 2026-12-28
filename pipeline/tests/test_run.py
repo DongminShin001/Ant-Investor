@@ -142,7 +142,7 @@ def test_a_filing_counts_as_news_and_missing_filings_as_unknown() -> None:
     store = MemoryStore()
     first = run(store, sources(World(down={"sec:AMD", "sec:TSLA"})), NIGHT)
     assert job(first, "filings")["failed"] == ["AMD", "TSLA"]
-    assert job(first, "news")["failed"] == ["AMD"]
+    assert job(first, "news")["failed"] == ["AMD", "TSLA"]  # not everything was read
     assert news_check(store, "NVDA") is True
     assert news_check(store, "AAPL") is False  # only a vote result
     assert news_check(store, "TSLA") is True  # it has news anyway
@@ -150,6 +150,23 @@ def test_a_filing_counts_as_news_and_missing_filings_as_unknown() -> None:
     second = run(store, sources(World()), RETRY)
     assert job(second, "filings")["state"] == job(second, "news")["state"] == "ok"
     assert news_check(store, "AMD") is False
+
+
+def test_a_filing_explains_a_move_when_the_news_is_down() -> None:
+    down = {f"news:{s.ticker}" for s in STOCKS} | {"news:market"}
+    store = MemoryStore()
+    world = World(down=down)
+    status = run(store, sources(world, writers()), NIGHT)
+    assert job(status, "news")["state"] == "failed"
+    assert len([a for a in world.asked if a.startswith("news:")]) == 3  # then it gives up
+    assert got(store, "stockWhy", "NVDA", "en")[0]["basis"] == "official"
+    assert got(store, "stockWhy", "AAPL", "en") is None  # nothing known, so nothing said
+    assert got(store, "stockMoveType", "NVDA")[0]["kind"] == "news"
+
+    says_none = [FakeLLM(n, write=lambda _: "Nvidia rose 6.2% on no clear news.") for n in "ab"]
+    store = MemoryStore()
+    run(store, sources(World(down=down), [*says_none]), NIGHT)
+    assert got(store, "stockWhy", "NVDA", "en") is None
 
 
 def test_old_prices_are_kept_and_never_called_new() -> None:

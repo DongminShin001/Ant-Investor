@@ -61,6 +61,9 @@ SUSPICIOUS_PCT = 35.0
 """A move this large is more often a badly adjusted split than real. A person must allow it."""
 SUSPICIOUS_DAYS = 10
 MARKET_NEWS = "market"
+MAX_NEWS_FAILURES = 3
+"""After this many the news source is down or blocking us: waiting for each stock would take
+longer than the job may run. The next run tries again."""
 PROBLEMS = (SourceError, ValueError, ArithmeticError)
 """What bad data can cause. Anything else (e.g. the database is down) stops the job."""
 
@@ -88,6 +91,7 @@ class _Run:
     outcomes: dict[JobKey, Outcome] = field(default_factory=dict)
     filed: dict[str, list[Filing]] = field(default_factory=dict)
     """Filings read in this run. A stock that failed is not in here."""
+    news_failures: int = 0
 
     def __post_init__(self) -> None:
         self.day = last_finished_day(self.now)
@@ -128,23 +132,29 @@ class _Run:
 
     def headlines(self, stock: Stock | None) -> list[Headline] | None:
         """None when the news could not be read, which must never look like "no news"."""
+        if self.news_failures >= MAX_NEWS_FAILURES:
+            log.error("News for %s: not tried", stock.ticker if stock else MARKET_NEWS)
+            return None
         start, end = window(self.day)
         try:
             found = self.sources.news.search(stock.search if stock else MARKET_SEARCH, start, end)
         except SourceError as e:
+            self.news_failures += 1
             log.error("News for %s: %s", stock.ticker if stock else MARKET_NEWS, e)
             return None
         if stock:
             return choose(found, stock.is_subject_of)
         return choose(found, lambda title: MARKET_SUBJECT.search(title) is not None)
 
-    def evidence(self, stock: Stock) -> list[Headline] | None:
-        """News and official filings that may explain the move, or None if we cannot tell."""
+    def evidence(self, stock: Stock) -> tuple[list[Headline], bool]:
+        """News and official filings that may explain the move, and whether that is everything:
+        if a source could not be read, an empty list does not mean "no news"."""
         news = self.headlines(stock)
-        if news is None or (not news and stock.ticker in self.outcomes["filings"].failed):
-            return None
+        known = news or []
         filed = self.filed.get(stock.ticker, [])
-        return news + filing_headlines(stock.name, filed, *window(self.day), len(news) + 1)
+        known = known + filing_headlines(stock.name, filed, *window(self.day), len(known) + 1)
+        complete = news is not None and stock.ticker not in self.outcomes["filings"].failed
+        return known, complete
 
     # -------------------------------------------------------- jobs
 
@@ -215,7 +225,7 @@ class _Run:
         self.outcomes["market"] = Outcome.of(list(FUNDS.values()), failed)
         return moves
 
-    def stock(self, stock: Stock, market_pct: float, news: list[Headline] | None) -> Facts:
+    def stock(self, stock: Stock, market_pct: float, news: list[Headline], complete: bool) -> Facts:
         """Publish one stock's numbers together, and return the facts the AI may use."""
         bars = self.bars(stock.ticker)
         pct = change_pct(bars)
@@ -223,7 +233,7 @@ class _Run:
         move = {
             "time": self.day,
             "changePct": pct,
-            **diagnose(bars, Context(market_pct, None if news is None else bool(news))),
+            **diagnose(bars, Context(market_pct, bool(news) if news or complete else None)),
         }
         earlier = [
             m
@@ -245,7 +255,8 @@ class _Run:
                 VOLUME_FACT: round(volume_ratio(bars), 2),
                 "distance from its 200-day average %": round(weather["vsMa200Pct"], 1),
             },
-            headlines=news or [],
+            headlines=news,
+            news_read=complete,
         )
 
     def stocks(self, todo: Sequence[Stock], moves: dict[str, float], *, sentence: bool) -> None:
@@ -258,16 +269,16 @@ class _Run:
             if market_pct is None:
                 no_price.append(stock.ticker)  # its move type needs the market's move
                 continue
-            news = self.evidence(stock)
-            if news is None:
+            news, complete = self.evidence(stock)
+            if not complete:
                 no_news.append(stock.ticker)
             try:
-                facts = self.stock(stock, market_pct, news)
+                facts = self.stock(stock, market_pct, news, complete)
             except PROBLEMS as e:
                 log.error("Prices: %s", e)
                 no_price.append(stock.ticker)
                 continue
-            if news is not None:
+            if news or complete:
                 requests.append(stock_why(stock.ticker, self.day, facts))
 
         if market_pct is not None and sentence:

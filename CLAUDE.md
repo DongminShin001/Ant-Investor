@@ -20,8 +20,8 @@ npm install
 npm run dev          # http://localhost:3000
 npm run lint
 npm run typecheck    # next typegen && tsc --noEmit
-npm run sample:check # sample content still matches the pipeline's test fixture
 npm test             # node --test, files named *.test.mjs next to the code
+npm run sample:check # sample content still matches the pipeline's test fixture
 npm run build
 ```
 
