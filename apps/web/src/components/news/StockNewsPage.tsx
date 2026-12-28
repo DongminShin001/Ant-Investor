@@ -1,6 +1,4 @@
-import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IS_SAMPLE } from "@/content/mode";
 import { getStockNews } from "@/content/news";
@@ -13,8 +11,9 @@ import { BasisBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { AddToIndexButton } from "../stock/AddToIndexButton";
 import { FilingsCard } from "../stock/FilingsCard";
+import { StockTopBar } from "../stock/StockTopBar";
 import { ReportButton } from "../stock/ReportButton";
-import { Card, SectionTitle } from "../ui";
+import { Card, SectionTitle, Swap } from "../ui";
 import { UpdatedAgo } from "../UpdatedAgo";
 import { HeadlineList } from "./HeadlineList";
 import { NewsText } from "./NewsText";
@@ -43,13 +42,11 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
   const correction = today && s.corrections.get(today.time);
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-7 px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
+    <div className="mx-auto w-full max-w-4xl space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8">
       <MarkToday />
-      <Link href={`/${locale}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
-        <ChevronLeft className="h-4 w-4" aria-hidden /> {dict.nav.today}
-      </Link>
+      <StockTopBar locale={locale} dict={dict} />
 
-      <div className="flex flex-wrap items-end justify-between gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 sm:gap-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="num rounded-md bg-ink px-2.5 py-1 text-[15px] font-bold text-on-ink">{s.ticker}</span>
@@ -60,18 +57,14 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
         <AddToIndexButton ticker={s.ticker} labels={t.my} />
       </div>
 
-      <Card className="space-y-5 p-6 sm:p-8">
+      <Card className="space-y-4 p-5 sm:space-y-5 sm:p-8">
         {today && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-bold text-accent">{fmtDay(today.time, intl)}</span>
               <BasisBadge basis={today.basis} label={t.basis[today.basis]} />
             </div>
-            <NewsText
-              easy={today.easy}
-              advanced={today.advanced}
-              labels={{ easy: dict.common.easy, advanced: dict.common.advanced, viewMode: dict.common.viewMode }}
-            />
+            <NewsText easy={today.easy} advanced={today.advanced} />
             {correction && (
               <p className="rounded-lg bg-soft p-3 text-sm text-on-soft">
                 <b>{fmt(dict.trust.corrected, { date: fmtDay(correction.correctedAt, intl) })}</b> · {dict.trust.before}: <s>{correction.said}</s>
@@ -86,7 +79,7 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
               {s.checkedAt && <UpdatedAgo iso={s.checkedAt} intl={intl} prefix={t.checked} staleLabel={IS_SAMPLE ? undefined : dict.common.stale} />}
             </div>
             {!today && headlines.items.length > 0 && <p className="text-sm text-muted">{t.pending}</p>}
-            {headlines.items.length > 0 ? <HeadlineList items={headlines.items} intl={intl} /> : <p className="text-[15px] text-muted">{t.noHeadlines}</p>}
+            {headlines.items.length > 0 ? <HeadlineList items={headlines.items} intl={intl} dict={dict} /> : <p className="text-[15px] text-muted">{t.noHeadlines}</p>}
           </div>
         ) : (
           !today && <NotReady dict={dict} />
@@ -99,12 +92,14 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
       <FilingsCard filings={s.filings} dict={dict} intl={intl} />
 
       {s.earlier.length > 0 && (
-        <Card className="space-y-4 p-6 sm:p-8">
+        <Card className="space-y-4 p-5 sm:p-8">
           <SectionTitle title={t.earlier} />
           <ul className="divide-y divide-border">
             {s.earlier.slice(0, EARLIER_SHOWN).map((n) => (
               <li key={n.time} className="space-y-1 py-4">
-                <p className="text-[15px] font-medium leading-snug">{n.easy}</p>
+                <p className="text-[15px] font-medium leading-snug">
+                  <Swap easy={n.easy} adv={n.advanced} />
+                </p>
                 <p className="text-xs text-faint">
                   {fmtDay(n.time, intl)}
                   {n.headlineSource && (

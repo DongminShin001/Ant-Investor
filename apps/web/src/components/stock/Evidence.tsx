@@ -11,6 +11,9 @@ import { BasisBadge } from "../Badges";
 import { valueText } from "./Checkup";
 import { ReportButton } from "./ReportButton";
 
+/** The numbers a beginner can read without knowing trading terms. Easy shows only these. */
+const EASY_CHECKS = new Set<Check["key"]>(["volume", "news", "market"]);
+
 function decisionText(kind: MoveKind, checks: Check[], dict: Dictionary, intl: string) {
   const get = (k: Check["key"]) => checks.find((c) => c.key === k)?.value;
   return fmt(dict.diag.decide[kind], {
@@ -101,9 +104,9 @@ export function Evidence({
 
         <div>
           <h4 className="text-xs font-semibold text-faint">{e.numbers}</h4>
-          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5">
+          <dl className="mt-2 grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
             {checks.map((c) => (
-              <div key={c.key} className="flex justify-between gap-2">
+              <div key={c.key} className={`flex justify-between gap-2 ${EASY_CHECKS.has(c.key) ? "" : "easy:hidden"}`}>
                 <dt className="text-muted">{dict.diag.checks[c.key]}</dt>
                 <dd className="text-right font-medium">{valueText(c, dict, intl)}</dd>
               </div>
@@ -111,7 +114,7 @@ export function Evidence({
           </dl>
         </div>
 
-        <div>
+        <div className="easy:hidden">
           <h4 className="text-xs font-semibold text-faint">{e.decision}</h4>
           <p className="mt-1">{decisionText(kind, checks, dict, intl)}</p>
         </div>

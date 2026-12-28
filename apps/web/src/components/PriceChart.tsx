@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AreaSeries,
   CandlestickSeries,
   ColorType,
   createChart,
@@ -11,6 +12,7 @@ import {
   type Time,
 } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
+import { useViewMode } from "@/lib/view-mode";
 import { useChartColors, withAlpha } from "@/lib/chart-colors";
 import type { Candle, MoveEvent } from "@/lib/types";
 
@@ -49,12 +51,14 @@ export function PriceChart({
   const onSelectRef = useRef(onSelect);
   const [range, setRange] = useState<RangeLabel>("1Y");
   const colors = useChartColors();
+  const easy = useViewMode() === "easy";
 
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
 
-  // Build the chart; rebuilt when data or theme colors change.
+  // Build the chart; rebuilt when data, theme colors or the view mode change.
+  // Easy is one line of closing prices; Advanced has candles and trading volume.
   useEffect(() => {
     const el = box.current;
     if (!el || !colors) return;
@@ -74,24 +78,36 @@ export function PriceChart({
     });
     chartRef.current = chart;
 
-    const price = chart.addSeries(CandlestickSeries, {
-      upColor: colors.up,
-      downColor: colors.down,
-      borderVisible: false,
-      wickUpColor: colors.up,
-      wickDownColor: colors.down,
-    });
-    price.setData(candles.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })));
+    let price;
+    if (easy) {
+      price = chart.addSeries(AreaSeries, {
+        lineColor: colors.accent,
+        lineWidth: 2,
+        topColor: withAlpha(colors.accent, 0.2),
+        bottomColor: withAlpha(colors.accent, 0),
+        priceLineVisible: false,
+      });
+      price.setData(candles.map(({ time, close }) => ({ time, value: close })));
+    } else {
+      price = chart.addSeries(CandlestickSeries, {
+        upColor: colors.up,
+        downColor: colors.down,
+        borderVisible: false,
+        wickUpColor: colors.up,
+        wickDownColor: colors.down,
+      });
+      price.setData(candles.map(({ time, open, high, low, close }) => ({ time, open, high, low, close })));
 
-    const volume = chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceScaleId: "vol" });
-    chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-    volume.setData(
-      candles.map((c) => ({
-        time: c.time,
-        value: c.volume,
-        color: withAlpha(c.close >= c.open ? colors.up : colors.down, 0.35),
-      })),
-    );
+      const volume = chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceScaleId: "vol" });
+      chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+      volume.setData(
+        candles.map((c) => ({
+          time: c.time,
+          value: c.volume,
+          color: withAlpha(c.close >= c.open ? colors.up : colors.down, 0.35),
+        })),
+      );
+    }
 
     createSeriesMarkers(
       price,
@@ -118,7 +134,7 @@ export function PriceChart({
       chart.remove();
       chartRef.current = null;
     };
-  }, [candles, events, colors, intl]);
+  }, [candles, events, colors, intl, easy]);
 
   // Apply the chosen range (also after a rebuild).
   useEffect(() => {
@@ -127,7 +143,7 @@ export function PriceChart({
     const days = RANGES.find((r) => r.label === range)!.days;
     if (!Number.isFinite(days)) chart.timeScale().fitContent();
     else chart.timeScale().setVisibleLogicalRange({ from: candles.length - days, to: candles.length - 1 });
-  }, [range, candles, colors]);
+  }, [range, candles, colors, easy]);
 
   // Jump to a selected event if it is outside the visible range.
   useEffect(() => {

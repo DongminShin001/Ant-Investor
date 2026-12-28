@@ -7,7 +7,10 @@ import type { CardData } from "@/content/stocks";
 import { BasisBadge, KindBadge, WeatherBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { Change } from "../Change";
-import { Card, SectionTitle } from "../ui";
+import { MoreList } from "../MoreList";
+import { Card, SectionTitle, Swap } from "../ui";
+
+const PHONE_ROWS = 4;
 
 export function TickerAvatar({ ticker }: { ticker: string }) {
   return (
@@ -19,7 +22,7 @@ export function TickerAvatar({ ticker }: { ticker: string }) {
 
 /**
  * Today's movers: name, price, and "why" with its long-term weather and sources.
- * No daily sparkline on purpose: the long-term weather replaces the daily chart.
+ * No daily sparkline on purpose: the long-term weather (Advanced) replaces the daily chart.
  */
 export function MoverList({ stocks, dict, locale, intl }: { stocks: CardData[]; dict: Dictionary; locale: string; intl: string }) {
   const sorted = [...stocks].sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
@@ -34,27 +37,32 @@ export function MoverList({ stocks, dict, locale, intl }: { stocks: CardData[]; 
         <span className="pl-2">{dict.stock.whyTitle}</span>
         <span />
       </div>
-      <ul className="divide-y divide-border">
-        {sorted.map((s) => (
-          <li key={s.ticker}>
+      <MoreList
+        phone={PHONE_ROWS}
+        labels={{ all: fmt(dict.common.showAll, { n: sorted.length }), less: dict.common.less }}
+        items={sorted.map((s) => ({
+          key: s.ticker,
+          node: (
             <Link
               href={`/${locale}/stock/${s.ticker}`}
               className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-4 md:grid-cols-[minmax(0,24fr)_minmax(0,18fr)_minmax(0,58fr)_16px] md:items-center"
             >
               <span className="flex min-w-0 flex-col">
-                <span className="num text-[17px] font-bold">{s.ticker}</span>
-                <span className="truncate text-sm text-faint">{s.name}</span>
+                <span className="truncate text-[17px] font-bold">{s.name}</span>
+                <span className="num text-sm text-faint">{s.ticker}</span>
               </span>
               <span className="flex flex-col items-end">
                 <span className="num font-semibold">{fmtUsd(s.price, intl)}</span>
                 <Change pct={s.changePct} />
               </span>
               <span className="col-span-2 flex min-w-0 flex-col gap-1.5 md:col-span-1 md:pl-2">
-                <span className="flex flex-wrap gap-1.5">
-                  <KindBadge kind={s.kind} label={dict.diag.kinds[s.kind].label} />
+                <span className="flex flex-wrap gap-1.5 easy:hidden">
+                  <KindBadge kind={s.kind} text={dict.diag.kinds[s.kind]} />
                   <WeatherBadge trend={s.trend} label={fmt(h.longWeather, { w: dict.weather[s.trend] })} />
                 </span>
-                <span className="text-[15px] leading-snug">{s.easy}</span>
+                <span className="text-[15px] leading-snug">
+                  <Swap easy={s.easy} adv={s.advanced} />
+                </span>
                 {s.basis ? (
                   <BasisBadge basis={s.basis} label={dict.trust.basis[s.basis].label} />
                 ) : (
@@ -63,9 +71,9 @@ export function MoverList({ stocks, dict, locale, intl }: { stocks: CardData[]; 
               </span>
               <ChevronRight className="hidden h-4 w-4 text-faint group-hover:text-foreground md:block" aria-hidden />
             </Link>
-          </li>
-        ))}
-      </ul>
+          ),
+        }))}
+      />
       <p className="text-xs text-faint">{dict.common.notAdvice}</p>
     </Card>
   );

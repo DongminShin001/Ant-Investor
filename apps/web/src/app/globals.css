@@ -1,4 +1,8 @@
 @import "tailwindcss";
+
+/* Easy / Advanced (src/lib/view-mode.ts): `easy:hidden` hides something in Easy, `adv:hidden` in Advanced. */
+@custom-variant easy (html:not([data-mode="advanced"]) &);
+@custom-variant adv (html[data-mode="advanced"] &);
 @import "@fontsource-variable/noto-sans-kr";
 @import "@fontsource-variable/space-grotesk";
 

@@ -68,6 +68,7 @@ investment advice in most countries).
 - [x] "Ant school" glossary page
 - [ ] Easy/Advanced views on real data (read from Supabase, cached pages)
 - [x] Sources & evidence under every explanation ("Why we think so"): headline, the numbers used, why we chose the move type, freshness (sample data; links and "report a wrong explanation" come with real data)
+- [x] A truly easy Easy mode: one switch for the whole site, everyday words, a line chart, and no trading terms (P/E, RSI, 200-day average); shorter phone home page and calmer stock pages
 - [x] "This explanation looks wrong" button, saved in Supabase (opens in live mode)
 - [x] Confidence label on every explanation: company confirmed, from the news, or reason unclear; decided by our rules from the source, never by the AI
 - [x] Accuracy report (`/accuracy`): a weekly check by a person of up to 20 random explanations, with every correction listed
@@ -126,6 +127,7 @@ investment advice in most countries).
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
+- 2026-12-28: Made the app easier for beginners (Dongmin asked for more that can be done without new accounts). Our own review found that Easy only changed one list and still showed the 200-day average, P/E and RSI, and that the phone home page was about 7 screens long. Reasons for today's moves now come right after the market on the home page.
 - 2026-12-28: Launch free, without stock prices (Dongmin's decision). Showing prices, or anything calculated from them, costs from $149 a month, and there are no paying readers yet. One switch hides them, and the pages lead with news, filings and the economy instead. The paid plan is kept in Phase 4 for later. The won-dollar rate now comes from the Fed, which is free to show.
 - 2026-12-28: Made "why it moved" stronger (Dongmin asked for better news, a stricter fact check and no advice). News now comes from GDELT's public files, because its search API blocks shared cloud addresses. Google Search grounding was not used: its results may not be cached or shown to other readers.
 - 2026-12-28: Made the "why" checkable (Dongmin picked these ideas): confidence labels, reader reports, a public accuracy report, SEC filings and search pages. Other apps already explain moves for free; showing how sure we are and publishing our mistakes is what sets us apart. SEC data is free, which also fits a small launch budget. The first 10 stocks are Tesla, Nvidia, Apple, Microsoft, Amazon, Meta, Alphabet, Broadcom, Palantir and AMD.

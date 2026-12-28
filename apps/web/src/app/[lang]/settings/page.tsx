@@ -18,6 +18,8 @@ export default async function SettingsPage() {
       <SettingsForm
         locale={locale}
         labels={{
+          mode: { easy: dict.common.easy, advanced: dict.common.advanced, viewMode: dict.common.viewMode },
+          modeHint: s.modeHint,
           theme: s.theme,
           themes: s.themes,
           colors: s.colors,

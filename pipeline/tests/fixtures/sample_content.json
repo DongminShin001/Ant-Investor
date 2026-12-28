@@ -660,7 +660,7 @@
    },
    {
     "time": "2026-10-15",
-    "easy": "Earnings beat expectations by a wide margin.",
+    "easy": "The company earned much more than expected.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
     "headlineSource": null,
@@ -668,7 +668,7 @@
    },
    {
     "time": "2026-06-26",
-    "easy": "No clear news. It had climbed a lot, so some investors may have taken profits.",
+    "easy": "No clear news. It had climbed a lot, so some people may have sold to keep their gains.",
     "advanced": "No major news. After a strong rally, some investors were probably locking in gains.",
     "headline": null,
     "headlineSource": null,
@@ -716,7 +716,7 @@
    },
    {
     "time": "2026-11-20",
-    "easy": "No clear news. Short sellers may have rushed to buy back shares.",
+    "easy": "No clear news. People who had bet on a fall may have rushed to buy.",
     "advanced": "No big news, but many investors had bet on a fall. As the price rose they may have bought back shares, pushing it higher.",
     "headline": null,
     "headlineSource": null,
@@ -724,7 +724,7 @@
    },
    {
     "time": "2026-09-10",
-    "easy": "Earnings came in below expectations.",
+    "easy": "The company earned less than expected.",
     "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
     "headline": "Margins shrink more than expected in latest quarter",
     "headlineSource": null,
@@ -748,7 +748,7 @@
    },
    {
     "time": "2024-12-13",
-    "easy": "Earnings beat expectations by a wide margin.",
+    "easy": "The company earned much more than expected.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
     "headlineSource": null,
@@ -788,7 +788,7 @@
    },
    {
     "time": "2025-10-17",
-    "easy": "A big buyback or dividend lifted the stock.",
+    "easy": "The company will pay more money back to its owners, and the stock rose.",
     "advanced": "The company said it will return more cash to shareholders through buybacks or a dividend.",
     "headline": "Company announces larger buyback and dividend",
     "headlineSource": null,
@@ -820,7 +820,7 @@
   "value": [
    {
     "time": "2026-12-11",
-    "easy": "An analyst upgrade pushed shares higher.",
+    "easy": "A big bank gave the stock a better rating, and it went up.",
     "advanced": "A large bank upgraded the stock, saying the business is recovering faster than expected.",
     "headline": "Major bank upgrades the stock on faster recovery",
     "headlineSource": null,
@@ -828,7 +828,7 @@
    },
    {
     "time": "2026-09-30",
-    "easy": "Earnings beat expectations by a wide margin.",
+    "easy": "The company earned much more than expected.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
     "headlineSource": null,
@@ -876,7 +876,7 @@
    },
    {
     "time": "2026-10-23",
-    "easy": "Earnings beat expectations by a wide margin.",
+    "easy": "The company earned much more than expected.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
     "headlineSource": null,
@@ -884,7 +884,7 @@
    },
    {
     "time": "2026-02-20",
-    "easy": "Earnings came in below expectations.",
+    "easy": "The company earned less than expected.",
     "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
     "headline": "Margins shrink more than expected in latest quarter",
     "headlineSource": null,
@@ -908,7 +908,7 @@
   "value": [
    {
     "time": "2026-12-11",
-    "easy": "An analyst upgrade pushed shares higher.",
+    "easy": "A big bank gave the stock a better rating, and it went up.",
     "advanced": "A large bank upgraded the stock, saying the business is recovering faster than expected.",
     "headline": "Major bank upgrades the stock on faster recovery",
     "headlineSource": null,
@@ -924,7 +924,7 @@
    },
    {
     "time": "2026-05-29",
-    "easy": "Earnings beat expectations by a wide margin.",
+    "easy": "The company earned much more than expected.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
     "headlineSource": null,
@@ -940,7 +940,7 @@
    },
    {
     "time": "2024-09-06",
-    "easy": "A big buyback or dividend lifted the stock.",
+    "easy": "The company will pay more money back to its owners, and the stock rose.",
     "advanced": "The company said it will return more cash to shareholders through buybacks or a dividend.",
     "headline": "Company announces larger buyback and dividend",
     "headlineSource": null,
@@ -964,7 +964,7 @@
    },
    {
     "time": "2026-10-20",
-    "easy": "Earnings beat expectations by a wide margin.",
+    "easy": "The company earned much more than expected.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
     "headlineSource": null,
@@ -980,7 +980,7 @@
    },
    {
     "time": "2025-05-02",
-    "easy": "A big buyback or dividend lifted the stock.",
+    "easy": "The company will pay more money back to its owners, and the stock rose.",
     "advanced": "The company said it will return more cash to shareholders through buybacks or a dividend.",
     "headline": "Company announces larger buyback and dividend",
     "headlineSource": null,
@@ -996,7 +996,7 @@
   "value": [
    {
     "time": "2026-12-11",
-    "easy": "Earnings beat expectations by a wide margin.",
+    "easy": "The company earned much more than expected.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
     "headlineSource": null,
@@ -1036,7 +1036,7 @@
   "value": [
    {
     "time": "2026-12-11",
-    "easy": "No clear news. It had climbed a lot, so some investors may have taken profits.",
+    "easy": "No clear news. It had climbed a lot, so some people may have sold to keep their gains.",
     "advanced": "No major news. After a strong rally, some investors were probably locking in gains.",
     "headline": null,
     "headlineSource": null,
@@ -1044,7 +1044,7 @@
    },
    {
     "time": "2026-11-09",
-    "easy": "Earnings beat expectations by a wide margin.",
+    "easy": "The company earned much more than expected.",
     "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
     "headline": "Quarterly results top estimates; company lifts outlook",
     "headlineSource": null,
@@ -1084,7 +1084,7 @@
    },
    {
     "time": "2026-10-27",
-    "easy": "Earnings came in below expectations.",
+    "easy": "The company earned less than expected.",
     "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
     "headline": "Margins shrink more than expected in latest quarter",
     "headlineSource": null,
@@ -1132,7 +1132,7 @@
    },
    {
     "time": "2026-10-15",
-    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
     "headlineSource": null,
@@ -1140,7 +1140,7 @@
    },
    {
     "time": "2026-06-26",
-    "easy": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 차익 실현일 수 있어요.",
+    "easy": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 이익을 챙기려고 판 사람이 있었을 수 있어요.",
     "advanced": "큰 뉴스는 없었어요. 강하게 오른 뒤라 일부 투자자가 이익을 챙긴 것으로 보여요.",
     "headline": null,
     "headlineSource": null,
@@ -1188,7 +1188,7 @@
    },
    {
     "time": "2026-11-20",
-    "easy": "뚜렷한 뉴스가 없어요. 공매도 투자자가 급히 되샀을 수 있어요.",
+    "easy": "뚜렷한 뉴스가 없어요. 하락에 베팅했던 사람들이 급히 샀을 수 있어요.",
     "advanced": "큰 뉴스는 없었지만 하락에 베팅한 투자자가 많았어요. 가격이 오르자 주식을 되사면서 더 올랐을 수 있어요.",
     "headline": null,
     "headlineSource": null,
@@ -1196,7 +1196,7 @@
    },
    {
     "time": "2026-09-10",
-    "easy": "실적이 기대에 못 미쳤어요.",
+    "easy": "회사가 예상보다 적게 벌었어요.",
     "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
     "headline": "최근 분기 이익률 예상보다 크게 하락",
     "headlineSource": null,
@@ -1220,7 +1220,7 @@
    },
    {
     "time": "2024-12-13",
-    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
     "headlineSource": null,
@@ -1260,7 +1260,7 @@
    },
    {
     "time": "2025-10-17",
-    "easy": "대규모 자사주 매입이나 배당 소식에 주가가 올랐어요.",
+    "easy": "회사가 주주에게 돈을 더 많이 돌려주기로 해서 주가가 올랐어요.",
     "advanced": "회사가 자사주 매입이나 배당으로 주주에게 더 많은 돈을 돌려주겠다고 밝혔어요.",
     "headline": "자사주 매입·배당 확대 발표",
     "headlineSource": null,
@@ -1292,7 +1292,7 @@
   "value": [
    {
     "time": "2026-12-11",
-    "easy": "애널리스트 투자의견 상향에 주가가 올랐어요.",
+    "easy": "큰 은행이 이 주식을 더 좋게 평가해서 주가가 올랐어요.",
     "advanced": "대형 은행이 사업 회복이 예상보다 빠르다며 투자의견을 올렸어요.",
     "headline": "대형 은행, 빠른 회복 근거로 투자의견 상향",
     "headlineSource": null,
@@ -1300,7 +1300,7 @@
    },
    {
     "time": "2026-09-30",
-    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
     "headlineSource": null,
@@ -1348,7 +1348,7 @@
    },
    {
     "time": "2026-10-23",
-    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
     "headlineSource": null,
@@ -1356,7 +1356,7 @@
    },
    {
     "time": "2026-02-20",
-    "easy": "실적이 기대에 못 미쳤어요.",
+    "easy": "회사가 예상보다 적게 벌었어요.",
     "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
     "headline": "최근 분기 이익률 예상보다 크게 하락",
     "headlineSource": null,
@@ -1380,7 +1380,7 @@
   "value": [
    {
     "time": "2026-12-11",
-    "easy": "애널리스트 투자의견 상향에 주가가 올랐어요.",
+    "easy": "큰 은행이 이 주식을 더 좋게 평가해서 주가가 올랐어요.",
     "advanced": "대형 은행이 사업 회복이 예상보다 빠르다며 투자의견을 올렸어요.",
     "headline": "대형 은행, 빠른 회복 근거로 투자의견 상향",
     "headlineSource": null,
@@ -1396,7 +1396,7 @@
    },
    {
     "time": "2026-05-29",
-    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
     "headlineSource": null,
@@ -1412,7 +1412,7 @@
    },
    {
     "time": "2024-09-06",
-    "easy": "대규모 자사주 매입이나 배당 소식에 주가가 올랐어요.",
+    "easy": "회사가 주주에게 돈을 더 많이 돌려주기로 해서 주가가 올랐어요.",
     "advanced": "회사가 자사주 매입이나 배당으로 주주에게 더 많은 돈을 돌려주겠다고 밝혔어요.",
     "headline": "자사주 매입·배당 확대 발표",
     "headlineSource": null,
@@ -1436,7 +1436,7 @@
    },
    {
     "time": "2026-10-20",
-    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
     "headlineSource": null,
@@ -1452,7 +1452,7 @@
    },
    {
     "time": "2025-05-02",
-    "easy": "대규모 자사주 매입이나 배당 소식에 주가가 올랐어요.",
+    "easy": "회사가 주주에게 돈을 더 많이 돌려주기로 해서 주가가 올랐어요.",
     "advanced": "회사가 자사주 매입이나 배당으로 주주에게 더 많은 돈을 돌려주겠다고 밝혔어요.",
     "headline": "자사주 매입·배당 확대 발표",
     "headlineSource": null,
@@ -1468,7 +1468,7 @@
   "value": [
    {
     "time": "2026-12-11",
-    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
     "headlineSource": null,
@@ -1508,7 +1508,7 @@
   "value": [
    {
     "time": "2026-12-11",
-    "easy": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 차익 실현일 수 있어요.",
+    "easy": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 이익을 챙기려고 판 사람이 있었을 수 있어요.",
     "advanced": "큰 뉴스는 없었어요. 강하게 오른 뒤라 일부 투자자가 이익을 챙긴 것으로 보여요.",
     "headline": null,
     "headlineSource": null,
@@ -1516,7 +1516,7 @@
    },
    {
     "time": "2026-11-09",
-    "easy": "실적이 기대를 크게 웃돌았어요.",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
     "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
     "headline": "분기 실적 예상 상회, 전망치도 상향",
     "headlineSource": null,
@@ -1556,7 +1556,7 @@
    },
    {
     "time": "2026-10-27",
-    "easy": "실적이 기대에 못 미쳤어요.",
+    "easy": "회사가 예상보다 적게 벌었어요.",
     "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
     "headline": "최근 분기 이익률 예상보다 크게 하락",
     "headlineSource": null,
@@ -4707,7 +4707,7 @@
    {
     "ticker": "NVDA",
     "time": "2026-11-30",
-    "said": "No clear news. It had climbed a lot, so some investors may have taken profits.",
+    "said": "No clear news. It had climbed a lot, so some people may have sold to keep their gains.",
     "fixed": "New rules or a legal ruling worried investors.",
     "correctedAt": "2026-12-07"
    }
@@ -4722,7 +4722,7 @@
    {
     "ticker": "NVDA",
     "time": "2026-11-30",
-    "said": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 차익 실현일 수 있어요.",
+    "said": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 이익을 챙기려고 판 사람이 있었을 수 있어요.",
     "fixed": "새 규제나 법원 판결이 투자자들을 걱정시켰어요.",
     "correctedAt": "2026-12-07"
    }
@@ -4884,7 +4884,7 @@
   "item": "",
   "locale": "en",
   "value": [
-   "The market is still in a long-term uptrend. This week's dips were small.",
+   "The market has mostly been rising for months. This week's dips were small.",
    "Chip stocks did most of the lifting. Most other sectors were flat.",
    "Big week ahead: inflation data Tuesday and the Fed decision Wednesday."
   ],

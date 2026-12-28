@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
 import { LOCALE_META, LOCALES, type Locale } from "@/i18n/config";
+import { saveChoice, setHtmlAttr, useHtmlAttr } from "@/lib/html-attr";
+import { ModeToggle, type ModeLabels } from "../ModeToggle";
 import { THEME_KEY, UPDOWN_KEY } from "../shell/ThemeScript";
 import { rememberLocale, switchLocalePath } from "../shell/LanguageSwitcher";
 
@@ -17,6 +18,8 @@ const SWATCH: Record<Theme, [string, string, string]> = {
 };
 
 export interface SettingsLabels {
+  mode: ModeLabels;
+  modeHint: string;
   theme: string;
   themes: Record<Theme, string>;
   colors: string;
@@ -24,37 +27,6 @@ export interface SettingsLabels {
   colorModes: Record<UpDown, string>;
   language: string;
   savedLocally: string;
-}
-
-function save(key: string, value: string | null) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    // Storage blocked (private mode): the choice still applies until reload.
-  }
-}
-
-/** Set or clear a data-* attribute on <html>, where the CSS themes read it. */
-function setHtmlAttr(name: string, value: string | null) {
-  const el = document.documentElement;
-  if (value === null) el.removeAttribute(name);
-  else el.setAttribute(name, value);
-}
-
-function subscribeHtml(onChange: () => void) {
-  const obs = new MutationObserver(onChange);
-  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-updown"] });
-  return () => obs.disconnect();
-}
-
-/** Read a data-* attribute of <html> as React state (server render uses the default). */
-function useHtmlAttr<T extends string>(name: string, fallback: T): T {
-  return useSyncExternalStore(
-    subscribeHtml,
-    () => (document.documentElement.getAttribute(name) as T | null) ?? fallback,
-    () => fallback,
-  );
 }
 
 export function SettingsForm({ locale, labels }: { locale: Locale; labels: SettingsLabels }) {
@@ -65,12 +37,12 @@ export function SettingsForm({ locale, labels }: { locale: Locale; labels: Setti
 
   const pickTheme = (t: Theme) => {
     setHtmlAttr("data-theme", t === "system" ? null : t);
-    save(THEME_KEY, t === "system" ? null : t);
+    saveChoice(THEME_KEY, t === "system" ? null : t);
   };
 
   const pickUpdown = (u: UpDown) => {
     setHtmlAttr("data-updown", u === "green" ? null : u);
-    save(UPDOWN_KEY, u === "green" ? null : u);
+    saveChoice(UPDOWN_KEY, u === "green" ? null : u);
   };
 
   const option = (active: boolean) =>
@@ -78,6 +50,12 @@ export function SettingsForm({ locale, labels }: { locale: Locale; labels: Setti
 
   return (
     <div className="space-y-8">
+      <div>
+        <h2 className="mb-1 text-sm font-semibold">{labels.mode.viewMode}</h2>
+        <p className="mb-3 text-xs text-muted">{labels.modeHint}</p>
+        <ModeToggle labels={labels.mode} />
+      </div>
+
       <fieldset>
         <legend className="mb-3 text-sm font-semibold">{labels.theme}</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -265,7 +265,13 @@ Each AI summary has both versions, written in the same call:
 - **Easy:** one sentence, ≤200 characters ("Chip demand news lifted the stock.").
 - **Advanced:** a paragraph with the main drivers, plus a list of 1-5 drivers.
 
-The toggle is client-side only, so it needs no extra data or AI call.
+The switch is one choice for the whole site, saved on the device; Easy is the default. Both
+versions are in every page and CSS hides one (`easy:` and `adv:` in `globals.css`), so pages stay
+static and it needs no extra data or AI call.
+
+Easy also changes the page around the AI text: everyday labels instead of trading terms, a line
+chart instead of candles and volume, and no 200-day average, P/E, RSI, short interest or signal
+list. Those are in Advanced.
 
 ## Cost
 

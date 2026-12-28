@@ -46,14 +46,18 @@ const KIND: Record<MoveKind, { icon: LucideIcon; cls: string }> = {
   normal: { icon: Minus, cls: "bg-panel-2 text-muted" },
 };
 
+/** The words for a kind of move in both view modes; `dict.diag.kinds` has one per kind. */
+export type KindText = { label: string; easyLabel: string };
+
 /** "What kind of move was this?" label. */
-export function KindBadge({ kind, label, size = "sm" }: { kind: MoveKind; label: string; size?: "sm" | "md" }) {
+export function KindBadge({ kind, text, size = "sm" }: { kind: MoveKind; text: KindText; size?: "sm" | "md" }) {
   const { icon: Icon, cls } = KIND[kind];
   const sz = size === "md" ? "px-2.5 py-1 text-sm" : "px-2 py-0.5 text-xs";
   return (
     <span className={`inline-flex items-center gap-1 rounded-md font-bold ${sz} ${cls}`}>
       <Icon className={size === "md" ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden />
-      {label}
+      <span className="adv:hidden">{text.easyLabel}</span>
+      <span className="easy:hidden">{text.label}</span>
     </span>
   );
 }
