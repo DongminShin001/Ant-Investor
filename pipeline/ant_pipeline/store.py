@@ -57,6 +57,8 @@ def publish(store: Store, key: str, value: object, *, item: str = "") -> None:
     row = make_row(key, value, item=item)
     if MAP[key].made_by is MadeBy.AI:
         raise ValueError(f"{key!r} is written by the AI and must be fact-checked first")
+    if MAP[key].made_by is MadeBy.PERSON:
+        raise ValueError(f"{key!r} needs both languages: save its rows together")
     store.save([row])
 
 
@@ -75,6 +77,7 @@ class MemoryStore:
         self.checks.append(entry)
 
 
+_PAGE = 500
 _ROWS = TypeAdapter(list[dict[str, Any]])
 
 
@@ -109,6 +112,23 @@ class SupabaseStore:
 
     def log_check(self, entry: dict[str, Any]) -> None:
         self._post("content_checks", [entry], "return=minimal")
+
+    def table_rows(self, table: str, params: dict[str, str]) -> list[dict[str, Any]]:
+        """All rows of a private table. `params` must include `order`, so pages don't overlap."""
+        found: list[dict[str, Any]] = []
+        while True:
+            page = {**params, "limit": str(_PAGE), "offset": str(len(found))}
+            res = self._client.get(f"{self._url}/{table}", params=page, headers=self._headers)
+            res.raise_for_status()
+            rows = _ROWS.validate_json(res.content)
+            found += rows
+            if len(rows) < _PAGE:
+                return found
+
+    def add_new(self, table: str, rows: list[dict[str, Any]], unique: str) -> None:
+        """Insert rows, leaving any that already exist (same `unique` columns) untouched."""
+        if rows:
+            self._post(f"{table}?on_conflict={unique}", rows, "resolution=ignore-duplicates")
 
     def _post(self, table: str, body: list[dict[str, Any]], prefer: str) -> None:
         headers = {**self._headers, "Prefer": prefer}

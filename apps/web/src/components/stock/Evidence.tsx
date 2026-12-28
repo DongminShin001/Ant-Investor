@@ -1,11 +1,15 @@
-import { ChevronDown, Flag, Newspaper } from "lucide-react";
+import { ChevronDown, Newspaper } from "lucide-react";
+import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmt } from "@/i18n/config";
 import type { Check, MoveKind } from "@/lib/analysis";
 import { fmtDay, fmtNum, fmtSignedPct } from "@/lib/format";
-import type { MoveEvent } from "@/lib/types";
+import type { Basis, MoveEvent } from "@/lib/types";
 import { IS_SAMPLE } from "@/content/mode";
+import type { Correction } from "@/content/types";
+import { BasisBadge } from "../Badges";
 import { valueText } from "./Checkup";
+import { ReportButton } from "./ReportButton";
 
 function decisionText(kind: MoveKind, checks: Check[], dict: Dictionary, intl: string) {
   const get = (k: Check["key"]) => checks.find((c) => c.key === k)?.value;
@@ -23,31 +27,52 @@ export function Evidence({
   checks,
   headline,
   source,
+  basis,
+  correction,
+  ticker,
   time,
   dict,
   intl,
-  pending = false,
+  locale,
   defaultOpen = false,
 }: {
   kind: MoveKind;
   checks: Check[];
   headline: string | null;
   source: MoveEvent["headlineSource"];
+  /** Null while there is no explanation yet. */
+  basis: Basis | null;
+  correction?: Correction;
+  ticker: string;
   time: string;
   dict: Dictionary;
   intl: string;
-  /** No explanation has been published for this day yet, which is not the same as no news. */
-  pending?: boolean;
+  locale: string;
   defaultOpen?: boolean;
 }) {
   const e = dict.stock.evidence;
   return (
+    <div className="space-y-1">
     <details className="group rounded-2xl border border-border" open={defaultOpen}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-bold">
         {e.title}
         <ChevronDown className="h-4 w-4 text-faint transition group-open:rotate-180" aria-hidden />
       </summary>
       <div className="space-y-4 border-t border-border px-4 py-4 text-sm">
+        {basis && (
+          <div className="space-y-1">
+            <BasisBadge basis={basis} label={dict.trust.basis[basis].label} />
+            <p className="text-xs leading-relaxed text-muted">{dict.trust.basis[basis].hint}</p>
+          </div>
+        )}
+        {correction && (
+          <div className="space-y-1 rounded-lg bg-soft p-3 text-on-soft">
+            <p className="text-xs font-bold">{fmt(dict.trust.corrected, { date: fmtDay(correction.correctedAt, intl) })}</p>
+            <p>
+              {dict.trust.before}: <s>{correction.said}</s>
+            </p>
+          </div>
+        )}
         <div>
           <h4 className="text-xs font-semibold text-faint">{e.news}</h4>
           {headline ? (
@@ -70,7 +95,7 @@ export function Evidence({
               </div>
             </div>
           ) : (
-            <p className="mt-1 text-muted">{pending ? dict.stock.whyPending : e.noNews}</p>
+            <p className="mt-1 text-muted">{basis === null ? dict.stock.whyPending : e.noNews}</p>
           )}
         </div>
 
@@ -92,11 +117,12 @@ export function Evidence({
         </div>
 
         <p className="text-xs text-faint">{fmt(e.freshness, { time: fmtDay(time, intl) })}</p>
-        <p className="inline-flex items-center gap-1.5 text-xs text-faint" title={e.reportSoon}>
-          <Flag className="h-3.5 w-3.5" aria-hidden />
-          {e.report} · {dict.nav.soon}
-        </p>
+        <Link href={`/${locale}/accuracy`} className="inline-flex min-h-11 items-center text-xs font-bold hover:text-muted">
+          {dict.trust.howOften}
+        </Link>
       </div>
     </details>
+    {basis && <ReportButton ticker={ticker} day={time} locale={locale} labels={dict.trust.report} open={!IS_SAMPLE} />}
+    </div>
   );
 }

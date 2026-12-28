@@ -47,7 +47,9 @@ investment advice in most countries).
   - [ ] Short interest from FINRA (twice-monthly), shown with its "as of" date
   - [ ] News relevance filter and dedupe (ticker must be the subject, not a mention); keep source + URL + time per headline
   - [ ] AI at temperature 0, cites headline IDs; a second rule check rejects drivers that contradict the numbers (e.g. "on heavy volume" when volume < 1x)
-  - [ ] Weekly human spot-check of 20 random explanations, logged with an accuracy score
+  - [x] Tools for the weekly human spot-check of 20 random explanations and its score (`python -m ant_pipeline.accuracy`)
+  - [x] SEC filings as free, official evidence (`sources/sec.py`)
+  - [x] Both run on the schedule (`update-data.yml`, `accuracy.yml`), and the AI writer gets filings together with the news
 - [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
 - [ ] **You:** create Supabase, FRED, Google AI Studio, Groq and Twelve Data (free plan) accounts and add keys to GitHub Secrets
 
@@ -62,7 +64,12 @@ investment advice in most countries).
 - [x] "Ant school" glossary page
 - [ ] Easy/Advanced views on real data (read from Supabase, cached pages)
 - [x] Sources & evidence under every explanation ("Why we think so"): headline, the numbers used, why we chose the move type, freshness (sample data; links and "report a wrong explanation" come with real data)
-- [ ] "Report a wrong explanation" button wired to a Supabase table
+- [x] "This explanation looks wrong" button, saved in Supabase (opens in live mode)
+- [x] Confidence label on every explanation: company confirmed, from the news, or reason unclear; decided by our rules from the source, never by the AI
+- [x] Accuracy report (`/accuracy`): a weekly check by a person of up to 20 random explanations, with every correction listed
+- [x] SEC filings in plain words on the stock page (fixed text per form and 8-K item, link to the original)
+- [x] Stock pages answer "Why is X stock up / down today?" for search engines, 10 stocks to start; sample mode is hidden from search
+- [x] No text inside components: ESLint checks that it lives in the English and Korean dictionaries
 - [x] Ticker search (header box on desktop, `/search` on mobile)
 - [x] Design pass from `docs/DESIGN_BRIEF.md`: one icon set (lucide), simpler home, loading/error/stale states, logo, AA contrast, bigger chart markers
 - [x] **My index**: build your own mini S&P 500 (equal weight), compare with the S&P 500, monthly-buying (DCA) simulator; free up to 5 stocks, saved on the device until sign-in
@@ -73,7 +80,7 @@ investment advice in most countries).
 - [x] Big numbers page (`/numbers`): every macro number by category, star up to 4 to show on home (saved on the device)
 - [x] Calendar event pages (`/calendar/[event]`): upcoming / released / delayed states, expected vs actual, last release and market reaction, linked number
 - [x] US service standard in both languages: green up and red down, search by English or Korean name
-- [ ] Dollars only in both languages (drop won returns), and S&P 500 / Nasdaq / Dow on home instead of USD/KRW
+- [x] Dollars only in both languages (won returns dropped), and S&P 500 / Nasdaq / Dow on home instead of USD/KRW
 - [x] Times in the reader's own time zone with New York time next to it
 - [x] "How we decide the weather" page (`/weather`), linked from every weather label
 - [x] My stocks (`/my`): weather first, returns in won for Korean readers, "why I bought" journal per stock (saved on the device)
@@ -107,7 +114,8 @@ investment advice in most countries).
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
-- 2026-12-28: The app is a US service, in English and Korean (Dongmin's decision). Korean readers are in the US too, so Korean no longer flips colors to red-up. Next: drop won returns, and move USD/KRW off the home page (it stays on `/numbers`). A day with company news is no longer labeled "ordinary move, no big news".
+- 2026-12-28: Made the "why" checkable (Dongmin picked these ideas): confidence labels, reader reports, a public accuracy report, SEC filings and search pages. Other apps already explain moves for free; showing how sure we are and publishing our mistakes is what sets us apart. SEC data is free, which also fits a small launch budget. The first 10 stocks are Tesla, Nvidia, Apple, Microsoft, Amazon, Meta, Alphabet, Broadcom, Palantir and AMD.
+- 2026-12-28: The app is a US service, in English and Korean (Dongmin's decision). Korean readers are in the US too, so Korean no longer flips colors to red-up. Won returns are gone and USD/KRW moved off the home page (it stays on `/numbers`). A day with company news is no longer labeled "ordinary move, no big news".
 - 2026-12-14: Roadmap created (Phase 1 PR).
 - 2026-12-14: Design review before Phase 2.
   - Dropped Upstash QStash and Redis from Phases 2-3: ~25 batches per run fit in one cron job with retries, and pages are cached so Supabase is read once per refresh, not per visitor. Fewer services and keys. Re-add in Phase 6 only if needed.

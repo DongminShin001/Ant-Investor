@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from .content_models import JobKey, clean
+from .content_models import Filing, JobKey, clean
 from .coverage import (
     FUNDS,
     MARKET,
@@ -45,9 +45,10 @@ from .signals import (
     market_pieces,
     volume_ratio,
 )
-from .sources import Bar, Economy, News, Prices, SourceError
+from .sources import Bar, Economy, Filings, News, Prices, SourceError
 from .sources.fred import Fred
 from .sources.gdelt import Gdelt
+from .sources.sec import Sec, filing_headlines
 from .sources.twelve_data import FREE_CALLS_PER_MINUTE, TwelveData
 from .status import Outcome, job_in, update_status
 from .store import Row, Store, SupabaseStore, make_row, make_word_rows, publish
@@ -60,6 +61,9 @@ SUSPICIOUS_PCT = 35.0
 """A move this large is more often a badly adjusted split than real. A person must allow it."""
 SUSPICIOUS_DAYS = 10
 MARKET_NEWS = "market"
+MAX_NEWS_FAILURES = 3
+"""After this many the news source is down or blocking us: waiting for each stock would take
+longer than the job may run. The next run tries again."""
 PROBLEMS = (SourceError, ValueError, ArithmeticError)
 """What bad data can cause. Anything else (e.g. the database is down) stops the job."""
 
@@ -72,6 +76,8 @@ class Sources:
     news: News
     ai: Sequence[LLM] | None
     """None = no AI keys yet: everything else still works."""
+    filings: Filings | None = None
+    """None = no contact address for the SEC yet."""
 
 
 @dataclass
@@ -83,6 +89,9 @@ class _Run:
     """Tickers whose very large move a person has checked."""
     day: date = field(init=False)
     outcomes: dict[JobKey, Outcome] = field(default_factory=dict)
+    filed: dict[str, list[Filing]] = field(default_factory=dict)
+    """Filings read in this run. A stock that failed is not in here."""
+    news_failures: int = 0
 
     def __post_init__(self) -> None:
         self.day = last_finished_day(self.now)
@@ -123,17 +132,48 @@ class _Run:
 
     def headlines(self, stock: Stock | None) -> list[Headline] | None:
         """None when the news could not be read, which must never look like "no news"."""
+        if self.news_failures >= MAX_NEWS_FAILURES:
+            log.error("News for %s: not tried", stock.ticker if stock else MARKET_NEWS)
+            return None
         start, end = window(self.day)
         try:
             found = self.sources.news.search(stock.search if stock else MARKET_SEARCH, start, end)
         except SourceError as e:
+            self.news_failures += 1
             log.error("News for %s: %s", stock.ticker if stock else MARKET_NEWS, e)
             return None
         if stock:
             return choose(found, stock.is_subject_of)
         return choose(found, lambda title: MARKET_SUBJECT.search(title) is not None)
 
+    def evidence(self, stock: Stock) -> tuple[list[Headline], bool]:
+        """News and official filings that may explain the move, and whether that is everything:
+        if a source could not be read, an empty list does not mean "no news"."""
+        news = self.headlines(stock)
+        known = news or []
+        filed = self.filed.get(stock.ticker, [])
+        known = known + filing_headlines(stock.name, filed, *window(self.day), len(known) + 1)
+        complete = news is not None and stock.ticker not in self.outcomes["filings"].failed
+        return known, complete
+
     # -------------------------------------------------------- jobs
+
+    def filings(self) -> None:
+        """Company filings, every run: they are free, and need no prices."""
+        if self.sources.filings is None:
+            self.outcomes["filings"] = Outcome("off")
+            return
+        failed: list[str] = []
+        for s in STOCKS:
+            try:
+                found = self.sources.filings.latest(s.ticker, s.cik)
+                publish(self.store, "stockFilings", found, item=s.ticker)
+            except PROBLEMS as e:
+                log.error("Filings: %s", e)
+                failed.append(s.ticker)
+            else:
+                self.filed[s.ticker] = found
+        self.outcomes["filings"] = Outcome.of([s.ticker for s in STOCKS], failed)
 
     def numbers(self) -> dict[str, Any] | None:
         """Economic numbers, every run. Returns the exchange rate for the index row."""
@@ -185,7 +225,7 @@ class _Run:
         self.outcomes["market"] = Outcome.of(list(FUNDS.values()), failed)
         return moves
 
-    def stock(self, stock: Stock, market_pct: float, news: list[Headline] | None) -> Facts:
+    def stock(self, stock: Stock, market_pct: float, news: list[Headline], complete: bool) -> Facts:
         """Publish one stock's numbers together, and return the facts the AI may use."""
         bars = self.bars(stock.ticker)
         pct = change_pct(bars)
@@ -193,7 +233,7 @@ class _Run:
         move = {
             "time": self.day,
             "changePct": pct,
-            **diagnose(bars, Context(market_pct, None if news is None else bool(news))),
+            **diagnose(bars, Context(market_pct, bool(news) if news or complete else None)),
         }
         earlier = [
             m
@@ -215,7 +255,8 @@ class _Run:
                 VOLUME_FACT: round(volume_ratio(bars), 2),
                 "distance from its 200-day average %": round(weather["vsMa200Pct"], 1),
             },
-            headlines=news or [],
+            headlines=news,
+            news_read=complete,
         )
 
     def stocks(self, todo: Sequence[Stock], moves: dict[str, float], *, sentence: bool) -> None:
@@ -228,16 +269,16 @@ class _Run:
             if market_pct is None:
                 no_price.append(stock.ticker)  # its move type needs the market's move
                 continue
-            news = self.headlines(stock)
-            if news is None:
+            news, complete = self.evidence(stock)
+            if not complete:
                 no_news.append(stock.ticker)
             try:
-                facts = self.stock(stock, market_pct, news)
+                facts = self.stock(stock, market_pct, news, complete)
             except PROBLEMS as e:
                 log.error("Prices: %s", e)
                 no_price.append(stock.ticker)
                 continue
-            if news is not None:
+            if news or complete:
                 requests.append(stock_why(stock.ticker, self.day, facts))
 
         if market_pct is not None and sentence:
@@ -287,12 +328,13 @@ def run(
     # What already worked for this day is not fetched again.
     again: set[str] = set()
     fresh = everything
-    for key in ("market", "prices", "news", "why"):
+    connected = {"why": sources.ai, "filings": sources.filings}
+    for key in ("market", "prices", "news", "filings", "why"):
         job = job_in(old, key)
         if job is None or (job["state"] != "off" and job["day"] != r.day.isoformat()):
             fresh = True
         elif job["state"] == "off":
-            fresh = fresh or key != "why" or sources.ai is not None
+            fresh = fresh or key not in connected or connected[key] is not None
         else:
             again |= set(job["failed"])
     todo = [s for s in STOCKS if fresh or s.ticker in again]
@@ -307,6 +349,11 @@ def run(
     except Exception:
         log.exception("The numbers job stopped")
         r.outcomes["numbers"] = Outcome("failed", list(ORDER))
+    try:
+        r.filings()
+    except Exception:
+        log.exception("The filings job stopped")
+        r.outcomes["filings"] = Outcome("failed", [s.ticker for s in STOCKS])
     if sources.prices is None:
         # Explanations are about a price move, so without prices there is nothing to explain.
         for off in ("market", "prices", "news", "why"):
@@ -326,12 +373,14 @@ def run(
 def sources_from_env() -> Sources:
     per_minute = int(os.environ.get("TWELVE_DATA_CALLS_PER_MINUTE") or FREE_CALLS_PER_MINUTE)
     price_key = os.environ.get("TWELVE_DATA_API_KEY")
+    agent = os.environ.get("SEC_USER_AGENT", "")
     has_ai = os.environ.get("GEMINI_API_KEY") and os.environ.get("GROQ_API_KEY")
     return Sources(
         prices=TwelveData(price_key, per_minute) if price_key else None,
         economy=Fred(os.environ["FRED_API_KEY"]),
         news=Gdelt(NEWS_SITES),
         ai=providers_from_env() if has_ai else None,
+        filings=Sec(agent) if "@" in agent else None,
     )
 
 

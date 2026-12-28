@@ -67,3 +67,18 @@ def test_supabase_save_is_one_request() -> None:
     assert seen[0].headers["apikey"] == "sb_secret_1"
     assert "authorization" not in seen[0].headers
     assert len(json.loads(seen[0].content)) == 2
+
+
+def test_supabase_reads_private_tables_page_by_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("ant_pipeline.store._PAGE", 2)
+    seen: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        start = int(request.url.params["offset"])
+        return httpx.Response(200, json=[{"id": i} for i in range(5)][start : start + 2])
+
+    http = httpx.Client(transport=httpx.MockTransport(handle))
+    store = SupabaseStore("https://x.supabase.co", "sb_secret_1", http)
+    assert [r["id"] for r in store.table_rows("t", {"order": "id"})] == [0, 1, 2, 3, 4]
+    assert len(seen) == 3

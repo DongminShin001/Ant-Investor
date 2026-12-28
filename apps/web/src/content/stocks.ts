@@ -28,8 +28,8 @@ export async function getStockCards(dict: Dictionary, only?: string) {
         ...price,
         easy: today?.easy ?? dict.stock.whyPending,
         kind: move.kind,
-        /** News sources behind today's explanation (0 = judged from the numbers, null = no explanation yet). */
-        sources: today ? (today.headline ? 1 : 0) : null,
+        /** Where today's reason comes from, or null while there is no explanation yet. */
+        basis: today?.basis ?? null,
         trend: big.trend,
         value: health?.[ticker]?.valueCheck.level ?? null,
         updatedAt: prices.updatedAt,
@@ -43,13 +43,15 @@ export type CardData = Awaited<ReturnType<typeof getStockCards>>[number];
 /** Everything the stock page shows, or undefined for a ticker we don't cover (yet). */
 export async function getStock(tickerInUrl: string, dict: Dictionary) {
   const ticker = tickerInUrl.toUpperCase();
-  const [[card], history, why, moveType, weather, health] = await Promise.all([
+  const [[card], history, why, moveType, weather, health, filings, corrections] = await Promise.all([
     getStockCards(dict, ticker),
     getContent("stockHistory", ticker),
     getContent("stockWhy", ticker),
     getContent("stockMoveType", ticker),
     getContent("stockWeather", ticker),
     getContent("stockHealth", ticker),
+    getContent("stockFilings", ticker),
+    getContent("corrections"),
   ]);
   const candles = history?.[ticker];
   const moves = moveType?.[ticker];
@@ -61,8 +63,18 @@ export async function getStock(tickerInUrl: string, dict: Dictionary) {
     const w = words.get(m.time);
     return w ? [{ ...m, ...w }] : [];
   });
-  const today = { headline: null, headlineSource: null, ...moves[0], ...words.get(moves[0].time) };
-  return { ...card, candles, events, today, big, health: health?.[ticker] ?? null };
+  const today = { headline: null, headlineSource: null, basis: null, ...moves[0], ...words.get(moves[0].time) };
+  return {
+    ...card,
+    candles,
+    events,
+    today,
+    big,
+    health: health?.[ticker] ?? null,
+    filings: filings?.[ticker] ?? null,
+    /** Replaced explanations by day. */
+    corrections: new Map(corrections?.filter((c) => c.ticker === ticker).map((c) => [c.time, c])),
+  };
 }
 
 /** Daily closes for every stock plus the S&P 500, for "My index". */

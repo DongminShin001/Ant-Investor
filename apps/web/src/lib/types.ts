@@ -16,6 +16,12 @@ export interface StockSummary {
   updatedAt: string; // ISO 8601
 }
 
+/**
+ * How sure we can be of an explanation, decided by where its reason comes from (never by the AI):
+ * the company's own filing, a news report, or nothing but the numbers.
+ */
+export type Basis = "official" | "news" | "none";
+
 /** One daily candle. `time` is a trading day, YYYY-MM-DD. */
 export interface Candle {
   time: string;
@@ -38,4 +44,5 @@ export interface MoveEvent {
   /** Main news headline used, or null when there was no clear news. */
   headline: string | null;
   headlineSource: { name: string; url: string } | null;
+  basis: Basis;
 }

@@ -9,7 +9,7 @@ from test_explain import FakeLLM
 from test_signals import make_bars
 
 from ant_pipeline.content_map import MadeBy, load_content_map
-from ant_pipeline.content_models import JobKey
+from ant_pipeline.content_models import Filing, JobKey
 from ant_pipeline.coverage import STOCKS
 from ant_pipeline.llm import LLM
 from ant_pipeline.run import Sources, run
@@ -39,7 +39,7 @@ class World:
     def daily(self, symbol: str, days: int) -> list[Bar]:
         self._ask(symbol)
         closes = [100 + i * 0.1 for i in range(400)]
-        closes[-1] = closes[-2] * (self.jump if symbol == "TSLA" else 1.002)
+        closes[-1] = closes[-2] * (self.jump if symbol in ("TSLA", "NVDA") else 1.002)
         return make_bars(self.day, closes)[-days:]
 
     def series(self, series_id: str, start: date, units: str = "lin") -> list[tuple[date, float]]:
@@ -55,9 +55,16 @@ class World:
         title = "Tesla deliveries beat estimates" if name == "TSLA" else "Nothing to see"
         return [Article(title, "Reuters", "https://reuters.com/1", start)]
 
+    def latest(self, ticker: str, cik: int) -> list[Filing]:
+        self._ask(f"sec:{ticker}")
+        filed = datetime(2026, 12, 28, 12, tzinfo=UTC)
+        url = f"https://www.sec.gov/Archives/edgar/data/{cik}/1/x.htm"
+        items = ["2.02"] if ticker == "NVDA" else ["5.07"]
+        return [Filing(form="8-K", items=items, filed_at=filed, url=url)]
+
 
 def sources(world: World, ai: list[LLM] | None = None) -> Sources:
-    return Sources(prices=world, economy=world, news=world, ai=ai)
+    return Sources(prices=world, economy=world, news=world, ai=ai, filings=world)
 
 
 def job(status: dict[str, Any], key: JobKey) -> dict[str, Any]:
@@ -82,13 +89,14 @@ def test_a_good_night_without_ai_keys() -> None:
         "market": "ok",
         "numbers": "ok",
         "news": "ok",
+        "filings": "ok",
         "why": "off",
     }
     assert status["problems"] == []
 
     published = {key for key, _, _ in store.rows}
-    not_yet = {"calendar", "stockHealth", "moodScore"}
-    ours = {k for k, p in load_content_map().items() if p.made_by is not MadeBy.AI}
+    not_yet = {"calendar", "stockHealth", "moodScore", "accuracyWeeks"}
+    ours = {k for k, p in load_content_map().items() if p.made_by not in (MadeBy.AI, MadeBy.PERSON)}
     assert published == ours - not_yet
 
     for s in STOCKS:
@@ -126,6 +134,41 @@ def test_only_what_failed_is_tried_again() -> None:
     assert "SPY" not in world.asked and "CPIAUCNS" in world.asked
 
 
+def test_a_filing_counts_as_news_and_missing_filings_as_unknown() -> None:
+    def news_check(store: MemoryStore, ticker: str) -> bool | None:
+        checks = got(store, "stockMoveType", ticker)[0]["checks"]
+        return next((c["value"] for c in checks if c["key"] == "news"), None)
+
+    store = MemoryStore()
+    first = run(store, sources(World(down={"sec:AMD", "sec:TSLA"})), NIGHT)
+    assert job(first, "filings")["failed"] == ["AMD", "TSLA"]
+    assert job(first, "news")["failed"] == ["AMD", "TSLA"]  # not everything was read
+    assert news_check(store, "NVDA") is True
+    assert news_check(store, "AAPL") is False  # only a vote result
+    assert news_check(store, "TSLA") is True  # it has news anyway
+    assert news_check(store, "AMD") is None
+    second = run(store, sources(World()), RETRY)
+    assert job(second, "filings")["state"] == job(second, "news")["state"] == "ok"
+    assert news_check(store, "AMD") is False
+
+
+def test_a_filing_explains_a_move_when_the_news_is_down() -> None:
+    down = {f"news:{s.ticker}" for s in STOCKS} | {"news:market"}
+    store = MemoryStore()
+    world = World(down=down)
+    status = run(store, sources(world, writers()), NIGHT)
+    assert job(status, "news")["state"] == "failed"
+    assert len([a for a in world.asked if a.startswith("news:")]) == 3  # then it gives up
+    assert got(store, "stockWhy", "NVDA", "en")[0]["basis"] == "official"
+    assert got(store, "stockWhy", "AAPL", "en") is None  # nothing known, so nothing said
+    assert got(store, "stockMoveType", "NVDA")[0]["kind"] == "news"
+
+    says_none = [FakeLLM(n, write=lambda _: "Nvidia rose 6.2% on no clear news.") for n in "ab"]
+    store = MemoryStore()
+    run(store, sources(World(down=down), [*says_none]), NIGHT)
+    assert got(store, "stockWhy", "NVDA", "en") is None
+
+
 def test_old_prices_are_kept_and_never_called_new() -> None:
     store = MemoryStore()
     run(store, sources(World()), NIGHT)
@@ -142,8 +185,8 @@ def test_old_prices_are_kept_and_never_called_new() -> None:
 def test_a_split_error_is_held_until_a_person_allows_it() -> None:
     store = MemoryStore()
     status = run(store, sources(World(jump=0.25)), NIGHT)
-    assert job(status, "prices")["failed"] == ["TSLA"]
-    status = run(store, sources(World(jump=0.25)), RETRY, allow=["TSLA"])
+    assert job(status, "prices")["failed"] == ["NVDA", "TSLA"]
+    status = run(store, sources(World(jump=0.25)), RETRY, allow=["NVDA", "TSLA"])
     assert job(status, "prices")["state"] == "ok"
 
 
@@ -184,7 +227,10 @@ def test_ai_words_are_checked_and_missing_ones_are_reported() -> None:
     assert got(store, "stockWhy", "TSLA", "en")[0]["headline"] == "Tesla deliveries beat estimates"
     assert got(store, "stockWhy", "TSLA", "ko")
     why = job(status, "why")
-    assert why["state"] == "partial" and "TSLA" not in why["failed"] and "NVDA" in why["failed"]
+    assert why["state"] == "partial" and "AAPL" in why["failed"]
+    assert not {"TSLA", "NVDA"} & set(why["failed"])
+    # Nvidia had no news, only a filing.
+    assert got(store, "stockWhy", "NVDA", "ko")[0]["basis"] == "official"
 
 
 def test_ai_starts_as_soon_as_its_keys_exist() -> None:

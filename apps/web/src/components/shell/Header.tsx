@@ -70,6 +70,11 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       <div className="mx-auto max-w-6xl space-y-2">
         <p className="max-w-3xl leading-relaxed">{dict.footer.disclaimer}</p>
         <p>
+          <Link href={`/${locale}/accuracy`} className="underline hover:text-muted">
+            {dict.trust.howOften}
+          </Link>
+        </p>
+        <p>
           <a href="https://www.tradingview.com/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
             {dict.footer.charts}
           </a>

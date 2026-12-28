@@ -1,4 +1,6 @@
 import {
+  BadgeCheck,
+  CircleHelp,
   CloudRain,
   CloudSun,
   Feather,
@@ -13,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { MoveKind, Trend, ValueLevel } from "@/lib/analysis";
+import type { Basis } from "@/lib/types";
 
 export const WEATHER_ICON: Record<Trend, LucideIcon> = { up: Sun, side: CloudSun, down: CloudRain };
 const WEATHER_TONE: Record<Trend, string> = { up: "text-accent-bg", side: "text-faint", down: "text-down" };
@@ -64,4 +67,21 @@ const VALUE_CLS: Record<ValueLevel, string> = {
 
 export function ValueBadge({ level, label }: { level: ValueLevel; label: string }) {
   return <span className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${VALUE_CLS[level]}`}>{label}</span>;
+}
+
+const BASIS: Record<Basis, { icon: LucideIcon; cls: string }> = {
+  official: { icon: BadgeCheck, cls: "text-foreground" },
+  news: { icon: Newspaper, cls: "text-muted" },
+  none: { icon: CircleHelp, cls: "text-faint" },
+};
+
+/** How sure we can be of an explanation: company filing, news report, or no clear reason. */
+export function BasisBadge({ basis, label }: { basis: Basis; label: string }) {
+  const { icon: Icon, cls } = BASIS[basis];
+  return (
+    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${cls}`}>
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      {label}
+    </span>
+  );
 }

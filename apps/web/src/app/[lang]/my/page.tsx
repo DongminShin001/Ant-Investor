@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { NotReady } from "@/components/ContentStatus";
 import { MyIndexApp } from "@/components/my-index/MyIndexApp";
-import { getContent } from "@/content";
 import { getIndexData, getStockCards } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
@@ -15,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MyIndexPage() {
   const { locale, dict } = await getI18n();
   const kinds = Object.fromEntries(Object.entries(dict.diag.kinds).map(([k, v]) => [k, v.label])) as Record<MoveKind, string>;
-  const [data, cards, indices] = await Promise.all([getIndexData(), getStockCards(dict), getContent("indices")]);
+  const [data, cards] = await Promise.all([getIndexData(), getStockCards(dict)]);
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
       <div className="space-y-2.5">
@@ -37,9 +36,6 @@ export default async function MyIndexPage() {
             ms: dict.myStocks,
             journal: dict.journal,
             weather: dict.weather,
-            showWon: locale === "ko",
-            // Won vs dollar today: negative = the won got stronger.
-            fxPct: indices?.find((i) => i.key === "usdkrw")?.changePct ?? 0,
           }}
         />
       )}

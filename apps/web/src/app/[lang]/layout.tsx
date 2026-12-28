@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { BottomTabs } from "@/components/shell/NavLinks";
 import { Footer, Header, navItems } from "@/components/shell/Header";
 import { ThemeScript } from "@/components/shell/ThemeScript";
-import { LOCALES, LOCALE_META } from "@/i18n/config";
+import { IS_SAMPLE } from "@/content/mode";
+import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { siteUrl } from "@/lib/site";
 import "../globals.css";
 
 // Fonts are self-hosted from npm (see globals.css): Noto Sans KR for text, Space Grotesk for numbers.
@@ -17,7 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${dict.meta.title} · ${dict.brand.slogan}`, template: `%s · ${dict.meta.title}` },
     description: dict.meta.description,
-    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [LOCALE_META[l].intl, `/${l}`])) },
+    metadataBase: new URL(siteUrl()),
+    // Made-up prices and reasons must never turn up in search results.
+    robots: IS_SAMPLE ? { index: false, follow: false } : undefined,
   };
 }
 

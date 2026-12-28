@@ -78,6 +78,27 @@
     "updates": "daily; fundamentals after each quarterly report",
     "maxAgeHours": 100
   },
+  "stockFilings": {
+    "where": ["/stock/[ticker]"],
+    "madeBy": "data",
+    "source": "SEC EDGAR (free, official)",
+    "updates": "every update run on weekdays",
+    "maxAgeHours": 100
+  },
+  "accuracyWeeks": {
+    "where": ["/accuracy"],
+    "madeBy": "rules",
+    "source": "Counts of the weekly check by a person and of reader reports",
+    "updates": "weekly, once every picked explanation is checked",
+    "maxAgeHours": 336
+  },
+  "corrections": {
+    "where": ["/accuracy", "/stock/[ticker]"],
+    "madeBy": "person",
+    "source": "The weekly check by a person",
+    "updates": "when a wrong explanation is replaced",
+    "maxAgeHours": null
+  },
   "indices": {
     "where": ["/", "/my", "/numbers"],
     "madeBy": "data",

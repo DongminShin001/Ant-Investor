@@ -147,14 +147,14 @@ export function PriceChart({
         <div className="flex gap-1 rounded-full bg-panel-2 p-1" role="group" aria-label={rangeLabel}>
           {RANGES.map((r, i) => (
             <button
-              key={rangeNames[i]}
+              key={r.label}
               onClick={() => setRange(r.label)}
               aria-pressed={range === r.label}
               className={`num min-h-9 rounded-full px-3 text-xs font-bold transition ${
                 range === r.label ? "bg-panel text-foreground" : "text-muted hover:text-foreground"
               }`}
             >
-              {r.label}
+              {rangeNames[i]}
             </button>
           ))}
         </div>
