@@ -95,7 +95,7 @@ export function ValueCard({ v, dict, intl }: { v: ValueCheck; dict: Dictionary; 
 const HEALTH_CLS: Record<HealthStatus, string> = {
   good: "bg-accent-bg/15 text-accent",
   ok: "bg-panel-2 text-muted",
-  weak: "bg-up-soft text-up",
+  weak: "bg-alert-soft text-alert",
 };
 
 /** Is the business itself doing well? */

@@ -109,10 +109,11 @@ export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind
   else if (up && ctx.shortInterestPct >= 10 && volRatio >= 2 && !ctx.hasNews) kind = "shortCover";
   else if (up && rsiBefore < 30) kind = "oversoldBounce";
   else if (!up && rsiBefore > 70 && !ctx.hasNews) kind = "profitTaking";
-  else if (ctx.hasNews && volRatio >= 1.5) kind = "news";
+  // "normal" tells readers there was no news, so a day with news must never end up there.
+  else if (ctx.hasNews && volRatio >= 0.8) kind = "news";
   else if (up && volRatio >= 1.5 && bp.trend === "up") kind = "trendUp";
   else if (volRatio < 0.8) kind = "lowVolume";
-  else if (!up && !ctx.hasNews && bp.trend === "up" && volRatio >= 1.5) kind = "profitTaking";
+  else if (!up && bp.trend === "up" && volRatio >= 1.5) kind = "profitTaking";
   else kind = "normal";
 
   const checks: Check[] = [

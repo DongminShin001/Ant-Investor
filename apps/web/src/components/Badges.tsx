@@ -56,9 +56,10 @@ export function KindBadge({ kind, label, size = "sm" }: { kind: MoveKind; label:
 }
 
 const VALUE_CLS: Record<ValueLevel, string> = {
-  cheap: "bg-down-soft text-down",
+  // Not up/down colors: green or red here would read as "buy" or "sell".
+  cheap: "bg-panel-2 text-foreground",
   usual: "bg-panel-2 text-muted",
-  pricey: "bg-up-soft text-up",
+  pricey: "bg-soft text-on-soft",
 };
 
 export function ValueBadge({ level, label }: { level: ValueLevel; label: string }) {

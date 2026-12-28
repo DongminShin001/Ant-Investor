@@ -26,7 +26,7 @@ export function AddToIndexButton({
         {inIndex ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
         {inIndex ? labels.added : labels.add}
       </button>
-      {full && tickers.length >= FREE_LIMIT && !inIndex && <span className="text-xs text-up">{labels.full}</span>}
+      {full && tickers.length >= FREE_LIMIT && !inIndex && <span className="text-xs text-alert">{labels.full}</span>}
     </div>
   );
 }
