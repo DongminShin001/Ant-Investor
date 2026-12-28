@@ -73,6 +73,10 @@ do $$ begin
   assert pg_temp.fails('select * from public.users'), 'anon cannot read profiles';
   assert pg_temp.fails('select * from public.my_friends()'), 'anon cannot list friends';
   assert pg_temp.fails('select public.delete_my_account()'), 'anon cannot delete';
+  insert into public.explanation_reports (ticker, day, locale, reason, device)
+    values ('NVDA', current_date, 'en', 'cause', gen_random_uuid());
+  assert pg_temp.fails('select * from public.explanation_reports'), 'reports can be sent, not read';
+  assert pg_temp.fails('select * from public.explanation_reviews'), 'reviews are for the pipeline';
 end $$;
 
 -- The pipeline.

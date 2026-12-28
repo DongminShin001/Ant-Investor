@@ -10,7 +10,7 @@ import { Card, SectionTitle } from "../ui";
 type Labels = Dictionary["status"];
 type Shown = JobStatus["state"] | "late";
 
-const JOBS: JobStatus["key"][] = ["prices", "market", "numbers", "news", "why"];
+const JOBS: JobStatus["key"][] = ["prices", "market", "numbers", "news", "filings", "why"];
 
 /** A job that stopped running cannot report that itself, so lateness is judged by the reader's clock. */
 function shownState(job: JobStatus | undefined, now: number): Shown {

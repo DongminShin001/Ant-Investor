@@ -30,7 +30,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 
 from .content_map import MAP_PATH
-from .content_models import DayText, StockMoveType, StockWhy, TickerInfo
+from .content_models import DayText, HeadlineSource, StockMoveType, StockWhy, TickerInfo
 from .market_calendar import NEW_YORK, previous_open
 from .store import MemoryStore, Store, SupabaseStore
 
@@ -50,10 +50,14 @@ class Texts(BaseModel):
     brand: str
     subject: str
     subjectMine: str
+    subjectPlain: str
+    """The "Plain" subjects are for when no prices are published."""
+    subjectMinePlain: str
     eyebrow: str
     market: str
     mine: str
     movers: str
+    news: str
     noWhy: str
     source: str
     more: str
@@ -62,6 +66,7 @@ class Texts(BaseModel):
     inviteTitle: str
     inviteLink: str
     disclaimer: str
+    prices: str
     why: str
     unsubscribe: str
 
@@ -71,12 +76,22 @@ def load_texts(lang: Lang) -> Texts:
     return Texts.model_validate_json(path.read_text(encoding="utf-8"))
 
 
+class StockNews(BaseModel):
+    """What the news said about a stock, published while the site may not show prices."""
+
+    time: date
+    easy: str
+
+
 @dataclass(frozen=True)
 class Stock:
     ticker: str
     name: str
-    pct: float
-    why: StockWhy | None
+    pct: float | None
+    """None while the site shows no prices (no licence yet)."""
+    easy: str | None
+    """The published sentence, or None when there is none for this day."""
+    source: HeadlineSource | None
 
 
 @dataclass(frozen=True)
@@ -85,7 +100,7 @@ class Issue:
 
     lang: Lang
     day: date
-    market: str
+    market: str | None
     stocks: list[Stock]
     """Biggest move first."""
 
@@ -107,26 +122,54 @@ class Email:
     unsubscribe_url: str
 
 
+def day_text(store: Store, key: str, lang: Lang) -> DayText | None:
+    raw = store.get(key, "", lang)
+    return DayText.model_validate(raw) if raw else None
+
+
 def load_issue(store: Store, lang: Lang) -> Issue | None:
-    """None when there is no market sentence. Only words about that same day are used."""
-    raw = store.get("marketSentence", "", lang)
-    if raw is None:
-        return None
-    market = DayText.model_validate(raw)
-    stocks = []
+    """The newest published day. Only words about that same day are used."""
+    markets = [m for k in ("marketSentence", "marketNews") if (m := day_text(store, k, lang))]
+    names: dict[str, str] = {}
+    moves: dict[str, list[StockMoveType]] = {}
+    whys: dict[str, list[StockWhy]] = {}
+    news: dict[str, list[StockNews]] = {}
     for t in TypeAdapter(list[TickerInfo]).validate_python(store.get("tickers", "", "all") or []):
-        moves = TypeAdapter(list[StockMoveType]).validate_python(
+        names[t.ticker] = t.name
+        moves[t.ticker] = TypeAdapter(list[StockMoveType]).validate_python(
             store.get("stockMoveType", t.ticker, "all") or []
         )
-        whys = TypeAdapter(list[StockWhy]).validate_python(
+        whys[t.ticker] = TypeAdapter(list[StockWhy]).validate_python(
             store.get("stockWhy", t.ticker, lang) or []
         )
-        move = next((m for m in moves if m.time == market.date), None)
-        if move:
-            why = next((w for w in whys if w.time == market.date), None)
-            stocks.append(Stock(t.ticker, t.name, move.change_pct, why))
-    stocks.sort(key=lambda s: -abs(s.pct))
-    return Issue(lang, market.date, market.text, stocks) if stocks else None
+        news[t.ticker] = TypeAdapter(list[StockNews]).validate_python(
+            store.get("stockNews", t.ticker, lang) or []
+        )
+    days = [m.date for m in markets]
+    days += [w.time for found in whys.values() for w in found]
+    days += [n.time for found in news.values() for n in found]
+    if not days:
+        return None
+    day = max(days)
+    stocks = []
+    for ticker, name in names.items():
+        move = next((m for m in moves[ticker] if m.time == day), None)
+        # "Why it moved" needs a move, so a reason without one is left out.
+        why = next((w for w in whys[ticker] if w.time == day), None) if move else None
+        said = why or next((n for n in news[ticker] if n.time == day), None)
+        if move or said:
+            stocks.append(
+                Stock(
+                    ticker,
+                    name,
+                    move.change_pct if move else None,
+                    said.easy if said else None,
+                    why.headline_source if why else None,
+                )
+            )
+    stocks.sort(key=lambda s: -abs(s.pct or 0))
+    market = next((m.text for m in markets if m.date == day), None)
+    return Issue(lang, day, market, stocks) if stocks else None
 
 
 def is_fresh(issue: Issue, today: date) -> bool:
@@ -140,8 +183,8 @@ def day_label(day: date, lang: Lang) -> str:
     return f"{day:%B} {day.day}"
 
 
-def signed(pct: float) -> str:
-    return f"{pct:+.1f}%"
+def named(s: Stock) -> str:
+    return s.name if s.pct is None else f"{s.name} {s.pct:+.1f}%"
 
 
 def pick(issue: Issue, tickers: list[str]) -> tuple[list[Stock], bool]:
@@ -149,7 +192,7 @@ def pick(issue: Issue, tickers: list[str]) -> tuple[list[Stock], bool]:
     mine = [s for s in issue.stocks if s.ticker in tickers]
     if mine:
         return mine[:STOCKS_PER_EMAIL], True
-    return ([s for s in issue.stocks if s.why] or issue.stocks)[:STOCKS_PER_EMAIL], False
+    return ([s for s in issue.stocks if s.easy] or issue.stocks)[:STOCKS_PER_EMAIL], False
 
 
 def render(issue: Issue, person: Person, site: str, address: str) -> Email:
@@ -159,11 +202,17 @@ def render(issue: Issue, person: Person, site: str, address: str) -> Email:
     stocks, mine = pick(issue, person.tickers)
     day = day_label(issue.day, issue.lang)
     top = stocks[0]
-    subject = (t.subjectMine if mine else t.subject).format(name=top.name, pct=signed(top.pct))
+    if top.pct is None:
+        subject = (t.subjectMinePlain if mine else t.subjectPlain).format(name=top.name)
+    else:
+        subject = (t.subjectMine if mine else t.subject).format(
+            name=top.name, pct=f"{top.pct:+.1f}%"
+        )
     unsubscribe = f"{home}/unsubscribe?token={person.token}"
     invite = f"{home}/invite?code={person.invite_code}"
-    heading = t.mine if mine else t.movers
-    disclaimer = t.disclaimer.format(date=day)
+    has_prices = any(s.pct is not None for s in stocks)
+    heading = t.mine if mine else t.movers if has_prices else t.news
+    disclaimer = f"{t.prices.format(date=day)} {t.disclaimer}" if has_prices else t.disclaimer
 
     def link(url: str, label: str) -> str:
         style = "color:#12161c;font-weight:bold"
@@ -173,23 +222,28 @@ def render(issue: Issue, person: Person, site: str, address: str) -> Email:
         return f'<h2 style="font-size:16px;margin:28px 0 6px">{escape(text)}</h2>'
 
     rows = []
-    lines = [t.eyebrow.format(date=day), "", t.market, issue.market, "", heading]
+    lines = [t.eyebrow.format(date=day), ""]
+    market = ""
+    if issue.market:
+        market = f'{title(t.market)}<p style="margin:0">{escape(issue.market)}</p>'
+        lines += [t.market, issue.market, ""]
+    lines.append(heading)
     for s in stocks:
-        easy = s.why.easy if s.why else t.noWhy
+        easy = s.easy or t.noWhy
         url = f"{home}/stock/{s.ticker}"
         source = ""
-        if s.why and s.why.headline and s.why.headline_source:
-            label = t.source.format(name=s.why.headline_source.name)
+        if s.source:
+            label = t.source.format(name=s.source.name)
             source = (
-                f'<br><a href="{escape(s.why.headline_source.url)}" '
+                f'<br><a href="{escape(s.source.url)}" '
                 f'style="color:#5b6573;font-size:13px">{escape(label)}</a>'
             )
         rows.append(
             '<p style="margin:0 0 16px">'
-            f"<strong>{escape(s.name)} {signed(s.pct)}</strong><br>"
+            f"<strong>{escape(named(s))}</strong><br>"
             f"{escape(easy)} {link(url, t.more)}{source}</p>"
         )
-        lines += [f"{s.name} {signed(s.pct)}: {easy}", url]
+        lines += [f"{named(s)}: {easy}", url]
     lines += [
         "",
         t.diaryTitle,
@@ -211,7 +265,7 @@ def render(issue: Issue, person: Person, site: str, address: str) -> Email:
 font:16px/1.6 -apple-system,'Segoe UI',Roboto,'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
 <p style="margin:0;font-size:20px;font-weight:bold">{escape(t.brand)}</p>
 <p style="margin:2px 0 0;font-size:13px;color:#5b6573">{escape(t.eyebrow.format(date=day))}</p>
-{title(t.market)}<p style="margin:0">{escape(issue.market)}</p>
+{market}
 {title(heading)}{"".join(rows)}
 <p style="margin:24px 0 0;padding:16px;background:#fff9e6;border-radius:12px">\
 <strong>{escape(t.diaryTitle)}</strong><br>{link(f"{home}/diary", t.diaryLink)}</p>
@@ -362,7 +416,7 @@ def preview(content: Path, out: Path) -> None:
     for lang in LANGS:
         issue = load_issue(store, lang)
         if issue is None:
-            raise SystemExit("No market sentence in that content")
+            raise SystemExit("Nothing to send in that content")
         who = Person(
             user_id=zero,
             email="",

@@ -13,12 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StreakPage() {
   const { locale, dict } = await getI18n();
   const moves = Object.entries((await getContent("stockMoveType")) ?? {});
-  // Today's biggest move is the most interesting "why" to read.
+  // Today's biggest move is the most interesting "why" to read; without prices, the daily question.
   const top = moves.sort(([, a], [, b]) => Math.abs(b[0]?.changePct ?? 0) - Math.abs(a[0]?.changePct ?? 0))[0]?.[0];
   return (
     <Page narrow>
       <PageTitle title={dict.me.streak.title} intro={dict.me.streak.intro} />
-      <StreakApp locale={locale} intl={LOCALE_META[locale].intl} t={dict.me.streak} whyHref={top ? `/${locale}/stock/${top}` : `/${locale}`} />
+      <StreakApp locale={locale} intl={LOCALE_META[locale].intl} t={dict.me.streak} whyHref={top ? `/${locale}/stock/${top}` : `/${locale}/play/why`} />
     </Page>
   );
 }

@@ -71,7 +71,7 @@ def test_own_stocks_come_first() -> None:
     assert mine and [s.ticker for s in own] == ["AAPL"]
     top, mine = pick(i, ["NOPE"])
     assert not mine and len(top) == 3
-    assert abs(top[0].pct) >= abs(top[1].pct)
+    assert abs(top[0].pct or 0) >= abs(top[1].pct or 0)
 
 
 def test_words_from_another_day_are_never_used() -> None:
@@ -82,9 +82,43 @@ def test_words_from_another_day_are_never_used() -> None:
     found = load_issue(store, "en")
     assert found
     nvda = next(s for s in found.stocks if s.ticker == "NVDA")
-    assert nvda.why is None
+    assert nvda.easy is None
     e = render(found, person(tickers=["NVDA"]), SITE, ADDRESS)
     assert "OLD NEWS" not in e.html and load_texts("en").noWhy in e.text
+
+
+def without_prices(lang: Lang) -> MemoryStore:
+    """What the site publishes until it has a price licence: news, and no reasons for moves."""
+    full, store = sample_store(), MemoryStore()
+    day = full.rows[("marketSentence", "", lang)]["date"]
+    store.rows[("tickers", "", "all")] = full.rows[("tickers", "", "all")]
+    store.rows[("marketNews", "", lang)] = {"date": day, "text": "MARKET NEWS"}
+    for ticker, time in (("AAPL", day), ("NVDA", day), ("TSLA", "2020-01-02")):
+        store.rows[("stockNews", ticker, lang)] = [
+            {"time": time, "easy": f"{ticker} NEWS", "advanced": "More."}
+        ]
+    return store
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_works_without_prices(lang: Lang) -> None:
+    i = load_issue(without_prices(lang), lang)
+    assert i and i.market == "MARKET NEWS"
+    assert {s.ticker for s in i.stocks} == {"AAPL", "NVDA"}, "old news stays out"
+    t = load_texts(lang)
+    for tickers, heading in (([], t.news), (["NVDA"], t.mine)):
+        e = render(i, person(lang=lang, tickers=tickers), SITE, ADDRESS)
+        assert "NVDA NEWS" in e.text and heading in e.text
+        assert "%" not in e.subject + e.text
+        assert t.prices.partition("{")[0] not in e.text
+        assert "None" not in e.text and "{" not in e.text + e.subject
+
+
+def test_a_reason_without_a_move_is_left_out() -> None:
+    store = sample_store()
+    for key in [k for k in store.rows if k[0] == "stockMoveType"]:
+        del store.rows[key]
+    assert load_issue(store, "en") is None
 
 
 def test_text_is_escaped() -> None:

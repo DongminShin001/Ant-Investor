@@ -16,4 +16,4 @@ export const MAX_PINS = 4;
 export const DAILY_NUMBERS: readonly NumberKey[] = ["t10", "vix", "usdkrw"];
 
 /** The three indices the home page shows; the rest live under "big numbers". */
-export const HOME_INDEX_KEYS = ["spy", "qqq", "usdkrw"] as const;
+export const HOME_INDEX_KEYS = ["spy", "qqq", "dia"] as const;

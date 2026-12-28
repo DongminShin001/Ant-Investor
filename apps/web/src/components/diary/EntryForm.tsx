@@ -13,8 +13,8 @@ import { Chip } from "../ui";
 /** What the app already published, so writing a note never asks an AI. */
 export interface MarketFacts {
   sample: boolean;
-  /** Latest trading day of each covered stock. `why` is null when there is no explanation. */
-  stocks: Record<string, { name: string; day: string; changePct: number; why: string | null }>;
+  /** Latest published day of each covered stock. Parts that were not published are null. */
+  stocks: Record<string, { day: string | null; changePct: number | null; why: string | null }>;
   market: { day: string; text: string } | null;
 }
 

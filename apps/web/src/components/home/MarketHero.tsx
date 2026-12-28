@@ -108,7 +108,7 @@ export async function MarketHero({
   );
 }
 
-/** Three index tiles: S&P 500, Nasdaq and the won-dollar rate. */
+/** Three index tiles: S&P 500, Nasdaq and Dow. */
 export async function IndexRow({ locale, intl, dict }: { locale: string; intl: string; dict: Dictionary }) {
   const items = (await getContent("indices"))?.filter((i) => (HOME_INDEX_KEYS as readonly string[]).includes(i.key));
   return (

@@ -15,6 +15,7 @@ const SOURCES = [
   { key: "prices", name: "Twelve Data", url: "https://twelvedata.com" },
   { key: "numbers", name: "FRED", url: "https://fred.stlouisfed.org/docs/api/terms_of_use.html" },
   { key: "news", name: "GDELT Project", url: "https://www.gdeltproject.org/" },
+  { key: "filings", name: "SEC EDGAR", url: "https://www.sec.gov/search-filings" },
 ] as const;
 
 /** Public record of every update job: last update, what is broken now, and past problems. */

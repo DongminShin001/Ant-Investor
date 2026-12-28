@@ -8,6 +8,8 @@ import { getContent } from "@/content";
 import { getIndexData, getStockCards, type IndexData } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageAlternates } from "@/lib/site";
+import type { Metadata } from "next";
 
 /** Only the last year (+1 day) is needed for the home index card. */
 function lastYear(data: IndexData) {
@@ -17,6 +19,11 @@ function lastYear(data: IndexData) {
     benchmark: data.benchmark.slice(from),
     stocks: data.stocks.map((s) => ({ ...s, closes: s.closes.slice(from) })),
   };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getI18n();
+  return { alternates: pageAlternates("", locale) };
 }
 
 export default async function TodayPage() {

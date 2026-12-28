@@ -105,7 +105,7 @@ def diagnose(bars: Sequence[Bar], ctx: Context, i: int = -1) -> dict[str, Any]:
         kind = "market"
     elif up and (ctx.short_pct or 0) >= 10 and volume >= 2 and no_news:
         kind = "shortCover"
-    elif up and rsi < 30:
+    elif up and rsi < 30 and not news:
         kind = "oversoldBounce"
     elif not up and rsi > 70 and no_news:
         kind = "profitTaking"

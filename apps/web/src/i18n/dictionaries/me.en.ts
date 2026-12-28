@@ -75,13 +75,13 @@ export const me = {
     unitOne: "market day in a row",
     longest: "Longest: {n}",
     doneToday: "Today is done.",
-    openToday: "Read one \"why\", or write a diary note, to count today.",
+    openToday: "Read one \"why\", answer today's question, or write a diary note to count today.",
     closedToday: "The market is closed today. Rest: your streak is safe.",
     readCta: "Read today's why",
     writeCta: "Write a note",
     howTitle: "What counts",
     how: [
-      "Reading why a stock moved, or writing in your diary.",
+      "Reading why a stock moved, answering \"Today's why?\", or writing in your diary.",
       "Weekends and US market holidays never break it.",
       "Buying or selling never counts. A streak should not make you trade.",
     ],
@@ -216,6 +216,10 @@ export const me = {
     intro: "In plain words: your diary is yours. We don't sell your data and we don't show it to anyone.",
     sections: [
       { h: "Without an account", p: ["Your diary, rules, stocks, streak and settings stay in your browser. We never receive them."] },
+      {
+        h: "If you report an explanation",
+        p: ["When you tell us an explanation looks wrong, we store the stock, the day, your language, the reason you picked, your note and a random number your browser made, so one browser counts once. It isn't linked to your name or account."],
+      },
       {
         h: "With an account we store",
         p: [

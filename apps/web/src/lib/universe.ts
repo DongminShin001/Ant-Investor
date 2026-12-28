@@ -52,3 +52,7 @@ export function matchesStock(item: { ticker: string; name: string }, typed: stri
   const names = [item.ticker, item.name, ...(known ? [known.en, known.ko, ...(known.aliases ?? [])] : [])];
   return names.some((n) => clean(n).includes(query));
 }
+
+/** The company name in the reader's language. */
+export const stockName = (item: { ticker: string; name: string }, locale: string): string =>
+  (locale === "ko" && BY_TICKER.get(item.ticker)?.ko) || item.name;

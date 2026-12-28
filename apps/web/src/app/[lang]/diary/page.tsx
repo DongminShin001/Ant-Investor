@@ -24,11 +24,12 @@ export default async function DiaryPage() {
     sample: IS_SAMPLE,
     market: market && { day: market.date, text: market.text },
     stocks: Object.fromEntries(
-      (tickers ?? []).flatMap(({ ticker, name }) => {
+      (tickers ?? []).map(({ ticker }) => {
+        // Without a price licence there are explanations but no moves.
         const move = moves?.[ticker]?.[0];
-        if (!move) return [];
-        const words = why?.[ticker]?.find((w) => w.time === move.time);
-        return [[ticker, { name, day: move.time, changePct: move.changePct, why: words?.easy ?? null }]];
+        const day = move?.time ?? why?.[ticker]?.[0]?.time ?? null;
+        const words = why?.[ticker]?.find((w) => w.time === day);
+        return [ticker, { day, changePct: move?.changePct ?? null, why: words?.easy ?? null }];
       }),
     ),
   };

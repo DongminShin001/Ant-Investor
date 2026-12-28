@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Protocol
 
+from ..content_models import Filing
+
 
 class SourceError(Exception):
     """A provider failed or sent something we do not trust. Never contains a key."""
@@ -47,3 +49,8 @@ class Economy(Protocol):
 class News(Protocol):
     def search(self, query: str, start: datetime, end: datetime) -> list[Article]:
         """Articles from the sites we trust, most relevant first."""
+
+
+class Filings(Protocol):
+    def latest(self, ticker: str, cik: int) -> list[Filing]:
+        """The company's own official reports, newest first."""

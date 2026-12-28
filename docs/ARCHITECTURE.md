@@ -80,13 +80,14 @@ A Redis cache or a QStash queue can be added later (Phase 6) if Supabase reads o
 over time. Each row says where the piece shows, who makes it, from what, how often, how
 old it may get before we alert.
 
-- **`data`** is copied from a provider, **`rules`** is calculated by our code, **`ai`** is
-  written by the AI. The AI only ever writes `ai` pieces, and those are words: never
+- **`data`** is copied from a provider, **`rules`** is calculated by our code, **`person`** is
+  written by a person, **`ai`** is written by the AI. The AI only ever writes `ai` pieces, and those are words: never
   prices, percentages or weather labels.
 - Pieces are separate, so one that fails keeps its last good version while the rest update.
 - Pages read pieces through `src/content/index.ts` only, so moving a piece from sample to
   real data does not touch any page. The web type check and a pipeline test both fail if
   the map and the code disagree.
+- Words are saved in English and Korean together, or not at all.
 - Fixed text (buttons, names, Ant school, past crashes) stays in `src/i18n/dictionaries/`
   and no job writes to it.
 
@@ -168,6 +169,7 @@ Checked on 2026-12-28. "Public" means shown on a website anyone can open.
 |---|---|---|---|
 | [Twelve Data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) | Prices, funds that follow the indexes, USD/KRW | Only from the Venture plan (from $149/month). The free plan is for private testing. This also covers signals calculated from the prices. | "Data provided by Twelve Data" near the data |
 | [FRED](https://fred.stlouisfed.org/docs/api/terms_of_use.html) | US inflation, jobs, rates | Yes, for series made by the government or the Fed. Not S&P 500, VIX or consumer sentiment, which have other owners. | Their notice and terms link |
+| [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Company filings | Yes, free and official | Nothing, but every request must name a contact email (`SEC_USER_AGENT`) |
 | [GDELT](https://gdeltproject.org/about) | Finding headlines (title and link) | Yes, any use | Credit and link |
 
 Not usable for a public site: yfinance (personal use only), Finnhub (personal use unless they
@@ -183,6 +185,37 @@ Every run saves `dataStatus`: per job the last try, last success, the trading da
 what failed and `dueBy`, the time new data must have arrived. `/status` compares `dueBy` with
 the reader's clock, so it also shows "late" when the schedule or the database itself is down.
 Problems stay listed for 90 days. In sample mode the page only says that no live updates run.
+
+## How sure are we?
+
+Every explanation carries a `basis`, set by our code from the headline it cites:
+
+| `basis` | Label | When |
+|---|---|---|
+| `official` | Company confirmed | It cites an SEC filing. The filing is a fact; that it moved the price is still our reading, and the page says so. |
+| `news` | From the news | It cites a news headline |
+| `none` | Reason unclear | It cites nothing |
+
+**SEC filings** (`ant_pipeline/sources/sec.py`) are free and official. The stock page explains each one
+with a fixed text per form and 8-K item, so no AI is involved. `filing_headlines` offers the
+same filings to the AI writer as evidence, except routine paperwork such as vote results. If
+the news or the filings could not be read, an explanation may still use what was read, but a
+text that says there was no news is held back, and later runs try again.
+
+**Reader reports** are the one thing a visitor can write: `POST /api/reports` adds one row to
+`explanation_reports`. The public key can insert there but not read, one device counts once per
+explanation, and a daily limit stops floods. It never calls an AI.
+
+**The weekly check** (`ant_pipeline/accuracy.py`, run daily by `accuracy.yml`):
+
+1. `accuracy pick` puts up to 20 random explanations of last week, plus the reported ones, in
+   `explanation_reviews`.
+2. A person opens that table in Supabase and fills in `verdict` (`right`, `partly`, `wrong`,
+   `unclear`). A wrong one also needs `fixed_en` and `fixed_ko`, and the source if there is one.
+3. `accuracy publish` replaces wrong explanations on the site, lists them, and publishes the
+   week's score. A week with anything unchecked is not published.
+
+Reported explanations never count in the score, because they are not picked at random.
 
 ## Easy vs Advanced
 
@@ -226,7 +259,7 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 | AI | Temperature 0. Prompt contains the numbers and numbered headlines; each driver must cite a headline ID. A rule check after validation rejects drivers that contradict the numbers (e.g. "heavy volume" when volume < 1x, "market-wide" when the index moved < 0.3%). No headline = "no clear news". | Grounding plus a numeric sanity check catches most made-up reasons. |
 | Move type | Chosen by rules (`analysis.ts`, moving to Python), not by the AI, so the badge is reproducible. The AI only writes the words. | Same inputs always give the same label. |
 | Freshness | Every row stores `as_of`; the UI shows "updated X ago" and a stale warning after 100h (a long weekend is 96h). `/status` shows late data and past problems. | Old data shown as new is worse than no data. |
-| Feedback | "Report a wrong explanation" writes to a Supabase table; reports are reviewed weekly with 20 random spot-checks, and the accuracy rate is tracked. | Measures whether the rules above work. |
+| Feedback | "This explanation looks wrong" writes to a Supabase table; reports are reviewed weekly with 20 random spot-checks, and the result is public on `/accuracy`. | Measures whether the rules above work. |
 
 ## Security
 

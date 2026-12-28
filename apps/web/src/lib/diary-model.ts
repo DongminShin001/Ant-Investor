@@ -1,6 +1,6 @@
 // The investing diary: what a note is, how copies from two devices are merged, and the
 // counts shown in the track record and the year-end recap. No browser or network code here.
-// Limits match supabase/migrations/20261228000000_diary_streaks_email.sql.
+// Limits match supabase/migrations/20261228100000_diary_streaks_email.sql.
 
 export const KINDS = ["buy", "sell", "hold", "plan", "change"] as const;
 export const MOODS = ["calm", "sure", "unsure", "scared", "fomo"] as const;
