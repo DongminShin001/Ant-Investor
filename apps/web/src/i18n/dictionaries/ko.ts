@@ -1,8 +1,10 @@
 import type { Dictionary } from "./en";
 import { me } from "./me.ko";
+import { terms } from "./terms.ko";
 
 export const ko: Dictionary = {
   me,
+  terms,
   meta: {
     title: "개미 인베스터",
     description: "매일 차트 보지 마세요. 큰 흐름을 보세요. 초보 투자자를 위해 주가 움직임을 쉽게 설명합니다.",
@@ -11,6 +13,7 @@ export const ko: Dictionary = {
     slogan: "매일 차트 보지 마세요. 큰 흐름을 보세요.",
   },
   nav: {
+    main: "주 메뉴",
     today: "오늘",
     myIndex: "내 종목",
     learn: "배우기",
@@ -33,9 +36,6 @@ export const ko: Dictionary = {
     back: "뒤로",
     notAdvice: "무슨 일이 있었는지 설명할 뿐, 매수·매도 추천이 아닙니다.",
     loading: "불러오는 중…",
-    errorTitle: "문제가 생겼어요",
-    errorBody: "페이지를 불러오지 못했어요. 다시 시도해 주세요.",
-    retry: "다시 시도",
     sampleSource: "샘플 뉴스",
     notReady: "아직 준비되지 않았어요. 조금 뒤에 다시 확인해 주세요.",
     more: "더 보기",

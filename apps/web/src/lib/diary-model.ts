@@ -75,8 +75,8 @@ export function cleanEntry(raw: unknown): DiaryEntry | null {
   const createdAt = time(e.createdAt);
   const updatedAt = time(e.updatedAt);
   if (typeof e.id !== "string" || !kind || !createdAt || !updatedAt) return null;
-  if (typeof e.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(e.day)) return null;
-  const price = Number(e.price);
+  if (typeof e.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(e.day) || !time(e.day)?.startsWith(e.day)) return null;
+  const price = Math.round(Number(e.price) * 10_000) / 10_000; // the table keeps 4 decimals
   return {
     id: e.id,
     day: e.day,
@@ -85,7 +85,7 @@ export function cleanEntry(raw: unknown): DiaryEntry | null {
     reason: str(e.reason, MAX.reason),
     mood: oneOf(MOODS, e.mood),
     plan: str(e.plan, MAX.plan),
-    price: price > 0 && Number.isFinite(price) ? price : null,
+    price: price > 0 && price < 1e10 ? price : null,
     market: cleanMarket(e.market),
     kept: oneOf(KEPT, e.kept),
     lesson: str(e.lesson, MAX.lesson),

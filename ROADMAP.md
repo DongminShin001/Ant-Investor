@@ -102,7 +102,8 @@ investment advice in most countries).
 - [ ] Fresh "Today's why?" questions drafted from the day's biggest real move (needs the Phase 2 news fetchers; each one checked against its source before it is shown)
 - [x] "Ant match" (`/play/match`): compare your ant type and ant percentage with a friend's through a link, no account needed
 - [ ] Side panel: Ant Mood Meter, macro, economic calendar
-- [ ] Disclaimer page and Terms of Service
+- [x] Terms of Service draft in English and Korean (`/terms`), with the "not financial advice" rules
+- [ ] **You:** review the terms (best with a lawyer) and fill in the blanks (`docs/ACCOUNTS.md`, "Terms of Service")
 
 ## Phase 4: Launch
 - [x] Launch version without stock prices (`SHOW_PRICES=off`): news in plain words, headlines, company filings, economic numbers, quizzes and lessons
@@ -128,6 +129,7 @@ investment advice in most countries).
 
 ## Change log
 - 2026-12-28: Made the app easier for beginners (Dongmin asked for more that can be done without new accounts). Our own review found that Easy only changed one list and still showed the 200-day average, P/E and RSI, and that the phone home page was about 7 screens long. Reasons for today's moves now come right after the market on the home page.
+- 2026-12-28: Launch check of the whole app, asked for by Dongmin. Added the Terms draft, with the planned disclaimer page folded into it, and fixed what the check found: prices could be read straight from the database, a removed friend could return, and sign-in history outlived a deleted account.
 - 2026-12-28: Launch free, without stock prices (Dongmin's decision). Showing prices, or anything calculated from them, costs from $149 a month, and there are no paying readers yet. One switch hides them, and the pages lead with news, filings and the economy instead. The paid plan is kept in Phase 4 for later. The won-dollar rate now comes from the Fed, which is free to show.
 - 2026-12-28: Made "why it moved" stronger (Dongmin asked for better news, a stricter fact check and no advice). News now comes from GDELT's public files, because its search API blocks shared cloud addresses. Google Search grounding was not used: its results may not be cached or shown to other readers.
 - 2026-12-28: Made the "why" checkable (Dongmin picked these ideas): confidence labels, reader reports, a public accuracy report, SEC filings and search pages. Other apps already explain moves for free; showing how sure we are and publishing our mistakes is what sets us apart. SEC data is free, which also fits a small launch budget. The first 10 stocks are Tesla, Nvidia, Apple, Microsoft, Amazon, Meta, Alphabet, Broadcom, Palantir and AMD.

@@ -18,6 +18,11 @@ test("bad stored notes are dropped, long ones are cut", () => {
   assert.equal(cleanEntry({ ...note("a"), price: "12.5" })?.price, 12.5);
   assert.equal(cleanEntry({ ...note("a"), price: null })?.price, null);
   assert.equal(cleanEntry({ ...note("a"), updatedAt: "2026-12-01T00:00:00+00:00" })?.updatedAt, T);
+  // Values the database would refuse must not reach it: one bad note would stop every sync.
+  assert.equal(cleanEntry({ ...note("a"), price: 1e12 })?.price, null);
+  assert.equal(cleanEntry({ ...note("a"), price: 0.00001 })?.price, null);
+  assert.equal(cleanEntry({ ...note("a"), day: "2026-13-40" }), null);
+  assert.equal(cleanEntry({ ...note("a"), day: "2026-02-30" }), null);
   assert.equal(cleanTicker(" brk.b "), "BRK.B");
   assert.equal(cleanTicker("not a ticker!"), null);
 });

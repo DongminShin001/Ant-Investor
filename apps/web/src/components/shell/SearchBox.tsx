@@ -53,6 +53,7 @@ export function SearchBox({
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
+          aria-activedescendant={open && results[active] ? `${listId}-${active}` : undefined}
           aria-label={placeholder}
           autoFocus={autoFocus}
           value={q}
@@ -80,19 +81,19 @@ export function SearchBox({
       </div>
 
       {open && (
-        <div
-          id={listId}
-          role="listbox"
-          className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-border bg-panel shadow-xl"
-        >
+        <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-border bg-panel shadow-xl">
           {!query && <div className="px-3 pt-3 text-xs font-semibold text-faint">{popular}</div>}
           {results.length === 0 ? (
             <p className="px-3 py-4 text-sm text-muted">{noResults}</p>
           ) : (
-            <ul className="py-1">
+            <ul id={listId} role="listbox" aria-label={placeholder} className="py-1">
               {results.map((r, i) => (
-                <li key={r.ticker} role="option" aria-selected={i === active}>
+                <li key={r.ticker} role="presentation">
                   <Link
+                    id={`${listId}-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    tabIndex={-1}
                     href={`/${locale}/stock/${r.ticker}`}
                     onMouseDown={(e) => {
                       e.preventDefault();

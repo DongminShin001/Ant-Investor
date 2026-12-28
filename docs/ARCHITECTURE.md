@@ -185,8 +185,8 @@ licence. Three settings, all off by default on the live site:
 | | Without prices (launch) | With prices (later) |
 |---|---|---|
 | Pipeline: `TWELVE_DATA_API_KEY` | Empty | Set, on a Venture plan |
+| Pipeline and morning email: GitHub variable `SHOW_PRICES` | Empty: price rows are saved as private, email has news only | `on` |
 | Web: `SHOW_PRICES` | `off` (default when live) | `on` |
-| Morning email: GitHub variable `SHOW_PRICES` | Empty: news only | `on` |
 | Home page | US economy news, companies in the news, the daily question, big numbers | Market weather, indexes, movers |
 | Stock page | News in plain words, headlines, company filings | Price, chart, weather, why it moved |
 | My stocks | News and why you bought | Weather, returns, monthly buying |
@@ -202,9 +202,14 @@ licence. Three settings, all off by default on the live site:
   no price to check it with (`about_move` in `fact_check.py`).
 - `stockHeadlines` and `marketHeadlines` are always published. Without AI keys the pages show these.
 
-**To turn prices on:** buy Twelve Data Venture, add `TWELVE_DATA_API_KEY` to GitHub Secrets, wait
-for one good run (`/status`), then set `SHOW_PRICES=on` in Vercel
-and as a GitHub variable (for the email), and redeploy. No code changes.
+- The publishable key is in every browser, so anyone can read `site_content` without the site.
+  Its `is_public` column decides what they get: the pipeline sets it to false for `needsPrices`
+  pieces unless its own `SHOW_PRICES` is `on`. A private test site with prices needs both switches.
+
+**To turn prices on:** buy Twelve Data Venture, add `TWELVE_DATA_API_KEY` to GitHub Secrets and the
+GitHub variable `SHOW_PRICES=on`, wait for one good run (`/status`), then set `SHOW_PRICES=on` in
+Vercel and redeploy. No code changes. To turn them off again, also run
+`update site_content set is_public = false` in Supabase, then the update job.
 About 25 Ant Pro members at $5.99 cover $149, before payment fees.
 
 To see the launch version with sample data: `SHOW_PRICES=off npm run dev`.

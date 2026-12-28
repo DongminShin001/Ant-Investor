@@ -18,10 +18,10 @@ function isActive(pathname: string, href: string) {
 }
 
 /** Desktop top navigation. */
-export function TopNav({ items }: { items: NavItem[] }) {
+export function TopNav({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav className="hidden items-center text-[15px] md:flex lg:gap-1">
+    <nav aria-label={label} className="hidden items-center text-[15px] md:flex lg:gap-1">
       {items.map((it) => {
         const active = isActive(pathname, it.href);
         return (
@@ -42,10 +42,10 @@ export function TopNav({ items }: { items: NavItem[] }) {
 }
 
 /** Mobile bottom tab bar, the same layout the Expo app will use. */
-export function BottomTabs({ items }: { items: NavItem[] }) {
+export function BottomTabs({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="grid grid-cols-5">
         {items.map((it) => {
           const active = isActive(pathname, it.href);

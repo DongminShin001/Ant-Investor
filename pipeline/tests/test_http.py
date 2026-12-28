@@ -69,6 +69,18 @@ def test_supabase_save_is_one_request() -> None:
     assert len(json.loads(seen[0].content)) == 2
 
 
+@pytest.mark.parametrize(("switch", "price_is_public"), [("", False), ("on", True)])
+def test_prices_are_saved_as_private_without_a_licence(
+    monkeypatch: pytest.MonkeyPatch, switch: str, price_is_public: bool
+) -> None:
+    monkeypatch.setenv("SHOW_PRICES", switch)
+    seen: list[httpx.Request] = []
+    store = SupabaseStore("https://x.supabase.co", "sb_secret_1", client(httpx.Response(201), seen))
+    store.save([Row("stockPrices", "NVDA", "all", {}), Row("tickers", "", "all", [])])
+    public = {r["key"]: r["is_public"] for r in json.loads(seen[0].content)}
+    assert public == {"stockPrices": price_is_public, "tickers": True}
+
+
 def test_supabase_reads_private_tables_page_by_page(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("ant_pipeline.store._PAGE", 2)
     seen: list[httpx.Request] = []

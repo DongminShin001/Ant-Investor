@@ -1,9 +1,11 @@
 // English is the source dictionary: every other language must have the same keys
 // (TypeScript enforces it through the Dictionary type).
 import { me } from "./me.en";
+import { terms } from "./terms.en";
 
 export const en = {
   me,
+  terms,
   meta: {
     title: "Ant Investor",
     description: "Stop staring at charts. See the big picture. Stock moves explained simply for everyday investors.",
@@ -12,6 +14,7 @@ export const en = {
     slogan: "Stop staring at charts. See the big picture.",
   },
   nav: {
+    main: "Main menu",
     today: "Today",
     myIndex: "My stocks",
     learn: "Learn",
@@ -34,9 +37,6 @@ export const en = {
     back: "Back",
     notAdvice: "Explains what happened. Not a buy or sell recommendation.",
     loading: "Loading…",
-    errorTitle: "Something went wrong",
-    errorBody: "We couldn't load this page. Please try again.",
-    retry: "Try again",
     sampleSource: "Sample News",
     notReady: "This isn't ready yet. Please check back soon.",
     more: "More",

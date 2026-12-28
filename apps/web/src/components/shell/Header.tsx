@@ -29,7 +29,7 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
           <Link href={`/${locale}`} className="shrink-0" aria-label={dict.meta.title}>
             <Logo title={dict.meta.title} />
           </Link>
-          <TopNav items={navItems(locale, dict)} />
+          <TopNav items={navItems(locale, dict)} label={dict.nav.main} />
           <div className="ml-auto flex items-center gap-2">
             {SHOW_PRICES && <span className="hidden text-xs text-faint xl:inline">{dict.common.delayed} · {dict.common.notRealTime}</span>}
             <div className="hidden lg:block">
@@ -87,6 +87,10 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           )}
           <Link href={`/${locale}/privacy`} className="underline hover:text-muted">
             {dict.me.privacy.link}
+          </Link>
+          {" · "}
+          <Link href={`/${locale}/terms`} className="underline hover:text-muted">
+            {dict.terms.link}
           </Link>
           {" · "}
           <Link href={`/${locale}/status`} className="underline hover:text-muted">

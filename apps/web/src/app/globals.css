@@ -188,7 +188,7 @@ p {
 }
 
 .bg-up-soft {
-  background: color-mix(in srgb, var(--up) 12%, transparent);
+  background: color-mix(in srgb, var(--up) 5%, transparent);
 }
 .text-alert {
   color: var(--red);
@@ -200,7 +200,7 @@ p {
   background: color-mix(in srgb, var(--red) 12%, transparent);
 }
 .bg-down-soft {
-  background: color-mix(in srgb, var(--down) 12%, transparent);
+  background: color-mix(in srgb, var(--down) 5%, transparent);
 }
 
 /* Small phones, or a phone browser with its toolbars showing: tighten so nothing needs scrolling. */

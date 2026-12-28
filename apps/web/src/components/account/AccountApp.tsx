@@ -16,7 +16,7 @@ import { SignIn } from "./SignIn";
 
 type T = Dictionary["me"]["account"];
 
-export function AccountApp({ locale, t }: { locale: string; t: T }) {
+export function AccountApp({ locale, t, terms }: { locale: string; t: T; terms: string | null }) {
   const { status } = useCloud();
   const router = useRouter();
 
@@ -32,7 +32,7 @@ export function AccountApp({ locale, t }: { locale: string; t: T }) {
       ) : (
         <>
           <p className="text-base leading-relaxed text-muted sm:text-lg">{CLOUD_READY ? t.introOut : t.closed}</p>
-          {CLOUD_READY && status === "out" && <SignIn locale={locale} t={t} />}
+          {CLOUD_READY && status === "out" && <SignIn locale={locale} t={t} terms={terms} />}
         </>
       )}
       <YourData t={t} />
