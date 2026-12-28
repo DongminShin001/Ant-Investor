@@ -37,4 +37,5 @@ export interface MoveEvent {
   checks: import("./analysis").Check[];
   /** Main news headline used, or null when there was no clear news. */
   headline: string | null;
+  headlineSource: { name: string; url: string } | null;
 }

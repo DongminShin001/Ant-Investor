@@ -1,0 +1,265 @@
+"""The shape of every piece of content, checked before anything is saved.
+
+Mirrors apps/web/src/content/types.ts. tests/test_content_models.py loads the web
+app's sample content through these models, so the two cannot drift apart.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Annotated, Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic.alias_generators import to_camel
+
+Trend = Literal["up", "side", "down"]
+Ticker = Annotated[str, Field(pattern=r"^[A-Z0-9.\-]{1,12}$")]
+Text = Annotated[str, Field(min_length=1, max_length=1200)]
+Month = Annotated[str, Field(pattern=r"^\d{4}-\d{2}$")]
+NumberKey = Literal[
+    "cpi", "coreCpi", "fed", "t10", "jobs", "payrolls", "sentiment", "vix", "usdkrw"
+]
+CalendarKey = Literal["cpi", "fed", "claims", "sentiment"]
+
+
+class _Piece(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        alias_generator=to_camel,
+        populate_by_name=True,
+        allow_inf_nan=False,
+        str_strip_whitespace=True,
+    )
+
+
+class TickerInfo(_Piece):
+    ticker: Ticker
+    name: str = Field(min_length=1)
+    sector: Literal["semis", "autos", "consumerTech", "software", "ecommerce", "social"]
+
+
+class StockPrice(_Piece):
+    price: float = Field(gt=0)
+    change_pct: float = Field(ge=-100, le=1000)
+
+
+class Candle(_Piece):
+    time: date
+    open: float = Field(gt=0)
+    high: float = Field(gt=0)
+    low: float = Field(gt=0)
+    close: float = Field(gt=0)
+    volume: int = Field(ge=0)
+
+
+class HeadlineSource(_Piece):
+    name: str = Field(min_length=1)
+    url: str = Field(pattern=r"^https?://")
+
+
+class StockWhy(_Piece):
+    time: date
+    easy: str = Field(min_length=1, max_length=200)
+    advanced: Text
+    headline: str | None
+    headline_source: HeadlineSource | None
+
+
+class Check(_Piece):
+    key: Literal["volume", "news", "market", "trend", "rsi", "short"]
+    status: Literal["strong", "weak", "warn", "neutral"]
+    value: bool | float
+
+
+class StockMoveType(_Piece):
+    time: date
+    change_pct: float
+    kind: Literal[
+        "news",
+        "shortCover",
+        "oversoldBounce",
+        "trendUp",
+        "market",
+        "lowVolume",
+        "profitTaking",
+        "normal",
+    ]
+    checks: list[Check]
+
+
+class StockWeather(_Piece):
+    trend: Trend
+    vs_ma200_pct: float = Field(alias="vsMa200Pct")
+    months_on_side: int = Field(ge=0)
+    above_ma200: bool = Field(alias="aboveMa200")
+    low52: float
+    high52: float
+    pos52: float = Field(ge=0, le=1)
+    change1y_pct: float = Field(alias="change1yPct")
+
+
+class ValueCheck(_Piece):
+    level: Literal["cheap", "usual", "pricey"]
+    vs_avg1y_pct: float = Field(alias="vsAvg1yPct")
+    from_high_pct: float
+    pe: float
+    pe_avg5y: float = Field(alias="peAvg5y")
+
+
+class Grade(_Piece):
+    value: float
+    status: Literal["good", "ok", "weak"]
+
+
+class Health(_Piece):
+    growth: Grade
+    margin: Grade
+    debt: Grade
+
+
+class StockHealth(_Piece):
+    value_check: ValueCheck
+    health: Health
+
+
+class IndexQuote(_Piece):
+    key: Literal["sp500", "nasdaq", "dow", "russell", "vix", "us10y", "gold", "oil", "usdkrw"]
+    value: float
+    change_pct: float
+
+
+class MarketHistory(_Piece):
+    days: list[date] = Field(min_length=1)
+    closes: list[float] = Field(min_length=1)
+
+
+class MarketWeather(_Piece):
+    date: date
+    trend: Trend
+    above_ma200: bool = Field(alias="aboveMa200")
+    months_on_side: int = Field(ge=0)
+
+
+class DayText(_Piece):
+    date: date
+    text: Text
+
+
+class MacroNumber(_Piece):
+    key: NumberKey
+    category: Literal["prices", "rates", "jobs", "economy", "market"]
+    value: str = Field(min_length=1)
+    previous: str = Field(min_length=1)
+    next: datetime | None
+    event: CalendarKey | None = None
+
+
+class LastRelease(_Piece):
+    date: datetime
+    actual: str
+    expected: str
+    previous: str
+    sp500_pct: float = Field(alias="sp500Pct")
+    t10: str
+
+
+class CalendarEvent(_Piece):
+    key: CalendarKey
+    date: datetime
+    impact: Literal["high", "medium", "low"]
+    status: Literal["upcoming", "released", "delayed"]
+    expected: str
+    previous: str
+    actual: str | None
+    number: NumberKey | None = None
+    last: LastRelease
+
+
+class DayMove(_Piece):
+    date: date
+    pct: float
+
+
+class WeekSummary(_Piece):
+    start: date
+    pct: float
+    trend: Trend
+
+
+class WeekMoves(_Piece):
+    start: date
+    days: list[DayMove] = Field(min_length=1, max_length=5)
+    last_week: WeekSummary
+
+
+class WeekLines(_Piece):
+    days: dict[date, Text]
+    last_week: list[Text]
+
+
+class MonthMove(_Piece):
+    month: Month
+    pct: float
+    trend: Trend
+
+
+class YearMove(_Piece):
+    year: int
+    pct: float
+    trend: Trend
+
+
+class YearLine(_Piece):
+    year: int
+    text: Text
+
+
+class BigMove(_Piece):
+    active: bool
+    date: date
+    sp500_pct: float = Field(alias="sp500Pct")
+    from_peak_pct: float
+    from_: Trend = Field(alias="from")
+    to: Trend
+
+
+PER_STOCK: dict[str, TypeAdapter[Any]] = {
+    "stockPrices": TypeAdapter(StockPrice),
+    "stockHistory": TypeAdapter(list[Candle]),
+    "stockWhy": TypeAdapter(list[StockWhy]),
+    "stockMoveType": TypeAdapter(list[StockMoveType]),
+    "stockWeather": TypeAdapter(StockWeather),
+    "stockHealth": TypeAdapter(StockHealth),
+}
+"""Saved as one row per ticker; the model is for one ticker's value."""
+
+WHOLE: dict[str, TypeAdapter[Any]] = {
+    "tickers": TypeAdapter(list[TickerInfo]),
+    "indices": TypeAdapter(list[IndexQuote]),
+    "marketHistory": TypeAdapter(MarketHistory),
+    "marketWeather": TypeAdapter(MarketWeather),
+    "marketSentence": TypeAdapter(DayText),
+    "weekTakeaways": TypeAdapter(Annotated[list[Text], Field(min_length=1, max_length=3)]),
+    "moodScore": TypeAdapter(Annotated[int, Field(ge=0, le=100)]),
+    "numbers": TypeAdapter(list[MacroNumber]),
+    "numberNotes": TypeAdapter(dict[NumberKey, Text]),
+    "calendar": TypeAdapter(list[CalendarEvent]),
+    "calendarRecaps": TypeAdapter(dict[CalendarKey, DayText]),
+    "weekMoves": TypeAdapter(WeekMoves),
+    "weekLines": TypeAdapter(WeekLines),
+    "monthMoves": TypeAdapter(list[MonthMove]),
+    "monthLines": TypeAdapter(dict[Month, Text]),
+    "yearMove": TypeAdapter(YearMove),
+    "yearLine": TypeAdapter(YearLine),
+    "bigMove": TypeAdapter(BigMove),
+    "bigMoveSentence": TypeAdapter(DayText),
+}
+"""Saved as one row (per language, for words)."""
+
+
+def clean(key: str, value: object) -> Any:
+    """Check one value and return it as plain JSON, the way the web app reads it."""
+    adapter = PER_STOCK.get(key) or WHOLE[key]
+    checked = adapter.validate_python(value)
+    # exclude_unset keeps optional fields that were never given (e.g. `event`) out of the JSON.
+    return adapter.dump_python(checked, mode="json", by_alias=True, exclude_unset=True)

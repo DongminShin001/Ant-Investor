@@ -74,6 +74,70 @@ flowchart LR
 
 A Redis cache or a QStash queue can be added later (Phase 6) if Supabase reads or run times ever become a problem.
 
+## Content map
+
+`apps/web/src/content/map.json` is the one list of everything on the site that changes
+over time. Each row says where the piece shows, who makes it, from what, how often, how
+old it may get before we alert.
+
+- **`data`** is copied from a provider, **`rules`** is calculated by our code, **`ai`** is
+  written by the AI. The AI only ever writes `ai` pieces, and those are words: never
+  prices, percentages or weather labels.
+- Pieces are separate, so one that fails keeps its last good version while the rest update.
+- Pages read pieces through `src/content/index.ts` only, so moving a piece from sample to
+  real data does not touch any page. The web type check and a pipeline test both fail if
+  the map and the code disagree.
+- Fixed text (buttons, names, Ant school, past crashes) stays in `src/i18n/dictionaries/`
+  and no job writes to it.
+
+## Sample mode and real mode
+
+`DATA_MODE` is the one switch. Both modes use the same map, the same data shapes
+(`src/content/types.ts`) and the same pages; only where the data comes from differs.
+
+| | `DATA_MODE=sample` (default) | `DATA_MODE=live` |
+|---|---|---|
+| Data from | `src/content/sample/` | Supabase table `site_content` |
+| Banner | "Preview with sample data" on every page | None |
+| Something is missing | Never happens | "This isn't ready yet", never sample data |
+| Database is down | Not used | The last good pages stay up |
+| Keys missing | Not needed | The build fails, so the old site stays up |
+
+Pages are refreshed from the database at most every 5 minutes. The pipeline checks every
+value against `content_models.py` before saving it, and a test runs the web app's sample
+content through the same models, so sample and real data cannot drift apart.
+
+Fixed content (buttons, Ant school, the quizzes) is the same in both modes.
+
+## Is it made up? The fact check
+
+AI text is published only by `ant_pipeline/explain.py`:
+
+```mermaid
+flowchart LR
+    F[Facts we fetched<br/>numbers + headlines] --> W[Writer AI<br/>Gemini]
+    W --> R{Our rules<br/>numbers match? headline exists?<br/>no advice?}
+    R -- ok --> C{Checker AI, other company<br/>Groq<br/>which fact supports each claim?}
+    C -- all supported --> P[(Publish en + ko together)]
+    R -- problem --> W
+    C -- unsupported claim --> W
+    R & C -- still bad after 3 tries --> H[Hold back, log, alert<br/>site keeps what it had]
+```
+
+- **Rules first:** free and exact. They catch wrong numbers, invented headline ids, advice and
+  predictions, and "heavy volume" on a quiet day.
+- **Then the second AI:** it must point at the fact behind each claim. Our code confirms that
+  fact exists, so the checker cannot simply say "looks fine".
+- **Not checked means not published.** If the writer is down, the two swap roles. If only one
+  provider works, nothing new is published.
+- Every attempt is saved in `content_checks` for the weekly check by a person. Two AIs can
+  still miss the same mistake, so that check stays.
+- An explanation shows only next to the day it was written for. If today's was held back, the
+  site says it is still checking instead of showing yesterday's reason for today's move.
+
+Not built yet: the jobs that fetch real prices, numbers and news and call this code on a
+schedule, and sending the alerts.
+
 ## Easy vs Advanced
 
 Each AI summary has both versions, written in the same call:
@@ -120,8 +184,8 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 ## Security
 
 - API keys live only in GitHub Actions Secrets and Vercel env vars, never in the repo. See `.env.example` for the list.
-- The pipeline writes with Supabase's `service_role` key (server only).
-- The web app uses the `anon` key, and row-level security makes market tables read-only and user tables visible only to their owner (`supabase/migrations/`).
+- The pipeline writes with Supabase's secret key (server only).
+- The web app reads with the publishable key, on the server, and row-level security makes market tables read-only and user tables visible only to their owner (`supabase/migrations/`).
 
 ## Repo layout
 

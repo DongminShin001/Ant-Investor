@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "sample:export": "node scripts/export-sample.mjs",
+    "sample:check": "node scripts/export-sample.mjs --check"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-kr": "^5.3.2",
