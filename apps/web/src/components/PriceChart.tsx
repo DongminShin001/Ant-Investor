@@ -32,6 +32,7 @@ export function PriceChart({
   intl,
   hint,
   rangeLabel,
+  rangeNames,
 }: {
   candles: Candle[];
   events: MoveEvent[];
@@ -40,6 +41,8 @@ export function PriceChart({
   intl: string;
   hint: string;
   rangeLabel: string;
+  /** One name per entry in RANGES. */
+  rangeNames: string[];
 }) {
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -142,7 +145,7 @@ export function PriceChart({
     <div className="flex flex-col overflow-hidden rounded-3xl border border-border bg-panel">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
         <div className="flex gap-1 rounded-full bg-panel-2 p-1" role="group" aria-label={rangeLabel}>
-          {RANGES.map((r) => (
+          {RANGES.map((r, i) => (
             <button
               key={r.label}
               onClick={() => setRange(r.label)}
@@ -151,7 +154,7 @@ export function PriceChart({
                 range === r.label ? "bg-panel text-foreground" : "text-muted hover:text-foreground"
               }`}
             >
-              {r.label}
+              {rangeNames[i]}
             </button>
           ))}
         </div>

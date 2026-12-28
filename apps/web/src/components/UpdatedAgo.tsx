@@ -3,8 +3,8 @@
 import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 
-/** Data older than this during the week is flagged as possibly out of date. */
-const STALE_HOURS = 72;
+/** Data older than this is flagged as possibly out of date. A long weekend takes 96 hours. */
+const STALE_HOURS = 100;
 
 function format(iso: string, now: number, intl: string): string {
   const mins = Math.round((new Date(iso).getTime() - now) / 60000);

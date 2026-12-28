@@ -77,7 +77,26 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           <a href="https://www.tradingview.com/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
             {dict.footer.charts}
           </a>
+          {" · "}
+          <Link href={`/${locale}/status`} className="underline hover:text-muted">
+            {dict.status.title}
+          </Link>
         </p>
+        {!IS_SAMPLE && (
+          <p className="max-w-3xl leading-relaxed">
+            <a href="https://twelvedata.com" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.prices}
+            </a>
+            {" · "}
+            <a href="https://www.gdeltproject.org/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.news}
+            </a>
+            {" · "}
+            <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.fred}
+            </a>
+          </p>
+        )}
       </div>
     </footer>
   );

@@ -99,6 +99,29 @@ export interface DayText {
   text: string;
 }
 
+/** How one update job is doing. Written by the pipeline after every run. */
+export interface JobStatus {
+  key: "prices" | "market" | "numbers" | "news" | "filings" | "why";
+  /** off = not switched on yet. Lateness is not stored: the page compares `dueBy` with the clock. */
+  state: "ok" | "partial" | "failed" | "off";
+  lastTry: string;
+  lastSuccess: string | null;
+  /** The trading day its data is about. */
+  day: string | null;
+  /** New data should be here by then. */
+  dueBy: string | null;
+  /** Parts that are not up to date, e.g. tickers. */
+  failed: string[];
+}
+
+export interface DataProblem {
+  job: JobStatus["key"];
+  start: string;
+  /** Null while it is still going on. */
+  end: string | null;
+  failed: string[];
+}
+
 export interface Content {
   tickers: Ticker[];
   stockPrices: ByTicker<{ price: number; changePct: number }>;
@@ -157,6 +180,8 @@ export interface Content {
     to: Trend;
   };
   bigMoveSentence: DayText;
+
+  dataStatus: { jobs: JobStatus[]; problems: DataProblem[] };
 }
 
 export interface Piece<K extends keyof Content> {

@@ -95,7 +95,7 @@ export function Evidence({
               </div>
             </div>
           ) : (
-            <p className="mt-1 text-muted">{e.noNews}</p>
+            <p className="mt-1 text-muted">{basis === null ? dict.stock.whyPending : e.noNews}</p>
           )}
         </div>
 

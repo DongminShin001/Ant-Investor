@@ -1,44 +1,22 @@
 """Company filings from the SEC (EDGAR): free, official, and written by the company itself.
 
-    SEC_USER_AGENT="Ant Investor you@example.com" python -m ant_pipeline.sec
-
-publishes the latest filings of each covered stock as `stockFilings`. What a filing is about
-comes from its form and item numbers, which the site explains with fixed texts, so no AI is
-involved. `filing_headlines` offers the same filings to the AI writer as official evidence.
+What a filing is about comes from its form and item numbers, which the site explains with fixed
+texts, so no AI is involved. `filing_headlines` offers the same filings to the AI writer as
+official evidence.
 """
 
 from __future__ import annotations
 
-import logging
-import os
-import sys
-import time
 from collections.abc import Sequence
 from datetime import datetime
-from typing import Literal, get_args
+from typing import Any, Literal, get_args
 
-import httpx
 from pydantic import BaseModel, ConfigDict
 
-from .content_models import Filing
-from .fact_check import Headline
-from .store import Store, SupabaseStore, publish
-
-log = logging.getLogger(__name__)
-
-CIKS = {
-    "TSLA": 1318605,
-    "NVDA": 1045810,
-    "AAPL": 320193,
-    "MSFT": 789019,
-    "AMZN": 1018724,
-    "META": 1326801,
-    "GOOGL": 1652044,
-    "AVGO": 1730168,
-    "PLTR": 1321655,
-    "AMD": 2488,
-}
-"""The SEC's number for each covered stock. `fetch_filings` checks it against the answer."""
+from ..content_models import Filing
+from ..fact_check import Headline
+from . import SourceError
+from .http import Getter
 
 KEEP = 8
 PAUSE_SECONDS = 0.2
@@ -47,6 +25,8 @@ PAUSE_SECONDS = 0.2
 Form = Literal["8-K", "10-K", "10-Q", "DEF 14A"]
 FORMS: tuple[Form, ...] = get_args(Form)
 EXHIBITS_ONLY = "9.01"
+ROUTINE_ITEMS = {"5.03", "5.05", "5.07", "5.08"}
+"""Paperwork such as vote results: shown on the page, but not offered as a reason for a move."""
 
 FORM_TITLES: dict[Form, str] = {
     "8-K": "current report",
@@ -81,10 +61,6 @@ ITEM_TITLES = {
 }
 
 
-class SecError(Exception):
-    """EDGAR's answer cannot be used."""
-
-
 class _Recent(BaseModel):
     """Parallel lists: one entry per filing, newest first."""
 
@@ -111,9 +87,9 @@ def _known_form(form: str) -> Form | None:
     return next((f for f in FORMS if f == base), None)
 
 
-def parse_filings(ticker: str, cik: int, body: bytes) -> list[Filing]:
+def parse_filings(ticker: str, cik: int, body: Any) -> list[Filing]:
     try:
-        data = _Submissions.model_validate_json(body)
+        data = _Submissions.model_validate(body)
         r = data.filings.recent
         rows = list(
             zip(
@@ -126,10 +102,10 @@ def parse_filings(ticker: str, cik: int, body: bytes) -> list[Filing]:
             )
         )
     except ValueError as e:
-        raise SecError(f"{ticker}: unexpected answer from the SEC") from e
+        raise SourceError(f"{ticker}: unexpected answer from the SEC") from e
     # A wrong CIK would show another company's news under this stock.
     if ticker not in data.tickers:
-        raise SecError(f"{ticker}: CIK {cik} belongs to {data.tickers}")
+        raise SourceError(f"{ticker}: CIK {cik} belongs to {data.tickers}")
 
     found: list[Filing] = []
     for accession, accepted, raw_form, raw_items, document in rows:
@@ -151,15 +127,19 @@ def parse_filings(ticker: str, cik: int, body: bytes) -> list[Filing]:
     return found
 
 
-def fetch_filings(client: httpx.Client, ticker: str) -> list[Filing]:
-    """`client` must send the User-Agent the SEC asks for: a name and a contact address."""
-    cik = CIKS[ticker]
-    try:
-        res = client.get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json")
-        res.raise_for_status()
-    except httpx.HTTPError as e:
-        raise SecError(f"{ticker}: {type(e).__name__}") from e
-    return parse_filings(ticker, cik, res.content)
+class Sec:
+    def __init__(self, user_agent: str, getter: Getter | None = None) -> None:
+        """`user_agent` is what the SEC asks for: a name and a contact email."""
+        self._headers = {"User-Agent": user_agent}
+        self._get = getter or Getter("SEC", seconds_between=PAUSE_SECONDS)
+
+    def latest(self, ticker: str, cik: int) -> list[Filing]:
+        url = f"https://data.sec.gov/submissions/CIK{cik:010d}.json"
+        return parse_filings(ticker, cik, self._get.json(url, {}, self._headers))
+
+
+def _is_routine(f: Filing) -> bool:
+    return f.form == "DEF 14A" or (bool(f.items) and ROUTINE_ITEMS.issuperset(f.items))
 
 
 def filing_headlines(
@@ -168,7 +148,7 @@ def filing_headlines(
     """Filings made between two closes, as official evidence for that day's explanation."""
     headlines: list[Headline] = []
     for f in filings:
-        if not after < f.filed_at <= until:
+        if not after < f.filed_at <= until or _is_routine(f):
             continue
         about = "; ".join(ITEM_TITLES[i] for i in f.items if i in ITEM_TITLES)
         headlines.append(
@@ -183,32 +163,3 @@ def filing_headlines(
             )
         )
     return headlines
-
-
-def publish_filings(store: Store, client: httpx.Client, pause: float = PAUSE_SECONDS) -> list[str]:
-    """Update every covered stock. Returns what went wrong; a failed stock keeps its old list."""
-    problems = []
-    for ticker in CIKS:
-        try:
-            filings = fetch_filings(client, ticker)
-        except SecError as e:
-            log.error("%s", e)
-            problems.append(str(e))
-        else:
-            publish(store, "stockFilings", filings, item=ticker)
-        time.sleep(pause)
-    return problems
-
-
-def main() -> int:
-    logging.basicConfig(level=logging.INFO)
-    agent = os.environ.get("SEC_USER_AGENT", "")
-    if "@" not in agent:
-        sys.exit('SEC_USER_AGENT must be a name and a contact email, such as "Ant Investor a@b.c"')
-    store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
-    with httpx.Client(headers={"User-Agent": agent}, timeout=30) as client:
-        return 1 if publish_filings(store, client) else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

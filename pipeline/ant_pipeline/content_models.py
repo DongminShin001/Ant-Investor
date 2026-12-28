@@ -20,6 +20,7 @@ NumberKey = Literal[
     "cpi", "coreCpi", "fed", "t10", "jobs", "payrolls", "sentiment", "vix", "usdkrw"
 ]
 CalendarKey = Literal["cpi", "fed", "claims", "sentiment"]
+JobKey = Literal["prices", "market", "numbers", "news", "filings", "why"]
 
 
 class _Piece(BaseModel):
@@ -35,7 +36,7 @@ class _Piece(BaseModel):
 class TickerInfo(_Piece):
     ticker: Ticker
     name: str = Field(min_length=1)
-    sector: Literal["semis", "autos", "consumerTech", "software", "ecommerce", "social", "internet"]
+    sector: Literal["semis", "autos", "consumerTech", "software", "ecommerce", "internet", "social"]
 
 
 class StockPrice(_Piece):
@@ -155,7 +156,7 @@ class StockHealth(_Piece):
 
 
 class IndexQuote(_Piece):
-    key: Literal["sp500", "nasdaq", "dow", "russell", "vix", "us10y", "gold", "oil", "usdkrw"]
+    key: Literal["spy", "qqq", "dia", "iwm", "vix", "us10y", "gold", "oil", "usdkrw"]
     value: float
     change_pct: float
 
@@ -255,6 +256,28 @@ class BigMove(_Piece):
     to: Trend
 
 
+class JobStatus(_Piece):
+    key: JobKey
+    state: Literal["ok", "partial", "failed", "off"]
+    last_try: datetime
+    last_success: datetime | None
+    day: date | None
+    due_by: datetime | None
+    failed: list[str]
+
+
+class Problem(_Piece):
+    job: JobKey
+    start: datetime
+    end: datetime | None
+    failed: list[str]
+
+
+class DataStatus(_Piece):
+    jobs: list[JobStatus]
+    problems: list[Problem]
+
+
 PER_STOCK: dict[str, TypeAdapter[Any]] = {
     "stockPrices": TypeAdapter(StockPrice),
     "stockHistory": TypeAdapter(list[Candle]),
@@ -288,6 +311,7 @@ WHOLE: dict[str, TypeAdapter[Any]] = {
     "yearLine": TypeAdapter(YearLine),
     "bigMove": TypeAdapter(BigMove),
     "bigMoveSentence": TypeAdapter(DayText),
+    "dataStatus": TypeAdapter(DataStatus),
 }
 """Saved as one row (per language, for words)."""
 

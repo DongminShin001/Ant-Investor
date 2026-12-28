@@ -12,5 +12,8 @@ export type CalendarKey = (typeof CALENDAR_KEYS)[number];
 export const DEFAULT_PINS: NumberKey[] = ["cpi", "fed", "jobs", "t10"];
 export const MAX_PINS = 4;
 
+/** Numbers that move every trading day; the others change only when a report comes out. */
+export const DAILY_NUMBERS: readonly NumberKey[] = ["t10", "vix", "usdkrw"];
+
 /** The three indices the home page shows; the rest live under "big numbers". */
-export const HOME_INDEX_KEYS = ["sp500", "nasdaq", "dow"] as const;
+export const HOME_INDEX_KEYS = ["spy", "qqq", "dia"] as const;

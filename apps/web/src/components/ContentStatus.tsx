@@ -9,5 +9,14 @@ export function NotReady({ dict }: { dict: Dictionary }) {
 
 /** How old a piece is. Real data also warns when it is out of date; sample data never does. */
 export function DataAge({ iso, intl, dict }: { iso: string; intl: string; dict: Dictionary }) {
-  return <UpdatedAgo iso={iso} intl={intl} prefix={dict.common.delayed} staleLabel={IS_SAMPLE ? undefined : dict.common.stale} />;
+  if (IS_SAMPLE) return <UpdatedAgo iso={iso} intl={intl} prefix={dict.common.delayed} />;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1 text-xs text-faint">
+      <UpdatedAgo iso={iso} intl={intl} prefix={dict.common.delayed} staleLabel={dict.common.stale} />
+      {/* Their licence asks for this next to the prices. */}
+      <a href="https://twelvedata.com" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+        {dict.footer.prices}
+      </a>
+    </span>
+  );
 }

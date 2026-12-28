@@ -1,0 +1,403 @@
+"""One update of the site: fetch, calculate, explain, save. Started by the schedule in
+.github/workflows/update-data.yml:
+
+    python -m ant_pipeline.run            what is missing for the last trading day
+    python -m ant_pipeline.run --all      everything again
+
+Every part fails on its own: the rest is still published, the failed part keeps its last good
+data, /status says so, and the run ends with an error so GitHub emails the owner. Later runs
+only try again what failed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import sys
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
+
+from .content_models import Filing, JobKey, clean
+from .coverage import (
+    FUNDS,
+    MARKET,
+    MARKET_SEARCH,
+    MARKET_SUBJECT,
+    NEWS_SITES,
+    STOCKS,
+    Stock,
+)
+from .explain import Request, day_sentence, explain, stock_why
+from .fact_check import LANGS, VOLUME_FACT, Facts, Headline
+from .headlines import choose, window
+from .llm import LLM, providers_from_env
+from .market_calendar import last_finished_day
+from .numbers import ORDER, fetch_numbers
+from .signals import (
+    KEEP_MOVE_PCT,
+    Context,
+    big_picture,
+    change_pct,
+    diagnose,
+    market_pieces,
+    volume_ratio,
+)
+from .sources import Bar, Economy, Filings, News, Prices, SourceError
+from .sources.fred import Fred
+from .sources.gdelt import Gdelt
+from .sources.sec import Sec, filing_headlines
+from .sources.twelve_data import FREE_CALLS_PER_MINUTE, TwelveData
+from .status import Outcome, job_in, update_status
+from .store import Row, Store, SupabaseStore, make_row, make_word_rows, publish
+
+log = logging.getLogger(__name__)
+
+HISTORY_DAYS = 800
+"""A bit over three years: the chart, the 200-day average and "My index" need it."""
+SUSPICIOUS_PCT = 35.0
+"""A move this large is more often a badly adjusted split than real. A person must allow it."""
+SUSPICIOUS_DAYS = 10
+MARKET_NEWS = "market"
+PROBLEMS = (SourceError, ValueError, ArithmeticError)
+"""What bad data can cause. Anything else (e.g. the database is down) stops the job."""
+
+
+@dataclass
+class Sources:
+    prices: Prices | None
+    """None = no price licence yet: only the economic numbers, which are free to show."""
+    economy: Economy
+    news: News
+    ai: Sequence[LLM] | None
+    """None = no AI keys yet: everything else still works."""
+    filings: Filings | None = None
+    """None = no contact address for the SEC yet."""
+
+
+@dataclass
+class _Run:
+    store: Store
+    sources: Sources
+    now: datetime
+    allow: frozenset[str]
+    """Tickers whose very large move a person has checked."""
+    day: date = field(init=False)
+    outcomes: dict[JobKey, Outcome] = field(default_factory=dict)
+    filed: dict[str, list[Filing]] = field(default_factory=dict)
+    """Filings read in this run. A stock that failed is not in here."""
+
+    def __post_init__(self) -> None:
+        self.day = last_finished_day(self.now)
+
+    # -------------------------------------------------------- fetching
+
+    def fetch(self, symbol: str, days: int) -> list[Bar]:
+        if self.sources.prices is None:
+            raise SourceError("no price source")
+        return [b for b in self.sources.prices.daily(symbol, days) if b.time <= self.day]
+
+    def bars(self, symbol: str) -> list[Bar]:
+        """Daily prices up to the last finished day, or an error if they cannot be trusted."""
+        bars = self.fetch(symbol, HISTORY_DAYS)
+        if not bars or bars[-1].time != self.day:
+            raise SourceError(f"{symbol}: no closing price for {self.day} yet")
+        if len(bars) < 260:
+            raise SourceError(f"{symbol}: only {len(bars)} days of history")
+        for b in bars:
+            if not 0 < b.low <= min(b.open, b.close) <= max(b.open, b.close) <= b.high:
+                raise SourceError(f"{symbol}: impossible prices on {b.time}")
+        if bars[-1].volume <= 0:
+            raise SourceError(f"{symbol}: no trading volume on {self.day}")
+        for i in range(len(bars) - SUSPICIOUS_DAYS, len(bars)):
+            pct = change_pct(bars, i)
+            if abs(pct) > SUSPICIOUS_PCT and symbol not in self.allow:
+                raise SourceError(
+                    f"{symbol}: {pct:+.0f}% on {bars[i].time} looks like a split error. "
+                    f"If it is real, run again with allow={symbol}"
+                )
+        return bars
+
+    def won(self) -> list[Bar]:
+        bars = self.fetch("USD/KRW", 10)
+        if len(bars) < 2 or bars[-1].time < self.day - timedelta(days=4):
+            raise SourceError("USD/KRW: no recent rate")
+        return bars
+
+    def headlines(self, stock: Stock | None) -> list[Headline] | None:
+        """None when the news could not be read, which must never look like "no news"."""
+        start, end = window(self.day)
+        try:
+            found = self.sources.news.search(stock.search if stock else MARKET_SEARCH, start, end)
+        except SourceError as e:
+            log.error("News for %s: %s", stock.ticker if stock else MARKET_NEWS, e)
+            return None
+        if stock:
+            return choose(found, stock.is_subject_of)
+        return choose(found, lambda title: MARKET_SUBJECT.search(title) is not None)
+
+    def evidence(self, stock: Stock) -> list[Headline] | None:
+        """News and official filings that may explain the move, or None if we cannot tell."""
+        news = self.headlines(stock)
+        if news is None or (not news and stock.ticker in self.outcomes["filings"].failed):
+            return None
+        filed = self.filed.get(stock.ticker, [])
+        return news + filing_headlines(stock.name, filed, *window(self.day), len(news) + 1)
+
+    # -------------------------------------------------------- jobs
+
+    def filings(self) -> None:
+        """Company filings, every run: they are free, and need no prices."""
+        if self.sources.filings is None:
+            self.outcomes["filings"] = Outcome("off")
+            return
+        failed: list[str] = []
+        for s in STOCKS:
+            try:
+                found = self.sources.filings.latest(s.ticker, s.cik)
+                publish(self.store, "stockFilings", found, item=s.ticker)
+            except PROBLEMS as e:
+                log.error("Filings: %s", e)
+                failed.append(s.ticker)
+            else:
+                self.filed[s.ticker] = found
+        self.outcomes["filings"] = Outcome.of([s.ticker for s in STOCKS], failed)
+
+    def numbers(self) -> dict[str, Any] | None:
+        """Economic numbers, every run. Returns the exchange rate for the index row."""
+        won: list[Bar] = []
+
+        def fetch_won() -> list[Bar]:
+            won.extend(self.won())
+            return won
+
+        has_prices = self.sources.prices is not None
+        numbers, notes, failed = fetch_numbers(
+            self.sources.economy, fetch_won if has_prices else None, self.now
+        )
+        # A number that failed keeps its last good value.
+        old = {n["key"]: n for n in self.store.get("numbers", "", "all") or []}
+        merged = [m for k in ORDER if (m := numbers.get(k) or old.get(k))]
+        rows: list[Row] = []
+        if numbers:
+            rows.append(make_row("numbers", merged))
+        if notes["en"]:
+            kept = {lang: self.store.get("numberNotes", "", lang) or {} for lang in LANGS}
+            words = {lang: {**kept[lang], **notes[lang]} for lang in LANGS}
+            rows += make_word_rows("numberNotes", words)
+        if rows:
+            self.store.save(rows)
+        self.outcomes["numbers"] = Outcome.of(list(ORDER), failed)
+        if not won:
+            return None
+        return {"key": "usdkrw", "value": won[-1].close, "changePct": change_pct(won)}
+
+    def market(self, won: dict[str, Any] | None) -> dict[str, float]:
+        """The four funds and everything calculated from them. Returns each fund's move in %."""
+        moves: dict[str, float] = {}
+        quotes: list[dict[str, Any]] = []
+        failed: list[str] = []
+        for key, symbol in FUNDS.items():
+            try:
+                bars = self.bars(symbol)
+                if symbol == MARKET:
+                    self.store.save([make_row(k, v) for k, v in market_pieces(bars).items()])
+            except PROBLEMS as e:
+                log.error("Market: %s", e)
+                failed.append(symbol)
+                continue
+            moves[symbol] = change_pct(bars)
+            quotes.append({"key": key, "value": bars[-1].close, "changePct": moves[symbol]})
+        if quotes:
+            publish(self.store, "indices", quotes + ([won] if won else []))
+        self.outcomes["market"] = Outcome.of(list(FUNDS.values()), failed)
+        return moves
+
+    def stock(self, stock: Stock, market_pct: float, news: list[Headline] | None) -> Facts:
+        """Publish one stock's numbers together, and return the facts the AI may use."""
+        bars = self.bars(stock.ticker)
+        pct = change_pct(bars)
+        weather = big_picture(bars)
+        move = {
+            "time": self.day,
+            "changePct": pct,
+            **diagnose(bars, Context(market_pct, None if news is None else bool(news))),
+        }
+        earlier = [
+            m
+            for m in self.store.get("stockMoveType", stock.ticker, "all") or []
+            if m["time"] < self.day.isoformat() and abs(m["changePct"]) >= KEEP_MOVE_PCT
+        ]
+        pieces = {
+            "stockPrices": {"price": bars[-1].close, "changePct": pct},
+            "stockHistory": [vars(b) for b in bars],
+            "stockWeather": weather,
+            "stockMoveType": [move, *earlier],
+        }
+        self.store.save([make_row(k, v, item=stock.ticker) for k, v in pieces.items()])
+        return Facts(
+            subject=f"{stock.name} ({stock.ticker}), {self.day}",
+            numbers={
+                "change today %": round(pct, 2),
+                "S&P 500 change today %": round(market_pct, 2),
+                VOLUME_FACT: round(volume_ratio(bars), 2),
+                "distance from its 200-day average %": round(weather["vsMa200Pct"], 1),
+            },
+            headlines=news or [],
+        )
+
+    def stocks(self, todo: Sequence[Stock], moves: dict[str, float], *, sentence: bool) -> None:
+        """Every stock in `todo`, and the market's own sentence if asked for."""
+        market_pct = moves.get(MARKET)
+        no_news: list[str] = []
+        no_price: list[str] = []
+        requests: list[Request] = []
+        for stock in todo:
+            if market_pct is None:
+                no_price.append(stock.ticker)  # its move type needs the market's move
+                continue
+            news = self.evidence(stock)
+            if news is None:
+                no_news.append(stock.ticker)
+            try:
+                facts = self.stock(stock, market_pct, news)
+            except PROBLEMS as e:
+                log.error("Prices: %s", e)
+                no_price.append(stock.ticker)
+                continue
+            if news is not None:
+                requests.append(stock_why(stock.ticker, self.day, facts))
+
+        if market_pct is not None and sentence:
+            requests += self.market_requests(moves, no_news)
+        tickers = [s.ticker for s in STOCKS]
+        self.outcomes["prices"] = Outcome.of(tickers, no_price)
+        if market_pct is not None:
+            self.outcomes["news"] = Outcome.of([*tickers, MARKET_NEWS], no_news)
+        if self.sources.ai is None:
+            self.outcomes["why"] = Outcome("off")
+            return
+        wanted = [*(s.ticker for s in todo), *([MARKET_NEWS] if sentence else [])]
+        published = explain(self.store, self.sources.ai, requests).published
+        done = {rid.partition(":")[2] or MARKET_NEWS for rid in published}
+        self.outcomes["why"] = Outcome.of([*tickers, MARKET_NEWS], sorted(set(wanted) - done))
+
+    def market_requests(self, moves: dict[str, float], no_news: list[str]) -> list[Request]:
+        news = self.headlines(None)
+        if news is None:
+            no_news.append(MARKET_NEWS)
+            return []
+        names = {"SPY": "S&P 500", "QQQ": "Nasdaq-100", "DIA": "Dow", "IWM": "small companies"}
+        facts = Facts(
+            subject=f"The US stock market, {self.day}",
+            numbers={f"{names[s]} change today %": round(p, 2) for s, p in moves.items()},
+            headlines=news,
+        )
+        requests = [day_sentence("marketSentence", self.day, facts)]
+        big = self.store.get("bigMove", "", "all")
+        if big and big["active"]:
+            requests.append(day_sentence("bigMoveSentence", self.day, facts))
+        return requests
+
+
+def run(
+    store: Store,
+    sources: Sources,
+    now: datetime,
+    *,
+    everything: bool = False,
+    allow: Iterable[str] = (),
+) -> dict[str, Any]:
+    """Do what is missing for the last finished trading day and return the new status."""
+    r = _Run(store, sources, now, frozenset(allow))
+    old: dict[str, Any] | None = store.get("dataStatus", "", "all")
+
+    # What already worked for this day is not fetched again.
+    again: set[str] = set()
+    fresh = everything
+    connected = {"why": sources.ai, "filings": sources.filings}
+    for key in ("market", "prices", "news", "filings", "why"):
+        job = job_in(old, key)
+        if job is None or (job["state"] != "off" and job["day"] != r.day.isoformat()):
+            fresh = True
+        elif job["state"] == "off":
+            fresh = fresh or key not in connected or connected[key] is not None
+        else:
+            again |= set(job["failed"])
+    todo = [s for s in STOCKS if fresh or s.ticker in again]
+    log.info("Trading day %s: %s", r.day, "all" if fresh else sorted(again) or "nothing to redo")
+
+    publish(
+        store, "tickers", [{k: getattr(s, k) for k in ("ticker", "name", "sector")} for s in STOCKS]
+    )
+    won = None
+    try:
+        won = r.numbers()
+    except Exception:
+        log.exception("The numbers job stopped")
+        r.outcomes["numbers"] = Outcome("failed", list(ORDER))
+    try:
+        r.filings()
+    except Exception:
+        log.exception("The filings job stopped")
+        r.outcomes["filings"] = Outcome("failed", [s.ticker for s in STOCKS])
+    if sources.prices is None:
+        # Explanations are about a price move, so without prices there is nothing to explain.
+        for off in ("market", "prices", "news", "why"):
+            r.outcomes[off] = Outcome("off")
+    elif fresh or again:
+        try:
+            r.stocks(todo, r.market(won), sentence=fresh or MARKET_NEWS in again)
+        except Exception:
+            log.exception("The stocks job stopped")
+            r.outcomes.setdefault("market", Outcome("failed", list(FUNDS.values())))
+            r.outcomes.setdefault("prices", Outcome("failed", [s.ticker for s in STOCKS]))
+    status: dict[str, Any] = clean("dataStatus", update_status(old, r.outcomes, r.day, now))
+    publish(store, "dataStatus", status)
+    return status
+
+
+def sources_from_env() -> Sources:
+    per_minute = int(os.environ.get("TWELVE_DATA_CALLS_PER_MINUTE") or FREE_CALLS_PER_MINUTE)
+    price_key = os.environ.get("TWELVE_DATA_API_KEY")
+    agent = os.environ.get("SEC_USER_AGENT", "")
+    has_ai = os.environ.get("GEMINI_API_KEY") and os.environ.get("GROQ_API_KEY")
+    return Sources(
+        prices=TwelveData(price_key, per_minute) if price_key else None,
+        economy=Fred(os.environ["FRED_API_KEY"]),
+        news=Gdelt(NEWS_SITES),
+        ai=providers_from_env() if has_ai else None,
+        filings=Sec(agent) if "@" in agent else None,
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all", action="store_true", help="fetch everything again")
+    parser.add_argument("--allow", default="", help="tickers whose very large move is real")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs URLs, which can hold keys
+
+    missing = [
+        name
+        for name in ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "FRED_API_KEY")
+        if not os.environ.get(name)
+    ]
+    if missing:
+        log.error("Missing keys: %s. Add them to the repo's GitHub Secrets.", ", ".join(missing))
+        return 1
+    store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
+    allow = [t.strip().upper() for t in args.allow.split(",") if t.strip()]
+    status = run(store, sources_from_env(), datetime.now(UTC), everything=args.all, allow=allow)
+
+    bad = [j for j in status["jobs"] if j["state"] in ("partial", "failed")]
+    for j in bad:
+        log.error("%s: %s (%s)", j["key"], j["state"], ", ".join(j["failed"]))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -133,6 +133,7 @@ async function StockContent({ ticker }: { ticker: string }) {
           whyHint: dict.stock.whyHint,
           markersHint: dict.stock.markersHint,
           chartRange: dict.stock.chartRange,
+          chartRanges: dict.stock.chartRanges,
           proLock: dict.stock.proLock,
           proHref: `/${locale}/pro`,
           mode: { easy: dict.common.easy, advanced: dict.common.advanced, viewMode: dict.common.viewMode },

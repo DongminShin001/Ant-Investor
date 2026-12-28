@@ -11,19 +11,19 @@ const eslintConfig = defineConfig([
     ignores: ["src/content/**"],
     rules: { "no-restricted-imports": ["error", { patterns: ["**/content/sample", "**/content/sample/*", "**/content/live"] }] },
   },
-  // No words inside components: fixed text lives in src/i18n/dictionaries (every language must
-  // have the same keys), changing text in the content map. Then a language switch and the
-  // pipeline each have one place to go.
+  // Words a reader sees live in src/i18n/dictionaries (fixed) or src/content (changing), so
+  // switching the language switches all of them. See "Where text lives" in docs/ARCHITECTURE.md.
   {
-    files: ["src/**/*.tsx"],
+    files: ["src/app/**/*.tsx", "src/components/**/*.tsx"],
     rules: {
-      "react/jsx-no-literals": ["error", { noStrings: false, allowedStrings: [" ", ".", "“", "”", "★", "·", "/", "%", ":", ": ", "+", "▲", "▼", "–", "—", "→", "×"] }],
       "no-restricted-syntax": [
         "error",
-        {
-          selector: "JSXAttribute[name.name=/^(aria-label|title|placeholder|alt|label)$/] > Literal[value=/\\p{L}/u]",
-          message: "Put this text in src/i18n/dictionaries (en.ts and ko.ts).",
-        },
+        ...[
+          "JSXText[value=/[A-Za-z가-힣]{2,}/]",
+          "JSXElement > JSXExpressionContainer > Literal[value=/[A-Za-z가-힣]{2,}/]",
+          "JSXElement > JSXExpressionContainer > ConditionalExpression > Literal[value=/[A-Za-z가-힣]{2,}/]",
+          "JSXAttribute[name.name=/^(aria-label|alt|title|placeholder|label)$/] > Literal[value=/[A-Za-z가-힣]{2,}/]",
+        ].map((selector) => ({ selector, message: "Put this text in src/i18n/dictionaries (en and ko) and read it from there." })),
       ],
     },
   },

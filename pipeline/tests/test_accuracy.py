@@ -80,7 +80,8 @@ class FakeTables(MemoryStore):
 
     def table_rows(self, table: str, params: dict[str, str]) -> list[dict[str, Any]]:
         assert "order" in params
-        return self.tables[table]
+        want = {k: v[3:] for k, v in params.items() if v.startswith("eq.")}
+        return [r for r in self.tables[table] if all(r[k] == v for k, v in want.items())]
 
     def add_new(self, table: str, rows: list[dict[str, Any]], unique: str) -> None:
         self.tables[table] += rows
@@ -97,6 +98,16 @@ def test_pick_check_and_publish() -> None:
         ]
         db.rows["stockWhy", "TSLA", lang] = old
     assert run_pick(db, WEEK) == 2
+    # A week is sampled once, however often the job runs.
+    db.rows["stockWhy", "TSLA", "en"].append(
+        {**db.rows["stockWhy", "TSLA", "en"][0], "time": (WEEK + timedelta(days=2)).isoformat()}
+    )
+    db.rows["stockWhy", "TSLA", "ko"].append(
+        {**db.rows["stockWhy", "TSLA", "ko"][0], "time": (WEEK + timedelta(days=2)).isoformat()}
+    )
+    assert run_pick(db, WEEK) == 0
+    for lang in ("en", "ko"):
+        db.rows["stockWhy", "TSLA", lang].pop()
     # The database fills in what the pick leaves out.
     assert "verdict" not in db.tables[REVIEWS][0]
     assert run_publish(db) == [WEEK]

@@ -4274,23 +4274,23 @@
   "locale": "all",
   "value": [
    {
-    "key": "sp500",
-    "value": 6812.4,
+    "key": "spy",
+    "value": 681.24,
     "changePct": 0.42
    },
    {
-    "key": "nasdaq",
-    "value": 23104.9,
+    "key": "qqq",
+    "value": 621.35,
     "changePct": 0.81
    },
    {
-    "key": "dow",
-    "value": 47220.1,
+    "key": "dia",
+    "value": 472.2,
     "changePct": -0.12
    },
    {
-    "key": "russell",
-    "value": 2388.6,
+    "key": "iwm",
+    "value": 238.86,
     "changePct": -0.35
    },
    {
@@ -4334,11 +4334,11 @@
     "2026-12-11"
    ],
    "closes": [
-    6781.17,
-    6751.79,
-    6727.28,
-    6774.16,
-    6812.4
+    678.12,
+    675.18,
+    672.73,
+    677.42,
+    681.24
    ]
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -4818,6 +4818,16 @@
   "value": {
    "date": "2026-03-09",
    "text": "예상보다 높은 물가 지표에 금리 인상 걱정이 커지며 S&P 500이 하루에 4.2% 내렸어요."
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "dataStatus",
+  "item": "",
+  "locale": "all",
+  "value": {
+   "jobs": [],
+   "problems": []
   },
   "updated_at": "2026-12-11T21:10:00Z"
  }

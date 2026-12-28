@@ -10,7 +10,7 @@ from ant_pipeline.check_eval import FACTS
 from ant_pipeline.explain import MAX_ATTEMPTS, DraftBatch, Request, day_sentence, explain, stock_why
 from ant_pipeline.fact_check import CheckAnswer
 from ant_pipeline.llm import LLM, LLMError
-from ant_pipeline.store import MemoryStore, publish
+from ant_pipeline.store import MemoryStore, make_word_rows, publish
 
 DAY = date(2026, 12, 22)
 TRUE_EN = "Tesla rose 6.2% after deliveries beat estimates."
@@ -156,3 +156,18 @@ def test_new_day_is_added_to_the_days_before() -> None:
 def test_ai_pieces_cannot_skip_the_fact_check() -> None:
     with pytest.raises(ValueError, match="fact-checked"):
         publish(MemoryStore(), "marketSentence", {"date": "2026-12-22", "text": "Up."})
+
+
+def test_neither_language_is_saved_when_one_fails() -> None:
+    store = MemoryStore()
+    # The fake's Korean always says 6.2%, which these facts do not contain. The English is fine.
+    facts = FACTS.model_copy(update={"numbers": {}})
+    writer = FakeLLM("gemini/a", lambda _: "Tesla rose after deliveries beat estimates.")
+    result = explain(store, [writer, FakeLLM("groq/b")], [stock_why("TSLA", DAY, facts)])
+    assert result.published == [] and store.rows == {}
+    assert all(p.startswith("ko.") for p in result.held["stockWhy:TSLA"])
+
+
+def test_words_need_every_language() -> None:
+    with pytest.raises(ValueError, match="needs words in"):
+        make_word_rows("numberNotes", {"en": {"cpi": "x"}})

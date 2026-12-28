@@ -1,8 +1,10 @@
 """The public accuracy report: how often our explanations were right, checked by a person.
 
-    python -m ant_pipeline.accuracy pick [--week 2026-12-21]    every Monday, for last week
+    python -m ant_pipeline.accuracy pick [--week 2026-12-21]    last week's sample and new reports
     (a person fills in `verdict` in the table explanation_reviews)
-    python -m ant_pipeline.accuracy publish                     as often as you like
+    python -m ant_pipeline.accuracy publish                     what has been checked
+
+Both are safe to run every day (.github/workflows/accuracy.yml does): a week is sampled once.
 
 Only randomly picked explanations count in the score. Explanations that readers reported are
 checked and corrected too, but counting them would make the score say something else.
@@ -26,7 +28,7 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter
 
 from .content_models import AccuracyWeek, Correction, StockWhy
 from .fact_check import LANGS, Lang
-from .store import Row, Store, SupabaseStore, make_row, publish
+from .store import Row, Store, SupabaseStore, make_row, make_word_rows, publish
 
 log = logging.getLogger(__name__)
 
@@ -217,7 +219,12 @@ def run_pick(db: Tables, week: date) -> int:
         lang: {t: _WHYS.validate_python(db.get("stockWhy", t, lang) or []) for t in tickers}
         for lang in LANGS
     }
-    picked = pick(week, whys["en"], whys["ko"], _reports(db))
+    # A second sample would add explanations written since, and make the first one less random.
+    sampled = db.table_rows(
+        REVIEWS, {"week": f"eq.{week}", "picked_by": "eq.random", "order": "id"}
+    )
+    size = 0 if sampled else SAMPLE_SIZE
+    picked = pick(week, whys["en"], whys["ko"], _reports(db), size)
     columns = {"verdict", "reviewed_at"} | {f for f in Review.model_fields if f[:6] == "fixed_"}
     db.add_new(REVIEWS, [r.model_dump(mode="json", exclude=columns) for r in picked], "ticker,day")
     return len(picked)
@@ -231,7 +238,7 @@ def run_publish(db: Tables) -> list[date]:
     db.save(
         [
             *corrected_rows(db, reviews),
-            *(make_row("corrections", corrections(reviews, lang), locale=lang) for lang in LANGS),
+            *make_word_rows("corrections", {lang: corrections(reviews, lang) for lang in LANGS}),
         ]
     )
     publish(db, "accuracyWeeks", weeks)

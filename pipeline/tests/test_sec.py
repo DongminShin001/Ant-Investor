@@ -1,5 +1,5 @@
-import json
 from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 import pytest
@@ -7,7 +7,9 @@ import pytest
 from ant_pipeline.content_models import Filing
 from ant_pipeline.explain import _rows, stock_why
 from ant_pipeline.fact_check import Draft, Facts
-from ant_pipeline.sec import CIKS, SecError, filing_headlines, parse_filings, publish_filings
+from ant_pipeline.sources import SourceError
+from ant_pipeline.sources.http import Getter
+from ant_pipeline.sources.sec import Sec, filing_headlines, parse_filings
 from ant_pipeline.store import MemoryStore
 
 # The shape of https://data.sec.gov/submissions/CIK0001318605.json, with made-up filings.
@@ -26,9 +28,9 @@ RECENT = {
 }
 
 
-def body(ticker: str = "TSLA", **changes: object) -> bytes:
+def body(ticker: str = "TSLA", **changes: object) -> dict[str, Any]:
     recent = {**RECENT, **changes}
-    return json.dumps({"tickers": [ticker], "name": "X", "filings": {"recent": recent}}).encode()
+    return {"tickers": [ticker], "name": "X", "filings": {"recent": recent}}
 
 
 def test_keeps_the_forms_we_can_explain() -> None:
@@ -40,30 +42,34 @@ def test_keeps_the_forms_we_can_explain() -> None:
 
 
 def test_another_companys_filings_are_refused() -> None:
-    with pytest.raises(SecError, match="belongs to"):
+    with pytest.raises(SourceError, match="belongs to"):
         parse_filings("TSLA", 1, body("AAPL"))
 
 
-@pytest.mark.parametrize("bad", [b"<html>", b"{}", body(form=["8-K"])])
-def test_unexpected_answers_are_refused(bad: bytes) -> None:
-    with pytest.raises(SecError, match="unexpected"):
+@pytest.mark.parametrize("bad", [[], {}, body(form=["8-K"])])
+def test_unexpected_answers_are_refused(bad: Any) -> None:
+    with pytest.raises(SourceError, match="unexpected"):
         parse_filings("TSLA", 1, bad)
 
 
-def test_one_broken_stock_does_not_stop_the_others() -> None:
-    by_cik = {f"CIK{cik:010d}.json": t for t, cik in CIKS.items()}
-
+def test_asks_the_way_the_sec_wants() -> None:
     def answer(request: httpx.Request) -> httpx.Response:
-        ticker = by_cik[request.url.path.rsplit("/", 1)[-1]]
-        return (
-            httpx.Response(403) if ticker == "AAPL" else httpx.Response(200, content=body(ticker))
-        )
+        assert request.url == "https://data.sec.gov/submissions/CIK0001318605.json"
+        assert request.headers["User-Agent"] == "Site site@example.com"
+        return httpx.Response(200, json=body())
 
-    store = MemoryStore()
     client = httpx.Client(transport=httpx.MockTransport(answer))
-    problems = publish_filings(store, client, pause=0)
-    assert len(problems) == 1 and "AAPL" in problems[0]
-    assert {item for _, item, _ in store.rows} == CIKS.keys() - {"AAPL"}
+    sec = Sec("Site site@example.com", Getter("SEC", client=client))
+    assert len(sec.latest("TSLA", 1318605)) == 3
+
+
+def test_routine_paperwork_is_not_a_reason() -> None:
+    day = datetime(2026, 12, 1, tzinfo=UTC), datetime(2026, 12, 31, tzinfo=UTC)
+    votes, mixed = (
+        parse_filings("TSLA", 1, body(items=["", i, "", ""]))[:1] for i in ("5.07", "5.02,5.07")
+    )
+    assert filing_headlines("Tesla", votes, *day) == []
+    assert len(filing_headlines("Tesla", mixed, *day)) == 1
 
 
 def test_a_filing_makes_the_explanation_official() -> None:

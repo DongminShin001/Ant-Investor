@@ -3,10 +3,10 @@ import type { Content } from "../types";
 
 export const sampleMarket = {
   indices: [
-    { key: "sp500", value: 6812.4, changePct: 0.42 },
-    { key: "nasdaq", value: 23104.9, changePct: 0.81 },
-    { key: "dow", value: 47220.1, changePct: -0.12 },
-    { key: "russell", value: 2388.6, changePct: -0.35 },
+    { key: "spy", value: 681.24, changePct: 0.42 },
+    { key: "qqq", value: 621.35, changePct: 0.81 },
+    { key: "dia", value: 472.2, changePct: -0.12 },
+    { key: "iwm", value: 238.86, changePct: -0.35 },
     { key: "vix", value: 14.8, changePct: -3.1 },
     { key: "us10y", value: 4.12, changePct: 0.9 },
     { key: "gold", value: 2715.3, changePct: 0.3 },
@@ -69,4 +69,7 @@ export const sampleMarket = {
 
   // Set active to true to preview the home page's storm banner.
   bigMove: { active: false, date: "2026-03-09", sp500Pct: -4.2, fromPeakPct: -11.8, from: "up", to: "side" },
+
+  // No jobs run behind the sample data, and /status says so.
+  dataStatus: { jobs: [], problems: [] },
 } satisfies Partial<Content>;
