@@ -127,7 +127,7 @@ def test_gdelt_keeps_known_sites_and_the_right_hours() -> None:
 
 
 def test_gdelt_nothing_found_and_error_text() -> None:
-    f = Fake({}, *[httpx.Response(200, text="Please limit requests")] * 3)
+    f = Fake({}, *[httpx.Response(200, text="Please limit requests")] * 7)
     gdelt = Gdelt(NEWS_SITES, f.client, f.waits.append)
     assert gdelt.search("x", START, END) == []
     with pytest.raises(SourceError):
@@ -135,7 +135,7 @@ def test_gdelt_nothing_found_and_error_text() -> None:
 
 
 def test_tidy() -> None:
-    assert tidy("Tesla ' s sales , up $ 5 | Reuters") == "Tesla's sales, up $5"
+    assert tidy("Tesla ' s sales , up $ 5 . | Reuters") == "Tesla's sales, up $5"
 
 
 def test_headlines_are_about_the_company_and_each_story_once() -> None:

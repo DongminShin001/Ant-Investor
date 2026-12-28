@@ -10,8 +10,6 @@ import httpx
 
 from . import SourceError
 
-TRIES = 3
-
 
 class Getter:
     def __init__(
@@ -20,12 +18,14 @@ class Getter:
         *,
         seconds_between: float = 0,
         retry_after: float = 5,
+        tries: int = 3,
         client: httpx.Client | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._name = name
         self._gap = seconds_between
         self._retry_after = retry_after
+        self._tries = tries
         self._client = client or httpx.Client(timeout=30)
         self._sleep = sleep
         self._used = False
@@ -35,7 +35,7 @@ class Getter:
     ) -> Any:
         """The parsed answer. Errors name the provider and status only: URLs can hold keys."""
         problem = ""
-        for attempt in range(TRIES):
+        for attempt in range(self._tries):
             if attempt:
                 self._sleep(self._retry_after * attempt)
             elif self._used:
@@ -61,4 +61,4 @@ class Getter:
                 problem = "rate limit"
                 continue
             return data
-        raise SourceError(f"{self._name}: {problem} ({TRIES} tries)")
+        raise SourceError(f"{self._name}: {problem} ({self._tries} tries)")
