@@ -74,7 +74,12 @@ investment advice in most countries).
 - [x] My stocks (`/my`): weather first, returns in won for Korean readers, "why I bought" journal per stock (saved on the device)
 - [x] Sign-up flow on the device (`/start`): pick from the most-held US stocks, write why you bought, done (no account yet)
 - [x] Ant Pro plan page (`/pro`), marked "coming soon" (payments stay in Phase 4)
-- [ ] Supabase Auth (sign-in), so My index syncs across devices
+- [x] Supabase Auth (sign-in by emailed code, no passwords): diary, rules, streak and My index sync across devices; export and delete your data; works without an account too
+- [x] Investing diary (`/diary`): why I bought, sold, held or changed my plan, mood, my rules, look back on plans after a month, track record of decisions (not returns)
+- [x] Streak (`/streak`): market days in a row for reading a "why" or writing, never for trading; shared streak with friends by invite link
+- [x] Year-end recap card (`/recap`) made on the device from the diary, shared as an image without amounts
+- [x] Privacy page (`/privacy`)
+- [ ] **You:** create the Supabase project and turn accounts on (`docs/ACCOUNTS.md`)
 - [ ] Side panel: Ant Mood Meter, macro, economic calendar
 - [ ] Disclaimer page and Terms of Service
 
@@ -82,7 +87,9 @@ investment advice in most countries).
 - [ ] Switch market data from yfinance to a licensed provider (FMP or Polygon) before ads go live
 - [ ] Domain, Vercel Pro
 - [ ] Google AdSense on the free tier
-- [ ] Morning brief: daily email of "your stocks that moved and why", built from the batch results (no per-user AI calls)
+- [x] One-minute morning email in English and Korean, built from published content (no per-user AI calls), with unsubscribe; off until real data is live
+- [ ] **You:** domain, Resend account and a postal address, then switch the morning email on (`docs/ACCOUNTS.md`)
+- [ ] Review the privacy page before ads: ad networks collect data, and the page now says we share none
 - [ ] **Ant Pro**, Stripe ~$5.99/month: full "why it moved" history (free = last 30 days), unlimited My index stocks, instant big-move alerts, no ads
 
 ## Phase 5: Mobile
@@ -124,6 +131,11 @@ investment advice in most countries).
   - Added value check and company health; they need fundamentals (FMP) in the pipeline.
   - Added data-accuracy work to Phase 2 so explanations can be trusted before launch.
   - Done: sources & evidence UI, ticker search, design pass (icons, simpler home, states, logo, contrast). Theme now follows the device by default.
+- 2026-12-28: Diary, streaks, recap and morning email (Dongmin asked for all 14 growth ideas; these are 2, 6, 13 and 14).
+  - Toss already shows why stocks moved for free, so our difference is the reader's own record of decisions. It is private: only the owner can read a diary.
+  - Streaks count learning and writing, never buying or selling, so they cannot push anyone to trade. Weekends and market holidays do not break them.
+  - Built for the US: 13+ for accounts, unsubscribe without sign-in and a postal address in every email (CAN-SPAM), download and delete your data.
+  - Moved the morning email up from "later" to built-but-off, and sign-in to done; both wait for accounts only Dongmin can create. All of it fits free plans at first.
 - 2026-12-22: Added the content map to Phase 2, before the first job.
   - Jobs need one agreed place that says what they may fill in, so updates never mean editing page text by hand, and the AI can only write the pieces marked `ai`.
   - Added the sample/live switch, so new screens can be built on sample data and real data can be turned on in one place. Live mode never falls back to sample data.

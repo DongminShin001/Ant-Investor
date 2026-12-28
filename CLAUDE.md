@@ -18,11 +18,12 @@ npm install
 npm run dev          # http://localhost:3000
 npm run lint
 npm run typecheck    # next typegen && tsc --noEmit
+npm test             # node --test on src/**/*.test.ts (pure logic only)
 npm run sample:check # sample content still matches the pipeline's test fixture
 npm run build
 ```
 
-There is no web test runner yet.
+Tests import with the `.ts` ending because Node runs them directly.
 
 Pipeline (`pipeline`, Python 3.12+):
 
@@ -40,7 +41,7 @@ Database: migrations in `supabase/migrations/*.sql` are applied in filename orde
 
 ## Architecture
 
-Core rule: **users never trigger AI or data-provider calls.** A scheduled GitHub Actions cron does all fetching and AI summarization and saves results; every visitor reads the same cached snapshot. Don't add code paths where a page request calls an LLM, a market-data API, or writes to the DB.
+Core rule: **users never trigger AI or data-provider calls.** A scheduled GitHub Actions cron does all fetching and AI summarization and saves results; every visitor reads the same cached snapshot. Don't add code paths where a page request calls an LLM, a market-data API, or writes to the DB. The one exception is a person's own data (diary, streak, friends, email choice): their browser reads and writes it directly in Supabase, limited by row level security.
 
 Pipeline flow: fetch (yfinance, Finnhub, FRED, own "Ant Mood Meter" score — never call it "Fear & Greed", that's CNN's brand) → `change_detection.needs_refresh` (re-analyze only on ≥2% move, ≥2x volume, new news, or >24h stale; otherwise reuse last summary) → `batching.chunk` into ~20 tickers, processed inside the cron job with retries (no queue service) → one Gemini Flash call per batch with the fetched headlines in the prompt, Groq fallback → validate against `schemas.py`, including grounding (every driver cites a fetched headline; no matching news means "no clear news", not a guess) → write Supabase Postgres (history + latest). Failed batches are logged/alerted and keep the last good summary. Redis/QStash were deliberately dropped (see the ROADMAP change log); don't reintroduce them outside Phase 6.
 
@@ -55,6 +56,7 @@ Web structure:
 - **Themes:** CSS variables in `src/app/globals.css`, switched by `data-theme` (no attribute = follow the device's light/dark; `light` / `dark` / `warm` override) and `data-updown` on `<html>`. Up/down colors default by language (red-up for ko, green-up for en). `ThemeScript` applies saved choices before paint. The canvas chart (TradingView Lightweight Charts, attribution required) reads the same variables via `src/lib/chart-colors.ts` and rebuilds on change. Use the Tailwind tokens (`text-up`, `bg-panel`, ...), never hard-coded colors.
 - **Icons:** lucide-react only; no emoji in the UI. Shared badges (weather, move kind, value) live in `src/components/Badges.tsx`.
 - **My index:** the user's own equal-weight basket, stored in localStorage (`src/lib/my-index.ts`, free limit 5) until sign-in; return and DCA math in `src/lib/index-math.ts`.
+- **Diary, streak, recap, account:** strings in `src/i18n/dictionaries/me.{en,ko}.ts` (`dict.me`). Everything is stored on the device first (`src/lib/diary.ts`, `streak.ts`); `src/lib/cloud.ts` syncs it after sign-in (newest version of a note wins, deletes leave an empty marker). Pure logic with tests: `diary-model.ts`, `market-days.ts`. `lib/journal.ts` ("why I bought") is a view of the diary. Put `<MarkToday />` on, or call `markToday()` from, anything that should count for the streak; never count trades. Diary text is shown exactly as written, never translated or sent to an AI. If what we store changes, update `/privacy` and `docs/ACCOUNTS.md` too.
 - **Analysis:** `src/lib/analysis.ts` holds the rule-based "big picture" (trend-as-weather), "move check-up", value check and company health logic. It is meant to move into the Python pipeline in Phase 2; keep it pure and descriptive (no buy/sell wording).
 - **Layout:** mobile-first with a bottom tab bar below `md` (mirrors the planned Expo app), top nav above.
 
@@ -62,7 +64,9 @@ Cross-boundary contract: `StockSummary` in `pipeline/ant_pipeline/schemas.py` mi
 
 AI text is published only through `ant_pipeline/explain.py`: write, rule check, second-AI check (`fact_check.py`, always a different company than the writer), then save both languages. Never save AI text another way. `python -m ant_pipeline.check_eval` tries the check on known true and made-up texts (needs both AI keys); run it before changing a prompt or model.
 
-Security model: pipeline writes with the Supabase secret key (server only); web reads with the publishable key, server-side, with RLS (market tables read-only, user tables owner-only). Env var list is in `.env.example`.
+The morning email (`ant_pipeline/morning_email.py`) only repeats published content; its texts are in `apps/web/src/i18n/email/{en,ko}.json`. Preview: `python -m ant_pipeline.morning_email --preview out/ --content tests/fixtures/sample_content.json`.
+
+Security model: pipeline writes with the Supabase secret key (server only); web reads with the publishable key, server-side, with RLS (market tables read-only, user tables owner-only; new tables need explicit grants, and `supabase/ci/privacy_test.sql` must cover them). Env var list is in `.env.example`.
 
 ## Next.js version
 

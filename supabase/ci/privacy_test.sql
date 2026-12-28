@@ -1,0 +1,114 @@
+-- CI only: checks that people can only reach their own data. Runs after the migrations and
+-- rolls everything back. A failed check stops with an error.
+begin;
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
+  ('00000000-0000-0000-0000-00000000000b', 'b@example.com'),
+  ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
+
+create function pg_temp.act_as(who text) returns void language sql as
+  $$ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000' || who, true) $$;
+create function pg_temp.fails(cmd text) returns boolean language plpgsql as
+  $$ begin execute cmd; return false; exception when others then return true; end $$;
+create temp table codes as select user_id, code from public.invites;
+grant select on codes to authenticated;
+
+set local role authenticated;
+
+-- A writes a note and was here today.
+select pg_temp.act_as('a');
+insert into public.diary_entries (id, day, kind, ticker, reason, created_at, updated_at)
+  values ('10000000-0000-0000-0000-000000000001', current_date, 'buy', 'NVDA', 'secret', now(), now());
+insert into public.activity_days (day) values (current_date);
+update public.users set display_name = 'Ann', watchlist = '{NVDA}', profile_at = now() where id = auth.uid();
+select public.set_morning_email(true, 'en');
+
+do $$ begin
+  assert (select count(*) from public.diary_entries) = 1, 'A reads own diary';
+  assert (select count(*) from public.invites) = 1, 'A sees only the own invite code';
+  assert pg_temp.fails($q$insert into public.diary_entries (id, user_id, day, kind, reason, created_at, updated_at)
+    values (gen_random_uuid(), '00000000-0000-0000-0000-00000000000b', current_date, 'buy', 'x', now(), now())$q$),
+    'cannot write into another diary';
+  assert pg_temp.fails($q$insert into public.diary_entries (id, day, kind, reason, created_at, updated_at)
+    values (gen_random_uuid(), current_date, 'buy', repeat('x', 5001), now(), now())$q$), 'too long is refused';
+  assert pg_temp.fails('select * from public.morning_email_list(current_date)'), 'email list is not for users';
+  assert pg_temp.fails('select * from public.email_sends'), 'send log is not for users';
+  assert pg_temp.fails('update public.email_subscriptions set token = gen_random_uuid()'), 'subscription only through the function';
+  assert public.accept_invite((select code from codes where user_id = auth.uid())) = 'self', 'no self invite';
+end $$;
+
+-- An older copy from another device does not win.
+update public.diary_entries set reason = 'old copy', updated_at = now() - interval '1 day';
+do $$ begin assert (select reason from public.diary_entries) = 'secret', 'newer note stays'; end $$;
+
+-- B is a stranger, then a friend.
+select pg_temp.act_as('b');
+do $$ begin
+  assert (select count(*) from public.diary_entries) = 0, 'stranger cannot read the diary';
+  assert (select count(*) from public.activity_days) = 0, 'stranger cannot see days';
+  assert public.accept_invite('nope') = 'not_found', 'wrong code';
+  assert public.accept_invite((select code from codes where user_id::text like '%a')) = 'ok', 'accept';
+  assert public.accept_invite((select code from codes where user_id::text like '%a')) = 'already', 'accept twice';
+  assert (select count(*) from public.activity_days) = 1, 'friend sees days';
+  assert (select name from public.my_friends()) = 'Ann', 'friend sees the name';
+  assert (select count(*) from public.users) = 1, 'friend cannot read the profile';
+  assert (select count(*) from public.diary_entries) = 0, 'friend cannot read the diary';
+  update public.diary_entries set reason = 'hacked';
+end $$;
+
+-- C is not part of that friendship.
+select pg_temp.act_as('c');
+do $$ begin
+  assert (select count(*) from public.friendships) = 0, 'outsider sees no friendships';
+  delete from public.friendships;
+  assert (select count(*) from public.my_friends()) = 0, 'outsider has no friends';
+end $$;
+
+-- Signed out.
+set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+do $$ begin
+  assert pg_temp.fails('select * from public.diary_entries'), 'anon cannot read diaries';
+  assert pg_temp.fails('select * from public.users'), 'anon cannot read profiles';
+  assert pg_temp.fails('select * from public.my_friends()'), 'anon cannot list friends';
+  assert pg_temp.fails('select public.delete_my_account()'), 'anon cannot delete';
+end $$;
+
+-- The pipeline.
+set local role service_role;
+do $$
+declare t uuid;
+begin
+  assert (select count(*) from public.morning_email_list(current_date)) = 1, 'one subscriber';
+  insert into public.email_sends (user_id, day) select user_id, current_date from public.morning_email_list(current_date);
+  assert (select count(*) from public.morning_email_list(current_date)) = 0, 'nobody twice';
+  select token into t from public.morning_email_list(current_date + 1);
+  perform set_config('test.token', t::text, true);
+end $$;
+
+set local role anon;
+select public.unsubscribe_email(current_setting('test.token')::uuid);
+set local role service_role;
+do $$ begin
+  assert (select count(*) from public.morning_email_list(current_date + 1)) = 0, 'unsubscribed without signing in';
+end $$;
+
+reset role;
+do $$ begin
+  assert (select reason from public.diary_entries) = 'secret', 'nobody else changed the note';
+  assert (select count(*) from public.friendships) = 1, 'outsider could not end the friendship';
+end $$;
+
+-- Leaving removes everything.
+set local role authenticated;
+select pg_temp.act_as('a');
+select public.delete_my_account();
+reset role;
+do $$ begin
+  assert (select count(*) from public.diary_entries) + (select count(*) from public.friendships)
+    + (select count(*) from public.activity_days) + (select count(*) from public.email_subscriptions)
+    + (select count(*) from public.email_sends) = 0, 'nothing left after leaving';
+end $$;
+
+rollback;

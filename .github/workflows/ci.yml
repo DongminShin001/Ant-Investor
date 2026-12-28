@@ -29,6 +29,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - run: npm run sample:check
       - run: npm run build
 
@@ -76,3 +77,5 @@ jobs:
             echo "Applying $f"
             psql -v ON_ERROR_STOP=1 -f "$f"
           done
+      - name: Check that people can only reach their own data
+        run: psql -v ON_ERROR_STOP=1 -f supabase/ci/privacy_test.sql

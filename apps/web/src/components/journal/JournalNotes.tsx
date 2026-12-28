@@ -4,6 +4,7 @@ import { ArrowRight, PenLine } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { fmt } from "@/i18n/config";
+import { MAX } from "@/lib/diary-model";
 import { useJournal, writeJournal } from "@/lib/journal";
 import { useMyIndex } from "@/lib/my-index";
 
@@ -41,7 +42,7 @@ export function JournalNote({ ticker, labels }: { ticker: string; labels: Journa
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={labels.placeholder}
-          maxLength={500}
+          maxLength={MAX.reason}
           rows={2}
           className="w-full rounded-xl border border-border bg-panel px-3 py-2 text-sm outline-none focus:border-foreground"
         />
@@ -116,7 +117,7 @@ export function JournalOnStormDay({
             <li key={n.ticker} className="space-y-2 rounded-2xl bg-panel p-5">
               <span className="text-sm font-bold text-muted">
                 <span className="num">{n.ticker}</span> ·{" "}
-                {fmt(labels.written, { date: new Date(n.date).toLocaleDateString(intl, { month: "long", day: "numeric" }) })}
+                {fmt(labels.written, { date: new Date(`${n.date}T00:00:00Z`).toLocaleDateString(intl, { month: "long", day: "numeric", timeZone: "UTC" }) })}
               </span>
               <p className="text-lg leading-relaxed">“{n.text}”</p>
             </li>

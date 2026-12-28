@@ -1,6 +1,8 @@
 import type { Dictionary } from "./en";
+import { me } from "./me.ko";
 
 export const ko: Dictionary = {
+  me,
   meta: {
     title: "개미 인베스터",
     description: "매일 차트 보지 마세요. 큰 흐름을 보세요. 초보 투자자를 위해 주가 움직임을 쉽게 설명합니다.",
@@ -186,7 +188,7 @@ export const ko: Dictionary = {
       worth: "지금 가치",
       note: "과거 결과예요. 예측이나 약속이 아니에요.",
     },
-    saved: "이 기기에 저장돼요. 로그인하면 계정에 동기화돼요 (곧 출시).",
+    saved: "이 기기에 저장돼요. 로그인하면 계정에도 저장돼요.",
     periods: { y1: "1년", y3: "3년" },
   },
   learn: {
@@ -217,7 +219,7 @@ export const ko: Dictionary = {
     colorsHint: "한국은 보통 상승을 빨간색으로, 미국은 초록색으로 표시해요.",
     colorModes: { auto: "자동 (언어에 따라)", red: "빨강 상승 · 파랑 하락", green: "초록 상승 · 빨강 하락" },
     language: "언어",
-    savedLocally: "이 기기에 저장돼요. 로그인하면 계정에 동기화돼요 (곧 출시).",
+    savedLocally: "이 기기에 저장돼요.",
   },
   pro: {
     title: "개미 프로 · 곧 출시",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NotReady } from "@/components/ContentStatus";
+import { MyLinks } from "@/components/account/MyLinks";
 import { MyIndexApp } from "@/components/my-index/MyIndexApp";
 import { getContent } from "@/content";
 import { getIndexData, getStockCards } from "@/content/stocks";
@@ -22,6 +23,7 @@ export default async function MyIndexPage() {
         <h1 className="text-3xl font-black tracking-tight sm:text-[44px]">{dict.nav.myIndex}</h1>
         <p className="text-base leading-relaxed text-muted sm:text-lg">{dict.myIndex.intro}</p>
       </div>
+      <MyLinks locale={locale} t={dict.me.links} />
       {!data ? (
         <NotReady dict={dict} />
       ) : (

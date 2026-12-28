@@ -1,0 +1,19 @@
+{
+  "brand": "Ant Investor",
+  "subject": "Why {name} moved {pct}",
+  "subjectMine": "Your {name} moved {pct}. Here's why",
+  "eyebrow": "One-minute morning · {date}",
+  "market": "The market",
+  "mine": "Your stocks",
+  "movers": "Biggest moves we cover",
+  "noWhy": "We couldn't confirm why yet, so we won't guess.",
+  "source": "Source: {name}",
+  "more": "See more",
+  "diaryTitle": "Did you buy, sell or hold?",
+  "diaryLink": "Write down why in 30 seconds",
+  "inviteTitle": "Know someone who asks why their stock dropped?",
+  "inviteLink": "Invite a friend to your streak",
+  "disclaimer": "For education only, not investment advice. Prices are from the market close on {date}. AI-written explanations can be wrong.",
+  "why": "You get this because you turned on the morning email at Ant Investor.",
+  "unsubscribe": "Unsubscribe"
+}

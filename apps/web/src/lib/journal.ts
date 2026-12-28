@@ -1,35 +1,41 @@
 "use client";
 
-// Investing journal: "why I bought this", one short note per ticker.
-// Shown back on big-move days. Saved on this device until sign-in.
-import { createLocalStore } from "./local-store";
+// "Why I bought this": a short view of the diary, one line per ticker (the newest "buy" note).
+// Shown on My stocks, in sign-up and on big-move days. The notes themselves live in lib/diary.ts.
+import { useMemo } from "react";
+import { visible, type DiaryEntry } from "./diary-model";
+import { addEntry, deleteEntry, diaryStore, editEntry, latestBuy, useDiary } from "./diary";
+import { localDay } from "./market-days";
 
 export interface JournalEntry {
   text: string;
-  /** ISO date the note was last written. */
+  /** The day it is about, YYYY-MM-DD. */
   date: string;
 }
 
 export type Journal = Record<string, JournalEntry>;
 
-const EMPTY: Journal = {};
-
-const store = createLocalStore<Journal>("ant-journal", EMPTY, (raw) => {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+function toJournal(all: DiaryEntry[]): Journal {
   const out: Journal = {};
-  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    const e = v as Partial<JournalEntry> | null;
-    if (e && typeof e.text === "string" && typeof e.date === "string") out[k] = { text: e.text, date: e.date };
+  for (const e of visible(all)) {
+    if (e.kind === "buy" && e.ticker && e.reason && !out[e.ticker]) out[e.ticker] = { text: e.reason, date: e.day };
   }
   return out;
-});
+}
 
-export const useJournal = store.use;
+export function useJournal(): Journal {
+  const all = useDiary();
+  return useMemo(() => toJournal(all), [all]);
+}
 
 export function writeJournal(ticker: string, text: string) {
-  const next = { ...store.get() };
-  const clean = text.trim().slice(0, 500);
-  if (clean) next[ticker] = { text: clean, date: new Date().toISOString() };
-  else delete next[ticker];
-  store.set(next);
+  const reason = text.trim();
+  const old = latestBuy(diaryStore.get(), ticker);
+  if (!old) {
+    if (reason) addEntry({ day: localDay(new Date()), kind: "buy", ticker, reason, mood: null, plan: "", price: null, market: null });
+  } else if (reason && reason !== old.reason) {
+    editEntry(old.id, { reason });
+  } else if (!reason && !old.plan && !old.lesson) {
+    deleteEntry(old.id); // Emptied on purpose. A note with a plan is only deleted from the diary itself.
+  }
 }

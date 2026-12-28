@@ -1,0 +1,40 @@
+name: Morning email
+
+# Sends nothing until the repository variable MORNING_EMAIL_ENABLED is "true".
+# Setup: docs/ACCOUNTS.md
+on:
+  schedule:
+    - cron: "20 11 * * 1-5" # 7:20 AM in New York in summer, 6:20 AM in winter
+  workflow_dispatch:
+
+concurrency:
+  group: morning-email
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    if: vars.MORNING_EMAIL_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/pyproject.toml
+      - run: pip install -e .
+      - run: python -m ant_pipeline.morning_email
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          MAIL_POSTAL_ADDRESS: ${{ vars.MAIL_POSTAL_ADDRESS }}
+          MAIL_DAILY_LIMIT: ${{ vars.MAIL_DAILY_LIMIT }}

@@ -62,7 +62,7 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
   );
 }
 
-export function Footer({ dict }: { dict: Dictionary }) {
+export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
     <footer className="border-t border-border px-4 pb-24 pt-8 text-xs text-faint sm:px-8 md:pb-10">
       <div className="mx-auto max-w-6xl space-y-2">
@@ -71,6 +71,10 @@ export function Footer({ dict }: { dict: Dictionary }) {
           <a href="https://www.tradingview.com/" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
             {dict.footer.charts}
           </a>
+          {" · "}
+          <Link href={`/${locale}/privacy`} className="underline hover:text-muted">
+            {dict.me.privacy.link}
+          </Link>
         </p>
       </div>
     </footer>
