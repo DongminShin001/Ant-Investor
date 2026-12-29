@@ -47,8 +47,9 @@ const everyMinute = (tick: () => void) => {
   return () => clearInterval(id);
 };
 
-/** When a report comes out. Once that time has passed it says so, until our next update. */
-export function DueTime({ due, ...time }: { iso: string; intl: string; nyLabel: string; due: string }) {
+/** When a report comes out. Once that time has passed it says so, until our next update.
+ * Sample dates are always past, so they come without `due`. */
+export function DueTime({ due, ...time }: { iso: string; intl: string; nyLabel: string; due?: string }) {
   const passed = useSyncExternalStore(everyMinute, () => Date.now() >= Date.parse(time.iso), () => false);
-  return passed ? <span className="font-bold text-accent">{due}</span> : <LocalTime {...time} />;
+  return due && passed ? <span className="font-bold text-accent">{due}</span> : <LocalTime {...time} />;
 }

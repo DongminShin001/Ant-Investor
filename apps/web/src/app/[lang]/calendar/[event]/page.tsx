@@ -100,7 +100,7 @@ async function EventContent({ eventKey }: { eventKey: string }) {
           <h2 className="text-sm text-faint">{ev.nextRelease}</h2>
           <p className="text-2xl font-bold sm:text-3xl">{day(e.next)}</p>
           <p className="text-sm text-muted">
-            <DueTime iso={e.next} intl={intl} nyLabel={dict.time.ny} due={dict.calendar.due} />
+            <DueTime iso={e.next} intl={intl} nyLabel={dict.time.ny} due={IS_SAMPLE ? undefined : dict.calendar.due} />
           </p>
           <p className="text-[15px] leading-relaxed text-muted">
             {ev.dates} {WITH_NUMBERS.includes(key) && ev.noGuess}

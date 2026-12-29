@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getContent } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { NotReady } from "./ContentStatus";
 import { MoodMeter } from "./MoodMeter";
@@ -62,7 +63,7 @@ export async function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; 
                   <Swap easy={dict.labels.calendar[e.key].easy} adv={dict.labels.calendar[e.key].name} />
                 </span>
                 <span className="block text-xs text-faint">
-                  <DueTime iso={e.next} intl={intl} nyLabel={dict.time.ny} due={dict.calendar.due} />
+                  <DueTime iso={e.next} intl={intl} nyLabel={dict.time.ny} due={IS_SAMPLE ? undefined : dict.calendar.due} />
                 </span>
               </span>
               <Chip tone={IMPACT_TONE[e.impact]}>{dict.calendar.impact[e.impact]}</Chip>
