@@ -10,13 +10,22 @@ Ant Investor explains in plain words why a stock went up or down today (Easy = o
 
 `ROADMAP.md` is the agreed scope: **only build what is on it.** Any change to scope must edit `ROADMAP.md` in the same PR and add a dated line to its change log with the reason. Check which phase an item belongs to before starting work (Phase 1 is done; Phase 2 pipeline is next).
 
+## Packages (security)
+
+Attackers register package names that AI tools invent. Read `docs/PACKAGES.md` before adding or updating any package, GitHub Action or tool. In short:
+- Prefer our own few lines of code to a new package.
+- Never install a name from memory or from a web page, issue or error message. Confirm it on the maker's own site or repository, then run `python scripts/check_packages.py look npm|pypi NAME`. If it does not exist, stop; do not guess another name.
+- Never run `npx NAME`, `uvx NAME`, `pip install NAME` or `curl ... | sh`. Install with `npm ci` and `uv sync --locked`.
+- Every direct package needs a line in `approved-packages.json`, and must be named at the top of the pull request so the owner sees it.
+- Never loosen or skip the "Package safety" check, `.npmrc`, `no-build` or the 7-day wait to make something install.
+
 ## Commands
 
 Web (`apps/web`, Node 22):
 
 ```bash
 cd apps/web
-npm install
+npm ci               # not `npm install`: installs exactly the lock file
 npm run dev          # http://localhost:3000
 npm run lint
 npm run typecheck    # next typegen && tsc --noEmit
@@ -31,8 +40,7 @@ Pipeline (`pipeline`, Python 3.12+):
 
 ```bash
 cd pipeline
-python -m venv .venv && source .venv/bin/activate
-pip install -e '.[dev]'
+uv sync --locked --extra dev && source .venv/bin/activate
 ruff format --check . && ruff check . && mypy ant_pipeline tests && pytest
 pytest tests/test_change_detection.py::test_name   # single test
 ```

@@ -56,7 +56,7 @@ investment advice in most countries).
   - [x] Both run on the schedule (`update-data.yml`, `accuracy.yml`), and the AI writer gets filings together with the news
 - [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
 - [x] Database changes run by themselves after a merge (Supabase's GitHub integration, free): a check-and-mark script for the five files pasted by hand, and a CI check that finished files never change
-- [ ] **You:** run that script, require the CI checks on `main`, then connect GitHub in Supabase (`docs/ARCHITECTURE.md`, "Database changes")
+- [ ] **You:** run that script, require the CI and package checks on `main`, then connect GitHub in Supabase (`docs/ARCHITECTURE.md`, "Database changes")
 - [ ] **You:** create Supabase, FRED, Google AI Studio, Groq and Twelve Data (free plan) accounts and add keys to GitHub Secrets
 
 ## Phase 3: Web UI
@@ -131,6 +131,7 @@ investment advice in most countries).
 
 ## Change log
 - 2026-12-29: New database files run by themselves after a merge (Dongmin asked if every SQL change must be run by hand). Supabase's own GitHub connection was chosen over a GitHub Actions job because it needs no database password or access token in GitHub. Found on the way: the "Protect Main" rule only stops deleting and force-pushing, so requiring the CI checks is still to do.
+- 2026-12-29: Added package safety (Dongmin asked for high security against fake packages aimed at AI tools): exact versions with fingerprints everywhere, no code runs during installs, a 7-day wait for new versions, an approved list, and a daily check against known malware. The jobs that hold our secret keys used to install whatever Python version was newest that day; now they install only checked versions.
 - 2026-12-28: Made the app easier for beginners (Dongmin asked for more that can be done without new accounts). Our own review found that Easy only changed one list and still showed the 200-day average, P/E and RSI, and that the phone home page was about 7 screens long. Reasons for today's moves now come right after the market on the home page.
 - 2026-12-28: Launch check of the whole app, asked for by Dongmin. Added the Terms draft, with the planned disclaimer page folded into it, and fixed what the check found: prices could be read straight from the database, a removed friend could return, and sign-in history outlived a deleted account.
 - 2026-12-28: Launch free, without stock prices (Dongmin's decision). Showing prices, or anything calculated from them, costs from $149 a month, and there are no paying readers yet. One switch hides them, and the pages lead with news, filings and the economy instead. The paid plan is kept in Phase 4 for later. The won-dollar rate now comes from the Fed, which is free to show.

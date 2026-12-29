@@ -317,6 +317,7 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 
 - API keys live only in GitHub Actions Secrets and Vercel env vars, never in the repo. See `.env.example` for the list.
 - The pipeline writes with Supabase's secret key (server only).
+- Packages are locked to exact versions and checked for fakes and malware on every pull request and every day; see [PACKAGES.md](PACKAGES.md).
 - The web app reads with the publishable key, on the server, and row-level security makes market tables read-only and user tables visible only to their owner (`supabase/migrations/`).
 
 ## Database changes
@@ -343,7 +344,8 @@ Setup, once (the first five files were pasted by hand, so Supabase does not know
 
 1. Run `supabase/setup/mark_first_five.sql` in the SQL Editor. It changes nothing and names the
    file if one of the five is missing; otherwise it lists all five as `done`.
-2. GitHub, ruleset "Protect Main": require a pull request (0 approvals) and the three CI checks.
+2. GitHub, ruleset "Protect Main": require a pull request (0 approvals), the three CI checks
+   and "Package safety".
    Without this, any push to `main` could change the real database.
 3. Supabase, Project Settings > Integrations > GitHub: this repository, working directory `.`,
    production branch `main`, "Deploy to production" on, branching off (it costs money).

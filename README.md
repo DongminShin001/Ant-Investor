@@ -16,7 +16,7 @@ Web app (Node 22):
 
 ```bash
 cd apps/web
-npm install
+npm ci
 npm run dev          # http://localhost:3000
 npm run lint && npm run typecheck && npm run build
 ```
@@ -25,12 +25,14 @@ Pipeline (Python 3.12+):
 
 ```bash
 cd pipeline
-python -m venv .venv && source .venv/bin/activate
-pip install -e '.[dev]'
+uv sync --locked --extra dev   # uv: https://docs.astral.sh/uv/
+source .venv/bin/activate
 ruff check . && mypy ant_pipeline tests && pytest
 ```
 
 Database: once Supabase is connected to GitHub, new files in `supabase/migrations/` run by
 themselves after a merge to `main`. See "Database changes" in `docs/ARCHITECTURE.md`.
+
+Adding a package? Read [docs/PACKAGES.md](docs/PACKAGES.md) first.
 
 Secrets: copy `.env.example` to `.env` for local runs. Never commit real keys.
