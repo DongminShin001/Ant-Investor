@@ -72,12 +72,12 @@ jobs:
       PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-      # -1 = one transaction per file, like Supabase after a merge.
       - name: Apply auth stub and all migrations in order
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/ci/auth_stub.sql
           for f in $(ls supabase/migrations/*.sql | sort); do
             echo "Applying $f"
+            # -1 = one transaction per file, like Supabase after a merge.
             psql -1 -v ON_ERROR_STOP=1 -f "$f"
           done
       - name: Check that people can only reach their own data
