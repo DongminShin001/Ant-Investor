@@ -98,7 +98,7 @@ investment advice in most countries).
 - [x] Privacy page (`/privacy`)
 - [ ] **You:** create the Supabase project and turn accounts on (`docs/ACCOUNTS.md`)
 - [x] "Ant playground" (`/play`): two just-for-fun quizzes, "How ant are you?" (12 habits → ant percentage, whale to pure ant) and "What kind of investor are you?" (12 questions → one of 16 ant characters with strengths and weaknesses); one question per screen on phones, share button, answers saved on the device
-- [x] "Today's why?" (`/play/why`): one real, sourced price move a day, four reasons, three tries with clues, and a spoiler-free share text; starts with 20 checked events
+- [x] "Today's why?" (`/play/why`): one real, sourced price move a day, four reasons, three tries with clues, and a spoiler-free share text; 60 checked events so far, enough until late February 2027
 - [ ] Fresh "Today's why?" questions drafted from the day's biggest real move (needs the Phase 2 news fetchers; each one checked against its source before it is shown)
 - [x] "Ant match" (`/play/match`): compare your ant type and ant percentage with a friend's through a link, no account needed
 - [ ] Side panel: Ant Mood Meter, macro, economic calendar
