@@ -34,6 +34,8 @@ investment advice in most countries).
 - [x] Daily price history (OHLCV candles) per ticker, a bit over three years, for long-term charts
 - [ ] Keep every day's "why it moved" summary as history, so big-move days can be marked on the chart
 - [ ] Change detection wired to real data (only re-analyze movers and new news)
+- [x] Database changes run by themselves after a merge (Supabase's GitHub integration, free): a check-and-mark script for the five files pasted by hand, and a CI check that finished files never change
+- [ ] **You:** run that script, require the CI and package checks on `main`, then connect GitHub in Supabase (`docs/ARCHITECTURE.md`, "Database changes")
 - [x] Move check-up signals computed in the pipeline (`signals.py`): volume vs 20-day average, 200-day trend, RSI, whole-market move
 - [ ] AI writes each summary in all site languages (en, ko) in the same batch call, stored per language
 - [ ] Batches of ~20 tickers processed in the cron job, each with retries; failed batches logged and alerted, never block the rest
@@ -43,7 +45,8 @@ investment advice in most countries).
   - [ ] Split/dividend-adjusted prices; cross-check the close against a second source, hold the run on >0.5% disagreement
   - [ ] Sector ETF and index moves per day, so "market-wide" vs "this stock only" is measured, not guessed
   - [ ] Earnings calendar (Finnhub) so earnings days are labeled as such
-  - [ ] Fundamentals (P/E, 5-year P/E average, revenue growth, margin, debt/equity) for value check and company health; FMP free tier
+  - [x] Company health (revenue growth, operating margin, debt to equity) from the SEC's free data (`sources/sec_facts.py`), shown with its report date
+  - [ ] P/E and 5-year P/E average for the value check; needs licensed prices
   - [ ] Short interest from FINRA (twice-monthly), shown with its "as of" date
   - [ ] News relevance filter and dedupe (ticker must be the subject, not a mention); keep source + URL + time per headline
   - [ ] AI at temperature 0, cites headline IDs; a second rule check rejects drivers that contradict the numbers (e.g. "on heavy volume" when volume < 1x)
@@ -55,8 +58,6 @@ investment advice in most countries).
   - [x] SEC filings as free, official evidence (`sources/sec.py`)
   - [x] Both run on the schedule (`update-data.yml`, `accuracy.yml`), and the AI writer gets filings together with the news
 - [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
-- [x] Database changes run by themselves after a merge (Supabase's GitHub integration, free): a check-and-mark script for the five files pasted by hand, and a CI check that finished files never change
-- [ ] **You:** run that script, require the CI and package checks on `main`, then connect GitHub in Supabase (`docs/ARCHITECTURE.md`, "Database changes")
 - [ ] **You:** create Supabase, FRED, Google AI Studio, Groq and Twelve Data (free plan) accounts and add keys to GitHub Secrets
 
 ## Phase 3: Web UI
@@ -80,7 +81,7 @@ investment advice in most countries).
 - [x] Ticker search (header box on desktop, `/search` on mobile)
 - [x] Design pass from `docs/DESIGN_BRIEF.md`: one icon set (lucide), simpler home, loading/error/stale states, logo, AA contrast, bigger chart markers
 - [x] **My index**: build your own mini S&P 500 (equal weight), compare with the S&P 500, monthly-buying (DCA) simulator; free up to 5 stocks, saved on the device until sign-in
-- [x] Value check (price vs its own history and P/E) and company health (growth, margin, debt) on the stock page, sample fundamentals for now
+- [x] Value check (price vs its own history and P/E) and company health (growth, margin, debt) on the stock page; company health uses real SEC reports, the value check waits for prices
 - [x] "Calm weather report" redesign (light-first palette, Noto Sans KR + Space Grotesk, self-hosted): market weather hero, 3 home indices (S&P 500, Nasdaq, USD/KRW), movers with long-term weather and sources instead of sparklines, ticker tape removed
 - [x] Big moves page (`/big-moves`): what happened, distance from the peak, past S&P 500 drops and recovery times, questions to ask, your own reasons; on big days the home page shows a banner instead of a separate tab
 - [x] Big picture archive (`/big-picture`): this week day by day, last week, month by month, year by year (sample data except past yearly returns)
@@ -100,7 +101,7 @@ investment advice in most countries).
 - [x] Privacy page (`/privacy`)
 - [ ] **You:** create the Supabase project and turn accounts on (`docs/ACCOUNTS.md`)
 - [x] "Ant playground" (`/play`): two just-for-fun quizzes, "How ant are you?" (12 habits → ant percentage, whale to pure ant) and "What kind of investor are you?" (12 questions → one of 16 ant characters with strengths and weaknesses); one question per screen on phones, share button, answers saved on the device
-- [x] "Today's why?" (`/play/why`): one real, sourced price move a day, four reasons, three tries with clues, and a spoiler-free share text; starts with 20 checked events
+- [x] "Today's why?" (`/play/why`): one real, sourced price move a day, four reasons, three tries with clues, and a spoiler-free share text; 60 checked events so far, enough until late February 2027
 - [ ] Fresh "Today's why?" questions drafted from the day's biggest real move (needs the Phase 2 news fetchers; each one checked against its source before it is shown)
 - [x] "Ant match" (`/play/match`): compare your ant type and ant percentage with a friend's through a link, no account needed
 - [ ] Side panel: Ant Mood Meter, macro, economic calendar
@@ -130,8 +131,10 @@ investment advice in most countries).
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
-- 2026-12-29: New database files run by themselves after a merge (Dongmin asked if every SQL change must be run by hand). Supabase's own GitHub connection was chosen over a GitHub Actions job because it needs no database password or access token in GitHub. Found on the way: the "Protect Main" rule only stops deleting and force-pushing, so requiring the CI checks is still to do.
+- 2026-12-29: Company health now comes from the SEC's free, official data instead of FMP, whose licence does not allow public display (Dongmin asked for more roadmap work that needs no new accounts). It needs no prices, so it is on the launch version. Profit is operating profit, because net profit swings with gains on investments. The value check became its own piece, because P/E needs a price.
+- 2026-12-29: Economic numbers no longer come from FRED. Its full terms forbid saving its numbers in a database, also government-made ones. The numbers job is off until it reads from the agencies themselves, so the first real run can test everything else.
 - 2026-12-29: Added package safety (Dongmin asked for high security against fake packages aimed at AI tools): exact versions with fingerprints everywhere, no code runs during installs, a 7-day wait for new versions, an approved list, and a daily check against known malware. The jobs that hold our secret keys used to install whatever Python version was newest that day; now they install only checked versions.
+- 2026-12-29: New database files run by themselves after a merge (Dongmin asked if every SQL change must be run by hand). Supabase's own GitHub connection was chosen over a GitHub Actions job because it needs no database password or access token in GitHub. Found on the way: the "Protect Main" rule only stops deleting and force-pushing, so requiring the CI checks is still to do.
 - 2026-12-28: Made the app easier for beginners (Dongmin asked for more that can be done without new accounts). Our own review found that Easy only changed one list and still showed the 200-day average, P/E and RSI, and that the phone home page was about 7 screens long. Reasons for today's moves now come right after the market on the home page.
 - 2026-12-28: Launch check of the whole app, asked for by Dongmin. Added the Terms draft, with the planned disclaimer page folded into it, and fixed what the check found: prices could be read straight from the database, a removed friend could return, and sign-in history outlived a deleted account.
 - 2026-12-28: Launch free, without stock prices (Dongmin's decision). Showing prices, or anything calculated from them, costs from $149 a month, and there are no paying readers yet. One switch hides them, and the pages lead with news, filings and the economy instead. The paid plan is kept in Phase 4 for later. The won-dollar rate now comes from the Fed, which is free to show.

@@ -11,6 +11,7 @@ import { BasisBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { AddToIndexButton } from "../stock/AddToIndexButton";
 import { FilingsCard } from "../stock/FilingsCard";
+import { HealthCard } from "../stock/HealthCard";
 import { StockTopBar } from "../stock/StockTopBar";
 import { ReportButton } from "../stock/ReportButton";
 import { Card, SectionTitle, Swap } from "../ui";
@@ -31,7 +32,7 @@ export async function stockNewsMetadata(ticker: string): Promise<Metadata> {
   };
 }
 
-/** The stock page of a site without prices: news in plain words, headlines and filings. */
+/** The stock page of a site without prices: news in plain words, headlines, company health and filings. */
 export async function StockNewsPage({ ticker }: { ticker: string }) {
   const { locale, dict } = await getI18n();
   const s = await getStockNews(ticker, locale);
@@ -88,6 +89,8 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
         <p className="text-xs text-faint">{t.notAdvice}</p>
         {today && <ReportButton ticker={s.ticker} day={today.time} locale={locale} labels={dict.trust.report} open={!IS_SAMPLE} />}
       </Card>
+
+      <HealthCard h={s.health} dict={dict} intl={intl} level="h2" />
 
       <FilingsCard filings={s.filings} dict={dict} intl={intl} />
 

@@ -42,11 +42,11 @@ from .signals import (
     big_picture,
     change_pct,
     diagnose,
+    health,
     market_pieces,
     volume_ratio,
 )
-from .sources import Article, Bar, Economy, Filings, News, Prices, SourceError
-from .sources.fred import Fred
+from .sources import Article, Bar, Economy, Filings, News, Prices, Reports, SourceError
 from .sources.gdelt import Gdelt
 from .sources.sec import Sec, filing_headlines
 from .sources.twelve_data import FREE_CALLS_PER_MINUTE, TwelveData
@@ -70,12 +70,15 @@ class Sources:
     prices: Prices | None
     """None = no price licence: only what is free to show, which is the news, company filings and
     economic numbers. Nothing then says how or why a price moved."""
-    economy: Economy
     news: News
     ai: Sequence[LLM] | None
     """None = no AI keys yet: everything else still works."""
+    economy: Economy | None = None
+    """None = no source whose terms let us save its numbers."""
     filings: Filings | None = None
     """None = no contact address for the SEC yet."""
+    reports: Reports | None = None
+    """The numbers in those filings. None for the same reason."""
 
 
 @dataclass
@@ -174,6 +177,22 @@ class _Run:
                 self.filed[s.ticker] = found
         self.outcomes["filings"] = Outcome.of([s.ticker for s in STOCKS], failed)
 
+    def health(self) -> None:
+        """How the company itself is doing, from its newest report. Every run, like the filings."""
+        if self.sources.reports is None:
+            self.outcomes["health"] = Outcome("off")
+            return
+        failed: list[str] = []
+        for s in STOCKS:
+            try:
+                report = self.sources.reports.report(s.ticker, s.cik, self.day)
+                value = {**report.model_dump(), **health(report)}
+                publish(self.store, "stockHealth", value, item=s.ticker)
+            except PROBLEMS as e:
+                log.error("Company health: %s", e)
+                failed.append(s.ticker)
+        self.outcomes["health"] = Outcome.of([s.ticker for s in STOCKS], failed)
+
     def save_headlines(self, todo: Sequence[Stock], *, market: bool) -> None:
         """The day's headlines with their links. News that could not be read changes nothing."""
         if self.articles is None:
@@ -185,11 +204,16 @@ class _Run:
                 for h in self.headlines(stock, for_move=False) or []
             ]
             key, item = ("stockHeadlines", stock.ticker) if stock else ("marketHeadlines", "")
+            first = items[0]["title"] if items else "none"
+            log.info("Headlines %s: %d, first: %s", item or MARKET_NEWS, len(items), first)
             rows.append(make_row(key, {"day": self.day, "items": items}, item=item))
         self.store.save(rows)
 
     def numbers(self) -> None:
         """Economic numbers, every run."""
+        if self.sources.economy is None:
+            self.outcomes["numbers"] = Outcome("off")
+            return
         numbers, notes, failed = fetch_numbers(self.sources.economy, self.now)
         # A number that failed keeps its last good value.
         old = {n["key"]: n for n in self.store.get("numbers", "", "all") or []}
@@ -419,6 +443,11 @@ def run(
     except Exception:
         log.exception("The filings job stopped")
         r.outcomes["filings"] = Outcome("failed", [s.ticker for s in STOCKS])
+    try:
+        r.health()
+    except Exception:
+        log.exception("The company health job stopped")
+        r.outcomes["health"] = Outcome("failed", [s.ticker for s in STOCKS])
     if sources.prices is None:
         r.outcomes["market"] = r.outcomes["prices"] = Outcome("off")
         if fresh or again:
@@ -445,13 +474,16 @@ def sources_from_env() -> Sources:
     per_minute = int(os.environ.get("TWELVE_DATA_CALLS_PER_MINUTE") or FREE_CALLS_PER_MINUTE)
     price_key = os.environ.get("TWELVE_DATA_API_KEY")
     agent = os.environ.get("SEC_USER_AGENT", "")
+    sec = Sec(agent) if "@" in agent else None
     has_ai = os.environ.get("GEMINI_API_KEY") and os.environ.get("GROQ_API_KEY")
     return Sources(
         prices=TwelveData(price_key, per_minute) if price_key else None,
-        economy=Fred(os.environ["FRED_API_KEY"]),
+        # Not FRED: its terms forbid saving its numbers in a database.
+        economy=None,
         news=Gdelt(NEWS_SITES),
         ai=providers_from_env() if has_ai else None,
-        filings=Sec(agent) if "@" in agent else None,
+        filings=sec,
+        reports=sec,
     )
 
 
@@ -463,18 +495,19 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs URLs, which can hold keys
 
-    missing = [
-        name
-        for name in ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "FRED_API_KEY")
-        if not os.environ.get(name)
-    ]
+    missing = [name for name in ("SUPABASE_URL", "SUPABASE_SECRET_KEY") if not os.environ.get(name)]
     if missing:
         log.error("Missing keys: %s. Add them to the repo's GitHub Secrets.", ", ".join(missing))
         return 1
     store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
+    if problem := store.problem():
+        log.error(problem)
+        return 1
     allow = [t.strip().upper() for t in args.allow.split(",") if t.strip()]
     status = run(store, sources_from_env(), datetime.now(UTC), everything=args.all, allow=allow)
 
+    for j in status["jobs"]:
+        log.info("Job %s: %s", j["key"], j["state"])
     bad = [j for j in status["jobs"] if j["state"] in ("partial", "failed")]
     for j in bad:
         log.error("%s: %s (%s)", j["key"], j["state"], ", ".join(j["failed"]))

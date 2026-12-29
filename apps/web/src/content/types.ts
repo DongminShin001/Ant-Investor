@@ -1,6 +1,6 @@
 // The shape of every piece of content that changes over time. Each key has one row in
 // map.json saying where it shows, who makes it and how often.
-import type { BigPicture, Check, HealthCheck, MoveKind, MoveScope, Trend, ValueCheck } from "@/lib/analysis";
+import type { BigPicture, Check, CompanyReport, HealthCheck, MoveKind, MoveScope, Trend, ValueCheck } from "@/lib/analysis";
 import type { CalendarKey, NumberCategory, NumberKey } from "@/lib/numbers";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { Basis, Candle } from "@/lib/types";
@@ -109,7 +109,7 @@ export interface DayText {
 
 /** How one update job is doing. Written by the pipeline after every run. */
 export interface JobStatus {
-  key: "prices" | "market" | "numbers" | "news" | "filings" | "why";
+  key: "prices" | "market" | "numbers" | "news" | "filings" | "health" | "why";
   /** off = not switched on yet. Lateness is not stored: the page compares `dueBy` with the clock. */
   state: "ok" | "partial" | "failed" | "off";
   lastTry: string;
@@ -139,7 +139,9 @@ export interface Content {
   /** Newest first; [0] is the latest trading day. */
   stockMoveType: ByTicker<StockMoveType[]>;
   stockWeather: ByTicker<BigPicture>;
-  stockHealth: ByTicker<{ valueCheck: ValueCheck; health: HealthCheck }>;
+  /** From the company's own reports, so it needs no prices. */
+  stockHealth: ByTicker<CompanyReport & HealthCheck>;
+  stockValue: ByTicker<ValueCheck>;
 
   /** Newest first. */
   stockFilings: ByTicker<Filing[]>;

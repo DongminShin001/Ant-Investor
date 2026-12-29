@@ -5,13 +5,13 @@ import { getContent, getPiece } from "./index";
 
 /** One card per stock, for lists. Stocks without a price or signals yet are left out. */
 export async function getStockCards(dict: Dictionary, only?: string) {
-  const [tickers, prices, why, moveType, weather, health] = await Promise.all([
+  const [tickers, prices, why, moveType, weather, valueCheck] = await Promise.all([
     getContent("tickers"),
     getPiece("stockPrices", only),
     getContent("stockWhy", only),
     getContent("stockMoveType", only),
     getContent("stockWeather", only),
-    getContent("stockHealth", only),
+    getContent("stockValue", only),
   ]);
   return (tickers ?? []).flatMap(({ ticker, name, sector }) => {
     const price = prices?.value[ticker];
@@ -32,7 +32,7 @@ export async function getStockCards(dict: Dictionary, only?: string) {
         /** Where today's reason comes from, or null while there is no explanation yet. */
         basis: today?.basis ?? null,
         trend: big.trend,
-        value: health?.[ticker]?.valueCheck.level ?? null,
+        value: valueCheck?.[ticker]?.level ?? null,
         updatedAt: prices.updatedAt,
       },
     ];
@@ -44,12 +44,13 @@ export type CardData = Awaited<ReturnType<typeof getStockCards>>[number];
 /** Everything the stock page shows, or undefined for a ticker we don't cover (yet). */
 export async function getStock(tickerInUrl: string, dict: Dictionary) {
   const ticker = tickerInUrl.toUpperCase();
-  const [[card], history, why, moveType, weather, health, filings, corrections] = await Promise.all([
+  const [[card], history, why, moveType, weather, valueCheck, health, filings, corrections] = await Promise.all([
     getStockCards(dict, ticker),
     getContent("stockHistory", ticker),
     getContent("stockWhy", ticker),
     getContent("stockMoveType", ticker),
     getContent("stockWeather", ticker),
+    getContent("stockValue", ticker),
     getContent("stockHealth", ticker),
     getContent("stockFilings", ticker),
     getContent("corrections"),
@@ -71,6 +72,7 @@ export async function getStock(tickerInUrl: string, dict: Dictionary) {
     events,
     today,
     big,
+    valueCheck: valueCheck?.[ticker] ?? null,
     health: health?.[ticker] ?? null,
     filings: filings?.[ticker] ?? null,
     /** Replaced explanations by day. */
