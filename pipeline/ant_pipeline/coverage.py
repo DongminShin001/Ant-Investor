@@ -26,7 +26,13 @@ STOCKS: tuple[Stock, ...] = (
     Stock("NVDA", "NVIDIA", "semis", 1045810, r"Nvidia|NVIDIA|NVDA"),
     Stock("AAPL", "Apple", "consumerTech", 320193, r"Apple|AAPL|iPhone"),
     Stock("MSFT", "Microsoft", "software", 789019, r"Microsoft|MSFT"),
-    Stock("AMZN", "Amazon", "ecommerce", 1018724, r"Amazon(?! (?:rain|river|basin))|AMZN"),
+    Stock(
+        "AMZN",
+        "Amazon",
+        "ecommerce",
+        1018724,
+        r"(?<!Brazil['’]s )(?<!in the )Amazon(?! (?:rain|river|basin|in Brazil|tribe))|AMZN",
+    ),
     Stock(
         "GOOGL",
         "Alphabet",
@@ -94,9 +100,23 @@ NEWS_SITES: dict[str, str] = {
     "techcrunch.com": "TechCrunch",
     "theverge.com": "The Verge",
     "arstechnica.com": "Ars Technica",
+    "bbc.com": "BBC",
+    "bbc.co.uk": "BBC",
+    "foxbusiness.com": "Fox Business",
+    "latimes.com": "Los Angeles Times",
+    "aljazeera.com": "Al Jazeera",
+    "channelnewsasia.com": "CNA",
+    "morningstar.com": "Morningstar",
+    "rttnews.com": "RTTNews",
+    "investinglive.com": "investingLive",
+    "siliconangle.com": "SiliconANGLE",
+    "digitimes.com": "DIGITIMES",
     # Press releases: what companies themselves announce.
     "prnewswire.com": "PR Newswire",
     "globenewswire.com": "GlobeNewswire",
     "businesswire.com": "Business Wire",
 }
 """Only headlines from these sites can be cited as a reason."""
+
+PRESS_RELEASES = frozenset({"PR Newswire", "GlobeNewswire", "Business Wire"})
+"""Anyone can pay to publish here, so a release counts only as news about its own sender."""

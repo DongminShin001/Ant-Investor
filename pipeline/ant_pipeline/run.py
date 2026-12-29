@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any
 
+from .company_news import company_news
 from .content_models import Filing, JobKey, clean
 from .coverage import (
     FUNDS,
@@ -149,8 +150,9 @@ class _Run:
 
         if for_move:
             return choose(self.articles, stock.is_subject_of if stock else moves_market)
-        subject = stock.is_subject_of if stock else is_us_economy
-        return choose(self.articles, subject, news_score, 1)
+        if stock:
+            return company_news(self.articles, stock)
+        return choose(self.articles, is_us_economy, news_score, 1)
 
     def evidence(self, stock: Stock, *, for_move: bool = True) -> tuple[list[Headline], bool]:
         """News and official filings that may explain the move, and whether that is everything:
