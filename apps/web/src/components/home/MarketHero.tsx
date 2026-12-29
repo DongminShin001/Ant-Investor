@@ -9,7 +9,8 @@ import { fmtNum, fmtSignedPct } from "@/lib/format";
 import { HOME_INDEX_KEYS } from "@/lib/numbers";
 import { Change } from "../Change";
 import { DataAge, NotReady } from "../ContentStatus";
-import { Card, StepScale, Swap, WeatherGlyph } from "../ui";
+import { MoodMeter } from "../MoodMeter";
+import { Card, Swap, WeatherGlyph } from "../ui";
 
 /** Shown at the top of the home page only on big-move days. */
 export function StormBanner({ storm, locale, intl, dict }: { storm: Content["bigMove"]; locale: string; intl: string; dict: Dictionary }) {
@@ -48,7 +49,7 @@ export async function MarketHero({
   dict: Dictionary;
 }) {
   const h = dict.home2;
-  const [weather, sentence, score] = await Promise.all([getPiece("marketWeather"), getContent("marketSentence"), getContent("moodScore")]);
+  const [weather, sentence, mood] = await Promise.all([getPiece("marketWeather"), getContent("marketSentence"), getContent("mood")]);
   if (!weather)
     return (
       <Card className="p-6 sm:p-10">
@@ -59,8 +60,6 @@ export async function MarketHero({
   const dateIso = weather.updatedAt;
   const trendLong = { up: dict.weather.upLong, side: dict.weather.sideLong, down: dict.weather.downLong }[trend];
   const date = new Date(`${weather.value.date}T00:00:00Z`).toLocaleDateString(intl, { month: "long", day: "numeric", timeZone: "UTC" });
-  const steps = dict.mood.steps;
-  const active = score === null ? 0 : Math.min(steps.length - 1, Math.floor(score / (100 / steps.length)));
 
   return (
     <Card className="flex flex-wrap">
@@ -93,20 +92,7 @@ export async function MarketHero({
           <h2 className="text-base font-bold">{dict.mood.title}</h2>
           {IS_SAMPLE && <span className="text-xs text-faint">{dict.common.sample}</span>}
         </div>
-        {score === null ? (
-          <NotReady dict={dict} />
-        ) : (
-          <>
-            <div className="flex items-baseline gap-3">
-              <span className="num text-5xl font-bold leading-none easy:hidden sm:text-7xl">{score}</span>
-              <span className="text-xl font-bold easy:text-2xl sm:text-2xl easy:sm:text-4xl">{steps[active]}</span>
-            </div>
-            <StepScale steps={steps} active={active} marker={score} label={`${score}/100 ${steps[active]}`} />
-          </>
-        )}
-        <p className="text-sm leading-relaxed text-faint">
-          <Swap easy={dict.mood.easyAbout} adv={dict.mood.about} />
-        </p>
+        {mood ? <MoodMeter mood={mood} intl={intl} dict={dict} /> : <NotReady dict={dict} />}
       </div>
     </Card>
   );

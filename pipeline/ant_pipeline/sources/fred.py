@@ -1,4 +1,8 @@
-"""US economic numbers: https://fred.stlouisfed.org/docs/api/fred/
+"""NOT USED. FRED's terms (https://fred.stlouisfed.org/legal/terms/, prohibitions j and p) forbid
+storing its content, putting it in a database and commercial use without written consent.
+`official.py` asks the agencies that make the numbers instead.
+
+US economic numbers: https://fred.stlouisfed.org/docs/api/fred/
 
 Only series made by the US government or the Fed. Others on FRED (S&P 500, VIX, consumer
 sentiment) belong to companies or universities and need their permission to be shown.

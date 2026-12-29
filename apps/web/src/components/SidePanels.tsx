@@ -1,12 +1,15 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getContent } from "@/content";
+import { IS_SAMPLE } from "@/content/mode";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { NotReady } from "./ContentStatus";
+import { MoodMeter } from "./MoodMeter";
 import { KeyNumbersHome } from "./numbers/KeyNumbersHome";
-import { LocalDay, LocalTime } from "./LocalTime";
+import { DueTime, LocalDay } from "./LocalTime";
 import { Panel } from "./Panel";
-import { Chip, MoreLink } from "./ui";
+import { moodStep } from "@/lib/mood";
+import { Chip, MoreLink, Swap } from "./ui";
 
 /** Pinned "big numbers to know" (up to 4, chosen on /numbers). */
 export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string }) {
@@ -27,7 +30,18 @@ export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: s
 
 const IMPACT_TONE = { high: "alert", medium: "soft", low: "neutral" } as const;
 
-/** This week's releases, in the reader's time zone, each linking to its result page. */
+/** How calm the markets are. The closed phone version already says it in the title. */
+export async function MoodPanel({ dict, intl }: { dict: Dictionary; intl: string }) {
+  const mood = await getContent("mood");
+  const { title, steps } = dict.mood;
+  return (
+    <Panel title={mood ? `${title}: ${steps[moodStep(mood.score)]}` : title}>
+      {mood ? <MoodMeter mood={mood} intl={intl} dict={dict} compact /> : <NotReady dict={dict} />}
+    </Panel>
+  );
+}
+
+/** The next date of each big report, in the reader's time zone, linking to its last result. */
 export async function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; intl: string; locale: string }) {
   const events = await getContent("calendar");
   return (
@@ -38,16 +52,18 @@ export async function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; 
           <li key={e.key}>
             <Link href={`/${locale}/calendar/${e.key}`} className="flex items-center gap-3.5 rounded-2xl py-2 hover:bg-panel-2/60">
               <span
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
+                className={`flex h-12 w-12 shrink-0 items-center flex-col justify-center rounded-xl text-sm font-bold leading-tight ${
                   e.impact === "high" ? "bg-ink text-on-ink" : "bg-panel-2"
                 }`}
               >
-                <LocalDay iso={e.date} intl={intl} />
+                <LocalDay iso={e.next} intl={intl} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-medium">{dict.labels.calendar[e.key].name}</span>
+                <span className="block text-[15px] font-medium">
+                  <Swap easy={dict.labels.calendar[e.key].easy} adv={dict.labels.calendar[e.key].name} />
+                </span>
                 <span className="block text-xs text-faint">
-                  <LocalTime iso={e.date} intl={intl} nyLabel={dict.time.ny} withDay={false} />
+                  <DueTime iso={e.next} intl={intl} nyLabel={dict.time.ny} due={IS_SAMPLE ? undefined : dict.calendar.due} />
                 </span>
               </span>
               <Chip tone={IMPACT_TONE[e.impact]}>{dict.calendar.impact[e.impact]}</Chip>

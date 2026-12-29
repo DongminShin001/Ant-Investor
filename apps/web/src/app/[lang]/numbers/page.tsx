@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { NotReady } from "@/components/ContentStatus";
 import { NumbersTable } from "@/components/numbers/NumbersTable";
 import { Page, PageTitle } from "@/components/ui";
-import { getContent } from "@/content";
+import { getContent, getPiece } from "@/content";
 import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
-import { LOCALE_META } from "@/i18n/config";
+import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { Change } from "@/components/Change";
 import { fmtNum } from "@/lib/format";
@@ -18,7 +18,7 @@ export default async function NumbersPage() {
   const { locale, dict } = await getI18n();
   const intl = LOCALE_META[locale].intl;
   const n = dict.numbers;
-  const [indices, numbers, notes] = await Promise.all([getContent("indices"), getContent("numbers"), getContent("numberNotes")]);
+  const [indices, numbers, notes] = await Promise.all([getContent("indices"), getPiece("numbers"), getContent("numberNotes")]);
   return (
     <Page>
       <PageTitle title={n.title} intro={n.intro} />
@@ -43,7 +43,7 @@ export default async function NumbersPage() {
         <NotReady dict={dict} />
       ) : (
         <NumbersTable
-          numbers={numbers}
+          numbers={numbers.value}
           locale={locale}
           intl={intl}
           labels={{
@@ -61,7 +61,7 @@ export default async function NumbersPage() {
         />
       )}
       <p className="text-xs text-faint">
-        {IS_SAMPLE && `${dict.common.sample} · `}
+        {IS_SAMPLE ? `${dict.common.sample} · ` : numbers && `${fmt(dict.events.retrieved, { date: new Date(numbers.updatedAt).toLocaleDateString(intl, { month: "long", day: "numeric", timeZone: "America/New_York" }) })} `}
         {dict.time.note}
       </p>
     </Page>

@@ -11,9 +11,10 @@ import pytest
 
 from ant_pipeline.coverage import NEWS_SITES, STOCKS, is_us_economy
 from ant_pipeline.headlines import choose, news_score
-from ant_pipeline.sources import Article, SourceError
-from ant_pipeline.sources.fred import Fred
+from ant_pipeline.numbers import yearly_change
+from ant_pipeline.sources import Article, RateRange, SourceError, StressDay
 from ant_pipeline.sources.gdelt import Gdelt, tidy
+from ant_pipeline.sources.official import Official
 from ant_pipeline.sources.twelve_data import TwelveData
 
 
@@ -78,24 +79,97 @@ def test_twelve_data_bad_answers(answer: Any) -> None:
     assert "secret" not in str(e.value)
 
 
-def test_fred_skips_empty_days_and_hides_the_key() -> None:
-    observations = [
-        {"date": "2026-12-23", "value": "4.10"},
-        {"date": "2026-12-24", "value": "4.12"},
-        {"date": "2026-12-25", "value": "."},
+def bls(value: str = "324.122", status: str = "REQUEST_SUCCEEDED") -> dict[str, Any]:
+    data = [
+        {"year": "2025", "period": "M13", "value": "1"},
+        {"year": "2025", "period": "M11", "value": value},
+        {"year": "2025", "period": "M10", "value": "-"},  # the government was closed
+        {"year": "2025", "period": "M09", "value": "324.8"},
     ]
-    f = Fake({"observations": observations}, *[httpx.Response(500)] * 3)
-    fred = Fred("secret", f.client, f.waits.append)
-    assert fred.series("DGS10", date(2026, 1, 1))[-1] == (date(2026, 12, 24), 4.12)
-    with pytest.raises(SourceError) as e:
-        fred.series("DGS10", date(2026, 1, 1))
-    assert "secret" not in str(e.value)
+    return {
+        "status": status,
+        "message": ["key secret"],
+        "Results": {"series": [{"seriesID": "A", "data": data}]},
+    }
 
 
-def test_fred_next_release() -> None:
-    days = [{"release_id": 10, "date": d} for d in ("2027-02-10", "2027-01-13", "2026-12-10")]
-    f = Fake({"release_dates": days})
-    assert Fred("k", f.client).next_release(10, date(2026, 12, 28)) == date(2027, 1, 13)
+def official(*answers: Any, key: str | None = None) -> tuple[Official, Fake]:
+    f = Fake(*answers)
+    return Official(key, f.client, f.waits.append), f
+
+
+def text(body: str) -> httpx.Response:
+    return httpx.Response(200, text=body)
+
+
+def test_bls_skips_months_that_were_never_published_and_hides_the_key() -> None:
+    source, f = official(bls(), bls(), bls(status="REQUEST_NOT_PROCESSED"), bls("x"), key="secret")
+    assert source.monthly(["A"], 2024, 2026) == {
+        "A": [(date(2025, 9, 1), 324.8), (date(2025, 11, 1), 324.122)]
+    }
+    assert json.loads(f.asked[0].content)["seriesid"] == ["A"]
+    with pytest.raises(SourceError, match="missing"):
+        source.monthly(["A", "B"], 2024, 2026)
+    for _ in range(2):
+        with pytest.raises(SourceError) as e:
+            source.monthly(["A"], 2024, 2026)
+        assert "secret" not in str(e.value)
+
+
+def test_fed_range() -> None:
+    day = {"effectiveDate": "2026-12-24", "targetRateFrom": 3.5, "targetRateTo": 3.75}
+    source, _ = official(
+        {"refRates": [day, {**day, "effectiveDate": "2026-12-23"}]}, {"refRates": []}
+    )
+    start, end = date(2026, 1, 1), date(2026, 12, 28)
+    assert source.fed_range(start, end)[-1] == RateRange(date(2026, 12, 24), 3.5, 3.75)
+    with pytest.raises(SourceError):
+        source.fed_range(start, end)
+
+
+def test_ten_year_looks_back_a_year_in_early_january() -> None:
+    new = 'Date,"3 Mo","10 Yr"\n01/04/2027,3.6,4.15\n'
+    old = 'Date,"3 Mo","10 Yr"\n12/31/2026,3.6,4.12\n12/30/2026,3.6,4.10\n'
+    source, f = official(text(new), text(old), text("<html>"), text("<html>"))
+    assert source.ten_year(date(2027, 1, 5))[-2:] == [
+        (date(2026, 12, 31), 4.12),
+        (date(2027, 1, 4), 4.15),
+    ]
+    assert "/2026/" in str(f.asked[1].url)
+    with pytest.raises(SourceError):
+        source.ten_year(date(2027, 1, 5))
+
+
+def test_won_per_dollar_skips_holidays() -> None:
+    def row(day: str, rate: str) -> str:
+        return f'<tr><th id="r1">{day}</th>\n<td headers="a r1">  {rate}</td></tr>'
+
+    page = row("23-DEC-26", "1455.4000") + row("24-DEC-26", "1456.1") + row("25-DEC-26", "ND")
+    source, _ = official(text(page), text("moved"))
+    assert source.won_per_dollar() == [(date(2026, 12, 23), 1455.4), (date(2026, 12, 24), 1456.1)]
+    with pytest.raises(SourceError):
+        source.won_per_dollar()
+
+
+def test_stress() -> None:
+    head = (
+        "Date,OFR FSI,Credit,Equity valuation,Safe assets,Funding,Volatility,"
+        "United States,Other advanced economies,Emerging markets\n"
+    )
+    row = "2026-12-24,-1.5,-0.5,-0.4,-0.1,-0.2,-0.3,-1,-0.3,-0.2\n"
+    source, _ = official(text(head + row), text(head + row + row), text("<html>"))
+    parts = {"credit": -0.5, "stocks": -0.4, "safeAssets": -0.1, "funding": -0.2, "swings": -0.3}
+    assert source.stress() == [StressDay(date(2026, 12, 24), -1.5, parts)]
+    for _ in range(2):
+        with pytest.raises(SourceError):
+            source.stress()
+
+
+def test_a_month_that_was_never_published_is_not_compared() -> None:
+    levels = [(date(2025, 9, 1), 100.0), (date(2025, 11, 1), 101.0), (date(2026, 9, 1), 102.7)]
+    levels += [(date(2026, 10, 1), 103.0), (date(2026, 11, 1), 103.8)]
+    assert yearly_change(levels, date(2026, 11, 1)) == 2.8
+    assert yearly_change(levels, date(2026, 10, 1)) is None
 
 
 START, END = datetime(2026, 12, 24, 21, tzinfo=UTC), datetime(2026, 12, 28, 21, tzinfo=UTC)

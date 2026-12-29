@@ -1,0 +1,37 @@
+# Asks the official sources (BLS, Fed, Treasury, OFR) for real when the code that reads them
+# changes. Uses no secrets and saves nothing. Not part of the required checks: an agency's site
+# can be down without anything being wrong here.
+name: Check official sources
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/check-sources.yml
+      - pipeline/ant_pipeline/check_sources.py
+      - pipeline/ant_pipeline/mood.py
+      - pipeline/ant_pipeline/numbers.py
+      - pipeline/ant_pipeline/release_calendar.py
+      - pipeline/ant_pipeline/sources/official.py
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run --no-sync python -m ant_pipeline.check_sources

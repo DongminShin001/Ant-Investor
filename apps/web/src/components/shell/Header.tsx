@@ -111,8 +111,8 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               {dict.footer.news}
             </a>
             {" · "}
-            <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
-              {dict.footer.fred}
+            <a href="https://www.newyorkfed.org/privacy/termsofuse" className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+              {dict.footer.official}
             </a>
           </p>
         )}

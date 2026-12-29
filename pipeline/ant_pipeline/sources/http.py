@@ -1,4 +1,4 @@
-"""One polite GET for every provider: waits between calls and retries what may pass."""
+"""One polite request for every provider: waits between calls and retries what may pass."""
 
 from __future__ import annotations
 
@@ -34,6 +34,19 @@ class Getter:
         self, url: str, params: Mapping[str, str], headers: Mapping[str, str] | None = None
     ) -> Any:
         """The parsed answer. Errors name the provider and status only: URLs can hold keys."""
+        return self._ask("GET", url, _json, params=params, headers=headers)
+
+    def post_json(self, url: str, body: Mapping[str, Any]) -> Any:
+        """Like `json`, for providers that take their question in the body."""
+        return self._ask("POST", url, _json, json=body)
+
+    def text(self, url: str, params: Mapping[str, str] | None = None) -> str:
+        """The answer as text, for files and pages."""
+        return self._ask("GET", url, lambda res: res.text, params=params)
+
+    def _ask[T](
+        self, method: str, url: str, read: Callable[[httpx.Response], T], **request: Any
+    ) -> T:
         problem = ""
         for attempt in range(TRIES):
             if attempt:
@@ -42,7 +55,7 @@ class Getter:
                 self._sleep(self._gap)
             self._used = True
             try:
-                res = self._client.get(url, params=params, headers=headers)
+                res = self._client.request(method, url, **request)
             except httpx.HTTPError as e:
                 problem = type(e).__name__
                 continue
@@ -52,7 +65,7 @@ class Getter:
             if res.is_error:
                 raise SourceError(f"{self._name}: HTTP {res.status_code}")
             try:
-                data = res.json()
+                data = read(res)
             except ValueError:
                 problem = "the answer was not JSON"
                 continue
@@ -62,3 +75,7 @@ class Getter:
                 continue
             return data
         raise SourceError(f"{self._name}: {problem} ({TRIES} tries)")
+
+
+def _json(res: httpx.Response) -> Any:
+    return res.json()

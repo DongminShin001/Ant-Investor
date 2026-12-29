@@ -30,8 +30,26 @@ export function LocalTime({ iso, intl, nyLabel, withDay = true }: { iso: string;
   );
 }
 
-/** Weekday (in the reader's zone) for the calendar's day badge. */
+/** Month and day (in the reader's zone) for the calendar's day badge. */
 export function LocalDay({ iso, intl }: { iso: string; intl: string }) {
   const zone = useZone() ?? NY;
-  return <>{new Date(iso).toLocaleDateString(intl, { weekday: "short", timeZone: zone })}</>;
+  const d = new Date(iso);
+  return (
+    <>
+      <span className="text-[11px] font-medium">{d.toLocaleDateString(intl, { month: "short", timeZone: zone })}</span>
+      <span>{d.toLocaleDateString(intl, { day: "numeric", timeZone: zone })}</span>
+    </>
+  );
+}
+
+const everyMinute = (tick: () => void) => {
+  const id = setInterval(tick, 60_000);
+  return () => clearInterval(id);
+};
+
+/** When a report comes out. Once that time has passed it says so, until our next update.
+ * Sample dates are always past, so they come without `due`. */
+export function DueTime({ due, ...time }: { iso: string; intl: string; nyLabel: string; due?: string }) {
+  const passed = useSyncExternalStore(everyMinute, () => Date.now() >= Date.parse(time.iso), () => false);
+  return due && passed ? <span className="font-bold text-accent">{due}</span> : <LocalTime {...time} />;
 }

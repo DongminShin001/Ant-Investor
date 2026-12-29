@@ -92,7 +92,7 @@ def test_supabase_save_is_one_request() -> None:
     store = SupabaseStore(
         "https://x.supabase.co/", "sb_secret_1", client(httpx.Response(201), seen)
     )
-    store.save([Row("moodScore", "", "all", 5), Row("yearMove", "", "all", {})])
+    store.save([Row("mood", "", "all", 5), Row("yearMove", "", "all", {})])
     assert len(seen) == 1
     assert seen[0].headers["apikey"] == "sb_secret_1"
     assert "authorization" not in seen[0].headers

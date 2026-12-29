@@ -14,12 +14,6 @@ export const textEn = {
     fed: "Unchanged at the last meeting",
     jobs: "Job market still fairly strong",
   },
-  calendarRecaps: {
-    cpi: { date: "2026-11-12", text: "Inflation came in a bit hotter than expected, so stocks dipped and yields rose." },
-    fed: { date: "2026-10-28", text: "The Fed held rates steady, as expected." },
-    claims: { date: "2026-12-10", text: "Claims stayed low: the job market is still steady." },
-    sentiment: { date: "2026-11-20", text: "People felt a little better about spending." },
-  },
   weekLines: {
     days: {
       "2026-12-07": "A quiet start ahead of next week's big data.",
