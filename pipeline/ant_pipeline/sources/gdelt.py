@@ -107,7 +107,8 @@ class Gdelt:
                 or not a["url"].startswith(("https://", "http://"))
             ):
                 return None
-            return Article(tidy(a["title"]), site, a["url"], datetime.fromisoformat(a["date"]))
+            title = tidy(a["title"]).removesuffix(f" - {site}")
+            return Article(title, site, a["url"], datetime.fromisoformat(a["date"]))
         except (AttributeError, KeyError, TypeError, ValueError):
             return None  # one odd line among thousands
 

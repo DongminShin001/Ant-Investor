@@ -220,6 +220,11 @@ licence. Three settings, all off by default on the live site:
   one more rule: they must cite a headline and may not mention a share price move, because we have
   no price to check it with (`about_move` in `fact_check.py`).
 - `stockHeadlines` and `marketHeadlines` are always published. Without AI keys the pages show these.
+  `company_news.py` picks the company ones: the title must be about the company itself (not a
+  former employee, or a product sold on Amazon) and about its business (results, deals, courts,
+  regulators, bosses, supply). Press releases count only for their sender. Each story is shown
+  once, and what several sites report comes first. If nothing passes, the page says there is no
+  clear news.
 
 - The publishable key is in every browser, so anyone can read `site_content` without the site.
   Its `is_public` column decides what they get: the pipeline sets it to false for `needsPrices`

@@ -15,7 +15,7 @@ MAX_HEADLINES = 8
 SAME_STORY = 0.6
 """Share of words two titles have in common before we call them the same story."""
 
-_JUNK = re.compile(
+JUNK = re.compile(
     # Pages that are not news, adverts by law firms, and opinions on what to buy.
     r"\bstock (quotes?|price|forecasts?)\b.*(\||chart|quote|forecast)|earnings call transcript"
     r"|(investor|shareholder|class action|deadline|stockholder)s? (alert|notice|reminder|update)"
@@ -25,9 +25,10 @@ _JUNK = re.compile(
     r"|jim cramer|price target|buy point|\b(is|are) .* (a )?(buy|sell)\b|should you (buy|sell)",
     re.IGNORECASE,
 )
-_NOT_NEWS = re.compile(
+NOT_NEWS = re.compile(
     # Lists, shopping tips, personal stories, live tickers, daily rate tables and forecasts.
-    r"analyst calls|stock market today|\(live\b|headed for|\bbest (ones|for|of|\d+)|\b\d+ best\b"
+    r"analyst calls|^\d+ (ways|tips|things)|see the list"
+    r"|stock market today|\(live\b|headed for|\bbest (ones|for|of|\d+)|\b\d+ best\b"
     r"|^(i|i'm|i've|my)\b|\bi('ve| have) (spent|tested|tried)"
     r"|\b(jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)\w*\.? \d{1,2}, 20\d\d$",
     re.IGNORECASE,
@@ -61,7 +62,7 @@ def window(day: date) -> tuple[datetime, datetime]:
 def score(title: str) -> int:
     """How likely a title is to say why a price moved. Below MIN_SCORE it cannot: a review of a
     new phone is about the company, but it must not count as "there was news"."""
-    if _JUNK.search(title) or advice_in(title):
+    if JUNK.search(title) or advice_in(title):
         return 0
     moved = bool(_MOVE.search(title) and _SHARES.search(title))
     event = bool(_EVENT.search(title))
@@ -71,10 +72,9 @@ def score(title: str) -> int:
 
 
 def news_score(title: str) -> int:
-    """How much a title says about the company itself, for pages without prices. A phone review
-    is news here (1), but what happened to the business comes first, and a title that is only
-    about the share price is left out (0)."""
-    if _JUNK.search(title) or _NOT_NEWS.search(title) or advice_in(title):
+    """For the economy news on pages without prices: an event comes first (3), a title that is
+    only about share prices is left out (0). Companies have their own rules: company_news.py."""
+    if JUNK.search(title) or NOT_NEWS.search(title) or advice_in(title):
         return 0
     event = bool(_EVENT.search(title))
     if not event and _SHARES.search(title):
@@ -106,7 +106,11 @@ def choose(
         chosen.append(article)
         if len(chosen) == MAX_HEADLINES:
             break
+    return as_headlines(chosen)
+
+
+def as_headlines(articles: Iterable[Article]) -> list[Headline]:
     return [
         Headline(id=f"h{i}", title=a.title, source=a.source, url=a.url, published_at=a.seen_at)
-        for i, a in enumerate(chosen, 1)
+        for i, a in enumerate(articles, 1)
     ]

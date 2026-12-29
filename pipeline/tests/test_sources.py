@@ -270,10 +270,7 @@ def test_headlines_that_explain_nothing_or_give_advice_are_left_out(title: str) 
 
 
 def test_news_in_general_leaves_out_junk_and_pure_price_talk() -> None:
-    assert news_score("Apple reports record quarterly sales") > news_score(
-        "Apple's new iPhone, tried"
-    )
-    assert news_score("Apple's new iPhone, tried") > 0
+    assert news_score("Fed cuts rates again") > news_score("The economy in one chart") > 0
     assert news_score("Apple stock hits another high") == 0
     assert news_score("3 stocks to buy now") == 0
     assert news_score("I've spent years testing iPhone cases. These are the 8 best") == 0
