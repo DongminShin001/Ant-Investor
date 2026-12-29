@@ -3,6 +3,7 @@ can be replaced by writing one new class."""
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Protocol
@@ -39,11 +40,42 @@ class Prices(Protocol):
         """Split-adjusted daily bars, oldest first."""
 
 
-class Economy(Protocol):
-    def series(self, series_id: str, start: date, units: str = "lin") -> list[tuple[date, float]]:
-        """Values, oldest first."""
+Series = list[tuple[date, float]]
+"""Oldest first."""
 
-    def next_release(self, release_id: int, today: date) -> date | None: ...
+
+@dataclass(frozen=True)
+class RateRange:
+    """The range the Fed keeps its rate in on one day, in percent."""
+
+    day: date
+    low: float
+    high: float
+
+
+@dataclass(frozen=True)
+class StressDay:
+    """Market stress on one day. 0 is normal, above 0 is more nervous than normal."""
+
+    day: date
+    total: float
+    parts: dict[str, float]
+    """What adds to the total (above 0) or takes from it (below 0)."""
+
+
+class Economy(Protocol):
+    """US economic numbers, from the agencies that make them."""
+
+    def monthly(self, series_ids: Sequence[str], first_year: int, last_year: int) -> dict[str, Series]:
+        """Values by the month they are about. A month that was never published is left out."""
+
+    def fed_range(self, start: date, end: date) -> list[RateRange]: ...
+
+    def ten_year(self, today: date) -> Series: ...
+
+    def won_per_dollar(self) -> Series: ...
+
+    def stress(self) -> list[StressDay]: ...
 
 
 class News(Protocol):
