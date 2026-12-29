@@ -1,16 +1,16 @@
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { fmt } from "@/i18n/config";
-import type { BigPicture, health as healthFn, HealthStatus, ValueCheck } from "@/lib/analysis";
+import type { BigPicture, ValueCheck } from "@/lib/analysis";
 import { fmtNum, fmtSignedPct, fmtUsd } from "@/lib/format";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ValueBadge } from "../Badges";
 import { Swap, WeatherGlyph } from "../ui";
 
-function Card({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+export function LongTermCard({ title, hint, level: Heading = "h3", children }: { title: string; hint?: string; level?: "h2" | "h3"; children: React.ReactNode }) {
   return (
     <section className="flex flex-col rounded-3xl border border-border bg-panel p-5 sm:p-6">
-      <h3 className="text-[17px] font-bold">{title}</h3>
+      <Heading className="text-[17px] font-bold">{title}</Heading>
       {hint && <p className="text-xs text-faint">{hint}</p>}
       <div className="mt-4 flex-1">{children}</div>
     </section>
@@ -84,7 +84,7 @@ export function BigPictureCard({ big, price, dict, intl, locale }: { big: BigPic
 export function ValueCard({ v, dict, intl }: { v: ValueCheck; dict: Dictionary; intl: string }) {
   const d = dict.value;
   return (
-    <Card title={d.title} hint={d.hint}>
+    <LongTermCard title={d.title} hint={d.hint}>
       <ValueBadge level={v.level} label={d.labels[v.level]} />
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Stat label={<Swap easy={d.vsAvg1yEasy} adv={d.vsAvg1y} />} value={fmtSignedPct(v.vsAvg1yPct, intl)} />
@@ -96,39 +96,6 @@ export function ValueCard({ v, dict, intl }: { v: ValueCheck; dict: Dictionary; 
           <Stat label={d.peAvg} value={fmtNum(v.peAvg5y, intl, 1)} />
         </div>
       </div>
-    </Card>
-  );
-}
-
-const HEALTH_CLS: Record<HealthStatus, string> = {
-  good: "bg-accent-bg/15 text-accent",
-  ok: "bg-panel-2 text-muted",
-  weak: "bg-alert-soft text-alert",
-};
-
-/** Is the business itself doing well? */
-export function HealthCard({ h, dict, intl }: { h: ReturnType<typeof healthFn>; dict: Dictionary; intl: string }) {
-  const d = dict.health;
-  const rows = [
-    { label: d.growth, easy: d.easy.growth, value: fmtSignedPct(h.growth.value, intl, 0), status: h.growth.status },
-    { label: d.margin, easy: d.easy.margin, value: `${fmtNum(h.margin.value, intl, 0)}%`, status: h.margin.status },
-    { label: d.debt, easy: d.easy.debt, value: fmtNum(h.debt.value, intl, 1), status: h.debt.status },
-  ];
-  return (
-    <Card title={d.title} hint={d.hint}>
-      <ul className="space-y-2.5">
-        {rows.map((r) => (
-          <li key={r.label} className="flex items-center gap-2 text-sm">
-            <span className="min-w-0 flex-1 text-muted">
-              <Swap easy={r.easy} adv={r.label} />
-            </span>
-            <span className="num font-semibold easy:hidden">{r.value}</span>
-            <span className={`w-16 shrink-0 rounded-md px-2 py-0.5 text-center text-xs font-semibold ${HEALTH_CLS[r.status]}`}>
-              {d.status[r.status]}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Card>
+    </LongTermCard>
   );
 }

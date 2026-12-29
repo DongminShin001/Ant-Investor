@@ -3688,26 +3688,27 @@
   "item": "NVDA",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "usual",
-    "vsAvg1yPct": 34.39200988551998,
-    "fromHighPct": -3.1399046104928496,
-    "pe": 48,
-    "peAvg5y": 55
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=NVDA",
+   "revenue": 100000000000,
+   "revenueBefore": 61728395062,
+   "operatingIncome": 53000000000,
+   "owed": 10000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 61.999999999287205,
+    "status": "good"
    },
-   "health": {
-    "growth": {
-     "value": 62,
-     "status": "good"
-    },
-    "margin": {
-     "value": 53,
-     "status": "good"
-    },
-    "debt": {
-     "value": 0.2,
-     "status": "good"
-    }
+   "margin": {
+    "value": 53,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.2,
+    "status": "good"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3717,26 +3718,27 @@
   "item": "TSLA",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "pricey",
-    "vsAvg1yPct": 32.386656602423436,
-    "fromHighPct": -2.5468007456612485,
-    "pe": 92,
-    "peAvg5y": 70
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=TSLA",
+   "revenue": 100000000000,
+   "revenueBefore": 97087378641,
+   "operatingIncome": 7000000000,
+   "owed": 5000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 2.9999999997631033,
+    "status": "ok"
    },
-   "health": {
-    "growth": {
-     "value": 3,
-     "status": "ok"
-    },
-    "margin": {
-     "value": 7,
-     "status": "ok"
-    },
-    "debt": {
-     "value": 0.1,
-     "status": "good"
-    }
+   "margin": {
+    "value": 7.000000000000001,
+    "status": "ok"
+   },
+   "debt": {
+    "value": 0.1,
+    "status": "good"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3746,26 +3748,27 @@
   "item": "AAPL",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "usual",
-    "vsAvg1yPct": -2.5043788760958696,
-    "fromHighPct": -11.754839946329309,
-    "pe": 31,
-    "peAvg5y": 28
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=AAPL",
+   "revenue": 100000000000,
+   "revenueBefore": 95238095238,
+   "operatingIncome": 25000000000,
+   "owed": 80000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 5.000000000105009,
+    "status": "ok"
    },
-   "health": {
-    "growth": {
-     "value": 5,
-     "status": "ok"
-    },
-    "margin": {
-     "value": 25,
-     "status": "good"
-    },
-    "debt": {
-     "value": 1.6,
-     "status": "weak"
-    }
+   "margin": {
+    "value": 25,
+    "status": "good"
+   },
+   "debt": {
+    "value": 1.6,
+    "status": "weak"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3775,26 +3778,27 @@
   "item": "MSFT",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "usual",
-    "vsAvg1yPct": 4.543056520111244,
-    "fromHighPct": -2.5415192897800476,
-    "pe": 34,
-    "peAvg5y": 33
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=MSFT",
+   "revenue": 100000000000,
+   "revenueBefore": 86956521739,
+   "operatingIncome": 36000000000,
+   "owed": 15000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 15.000000000172498,
+    "status": "good"
    },
-   "health": {
-    "growth": {
-     "value": 15,
-     "status": "good"
-    },
-    "margin": {
-     "value": 36,
-     "status": "good"
-    },
-    "debt": {
-     "value": 0.3,
-     "status": "good"
-    }
+   "margin": {
+    "value": 36,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.3,
+    "status": "good"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3804,26 +3808,27 @@
   "item": "AMZN",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "usual",
-    "vsAvg1yPct": 27.800295168894973,
-    "fromHighPct": -5.824607329842935,
-    "pe": 38,
-    "peAvg5y": 62
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=AMZN",
+   "revenue": 100000000000,
+   "revenueBefore": 90090090090,
+   "operatingIncome": 10000000000,
+   "owed": 25000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 11.00000000011101,
+    "status": "good"
    },
-   "health": {
-    "growth": {
-     "value": 11,
-     "status": "good"
-    },
-    "margin": {
-     "value": 10,
-     "status": "ok"
-    },
-    "debt": {
-     "value": 0.5,
-     "status": "good"
-    }
+   "margin": {
+    "value": 10,
+    "status": "ok"
+   },
+   "debt": {
+    "value": 0.5,
+    "status": "good"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3833,26 +3838,27 @@
   "item": "META",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "usual",
-    "vsAvg1yPct": 22.285094950231034,
-    "fromHighPct": -6.907539768182924,
-    "pe": 26,
-    "peAvg5y": 24
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=META",
+   "revenue": 100000000000,
+   "revenueBefore": 84033613445,
+   "operatingIncome": 37000000000,
+   "owed": 15000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 19.0000000005355,
+    "status": "good"
    },
-   "health": {
-    "growth": {
-     "value": 19,
-     "status": "good"
-    },
-    "margin": {
-     "value": 37,
-     "status": "good"
-    },
-    "debt": {
-     "value": 0.3,
-     "status": "good"
-    }
+   "margin": {
+    "value": 37,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.3,
+    "status": "good"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3862,26 +3868,27 @@
   "item": "GOOGL",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "usual",
-    "vsAvg1yPct": 18.243538793239146,
-    "fromHighPct": -0.7780349794238695,
-    "pe": 25,
-    "peAvg5y": 24
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=GOOGL",
+   "revenue": 100000000000,
+   "revenueBefore": 87719298246,
+   "operatingIncome": 31000000000,
+   "owed": 5000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 13.999999999498392,
+    "status": "good"
    },
-   "health": {
-    "growth": {
-     "value": 14,
-     "status": "good"
-    },
-    "margin": {
-     "value": 31,
-     "status": "good"
-    },
-    "debt": {
-     "value": 0.1,
-     "status": "good"
-    }
+   "margin": {
+    "value": 31,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.1,
+    "status": "good"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3891,26 +3898,27 @@
   "item": "AVGO",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "pricey",
-    "vsAvg1yPct": 58.56937819308416,
-    "fromHighPct": -0.05175038051750125,
-    "pe": 41,
-    "peAvg5y": 32
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=AVGO",
+   "revenue": 100000000000,
+   "revenueBefore": 80645161290,
+   "operatingIncome": 27000000000,
+   "owed": 45000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 24.000000000496,
+    "status": "good"
    },
-   "health": {
-    "growth": {
-     "value": 24,
-     "status": "good"
-    },
-    "margin": {
-     "value": 27,
-     "status": "good"
-    },
-    "debt": {
-     "value": 0.9,
-     "status": "ok"
-    }
+   "margin": {
+    "value": 27,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.9,
+    "status": "ok"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3920,26 +3928,27 @@
   "item": "PLTR",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "pricey",
-    "vsAvg1yPct": 53.88629968100216,
-    "fromHighPct": -6.875878220140519,
-    "pe": 190,
-    "peAvg5y": 150
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=PLTR",
+   "revenue": 100000000000,
+   "revenueBefore": 72463768116,
+   "operatingIncome": 22000000000,
+   "owed": 5000000000,
+   "owedIsEverything": true,
+   "equity": 50000000000,
+   "growth": {
+    "value": 37.99999999988961,
+    "status": "good"
    },
-   "health": {
-    "growth": {
-     "value": 38,
-     "status": "good"
-    },
-    "margin": {
-     "value": 22,
-     "status": "good"
-    },
-    "debt": {
-     "value": 0.1,
-     "status": "good"
-    }
+   "margin": {
+    "value": 22,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.1,
+    "status": "good"
    }
   },
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3949,27 +3958,158 @@
   "item": "AMD",
   "locale": "all",
   "value": {
-   "valueCheck": {
-    "level": "usual",
-    "vsAvg1yPct": 10.877659663416605,
-    "fromHighPct": -15.82421283044283,
-    "pe": 44,
-    "peAvg5y": 48
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=AMD",
+   "revenue": 100000000000,
+   "revenueBefore": 84745762712,
+   "operatingIncome": 9000000000,
+   "owed": 5000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 17.999999999811187,
+    "status": "good"
    },
-   "health": {
-    "growth": {
-     "value": 18,
-     "status": "good"
-    },
-    "margin": {
-     "value": 9,
-     "status": "ok"
-    },
-    "debt": {
-     "value": 0.1,
-     "status": "good"
-    }
+   "margin": {
+    "value": 9,
+    "status": "ok"
+   },
+   "debt": {
+    "value": 0.1,
+    "status": "good"
    }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "NVDA",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 34.39200988551998,
+   "fromHighPct": -3.1399046104928496,
+   "pe": 48,
+   "peAvg5y": 55
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "TSLA",
+  "locale": "all",
+  "value": {
+   "level": "pricey",
+   "vsAvg1yPct": 32.386656602423436,
+   "fromHighPct": -2.5468007456612485,
+   "pe": 92,
+   "peAvg5y": 70
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "AAPL",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": -2.5043788760958696,
+   "fromHighPct": -11.754839946329309,
+   "pe": 31,
+   "peAvg5y": 28
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "MSFT",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 4.543056520111244,
+   "fromHighPct": -2.5415192897800476,
+   "pe": 34,
+   "peAvg5y": 33
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "AMZN",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 27.800295168894973,
+   "fromHighPct": -5.824607329842935,
+   "pe": 38,
+   "peAvg5y": 62
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "META",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 22.285094950231034,
+   "fromHighPct": -6.907539768182924,
+   "pe": 26,
+   "peAvg5y": 24
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "GOOGL",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 18.243538793239146,
+   "fromHighPct": -0.7780349794238695,
+   "pe": 25,
+   "peAvg5y": 24
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "AVGO",
+  "locale": "all",
+  "value": {
+   "level": "pricey",
+   "vsAvg1yPct": 58.56937819308416,
+   "fromHighPct": -0.05175038051750125,
+   "pe": 41,
+   "peAvg5y": 32
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "PLTR",
+  "locale": "all",
+  "value": {
+   "level": "pricey",
+   "vsAvg1yPct": 53.88629968100216,
+   "fromHighPct": -6.875878220140519,
+   "pe": 190,
+   "peAvg5y": 150
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "AMD",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 10.877659663416605,
+   "fromHighPct": -15.82421283044283,
+   "pe": 44,
+   "peAvg5y": 48
   },
   "updated_at": "2026-12-11T21:10:00Z"
  },

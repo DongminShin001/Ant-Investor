@@ -48,10 +48,18 @@
     "needsPrices": true
   },
   "stockHealth": {
+    "where": ["/stock/[ticker]"],
+    "madeBy": "rules",
+    "source": "Numbers from each company's quarterly and yearly reports (SEC EDGAR)",
+    "updates": "checked with every run; changes after each report",
+    "maxAgeHours": 100,
+    "needsPrices": false
+  },
+  "stockValue": {
     "where": ["/my", "/stock/[ticker]"],
     "madeBy": "rules",
-    "source": "Not connected yet: company reports (SEC) + stockHistory",
-    "updates": "daily; fundamentals after each quarterly report",
+    "source": "Not connected yet: stockHistory + earnings per share",
+    "updates": "daily",
     "maxAgeHours": 100,
     "needsPrices": true
   },

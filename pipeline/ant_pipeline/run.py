@@ -42,10 +42,11 @@ from .signals import (
     big_picture,
     change_pct,
     diagnose,
+    health,
     market_pieces,
     volume_ratio,
 )
-from .sources import Article, Bar, Economy, Filings, News, Prices, SourceError
+from .sources import Article, Bar, Economy, Filings, News, Prices, Reports, SourceError
 from .sources.gdelt import Gdelt
 from .sources.sec import Sec, filing_headlines
 from .sources.twelve_data import FREE_CALLS_PER_MINUTE, TwelveData
@@ -76,6 +77,8 @@ class Sources:
     """None = no source whose terms let us save its numbers."""
     filings: Filings | None = None
     """None = no contact address for the SEC yet."""
+    reports: Reports | None = None
+    """The numbers in those filings. None for the same reason."""
 
 
 @dataclass
@@ -173,6 +176,22 @@ class _Run:
             else:
                 self.filed[s.ticker] = found
         self.outcomes["filings"] = Outcome.of([s.ticker for s in STOCKS], failed)
+
+    def health(self) -> None:
+        """How the company itself is doing, from its newest report. Every run, like the filings."""
+        if self.sources.reports is None:
+            self.outcomes["health"] = Outcome("off")
+            return
+        failed: list[str] = []
+        for s in STOCKS:
+            try:
+                report = self.sources.reports.report(s.ticker, s.cik, self.day)
+                value = {**report.model_dump(), **health(report)}
+                publish(self.store, "stockHealth", value, item=s.ticker)
+            except PROBLEMS as e:
+                log.error("Company health: %s", e)
+                failed.append(s.ticker)
+        self.outcomes["health"] = Outcome.of([s.ticker for s in STOCKS], failed)
 
     def save_headlines(self, todo: Sequence[Stock], *, market: bool) -> None:
         """The day's headlines with their links. News that could not be read changes nothing."""
@@ -422,6 +441,11 @@ def run(
     except Exception:
         log.exception("The filings job stopped")
         r.outcomes["filings"] = Outcome("failed", [s.ticker for s in STOCKS])
+    try:
+        r.health()
+    except Exception:
+        log.exception("The company health job stopped")
+        r.outcomes["health"] = Outcome("failed", [s.ticker for s in STOCKS])
     if sources.prices is None:
         r.outcomes["market"] = r.outcomes["prices"] = Outcome("off")
         if fresh or again:
@@ -448,6 +472,7 @@ def sources_from_env() -> Sources:
     per_minute = int(os.environ.get("TWELVE_DATA_CALLS_PER_MINUTE") or FREE_CALLS_PER_MINUTE)
     price_key = os.environ.get("TWELVE_DATA_API_KEY")
     agent = os.environ.get("SEC_USER_AGENT", "")
+    sec = Sec(agent) if "@" in agent else None
     has_ai = os.environ.get("GEMINI_API_KEY") and os.environ.get("GROQ_API_KEY")
     return Sources(
         prices=TwelveData(price_key, per_minute) if price_key else None,
@@ -455,7 +480,8 @@ def sources_from_env() -> Sources:
         economy=None,
         news=Gdelt(NEWS_SITES),
         ai=providers_from_env() if has_ai else None,
-        filings=Sec(agent) if "@" in agent else None,
+        filings=sec,
+        reports=sec,
     )
 
 

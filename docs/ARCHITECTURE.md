@@ -169,7 +169,7 @@ Checked on 2026-12-28. "Public" means shown on a website anyone can open.
 |---|---|---|---|
 | [Twelve Data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) | Prices, funds that follow the indexes | Only from the Venture plan (from $149/month). The free plan is for private testing. This also covers signals calculated from the prices. | "Data provided by Twelve Data" near the data |
 | [FRED](https://fred.stlouisfed.org/docs/api/terms_of_use.html) | US inflation, jobs, rates, USD/KRW (published by the Fed every Monday) | Yes, for series made by the government or the Fed. Not S&P 500, VIX or consumer sentiment, which have other owners. | Their notice and terms link |
-| [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Company filings | Yes, free and official | Nothing, but every request must name a contact email (`SEC_USER_AGENT`) |
+| [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Company filings, and sales, profit and debt for company health | Yes, free and official | Nothing, but every request must name a contact email (`SEC_USER_AGENT`) |
 | [GDELT](https://gdeltproject.org/about) | Finding headlines and press releases (title and link), from its [public files](https://blog.gdeltproject.org/?p=14974): one download covers every stock, without the search API's limit | Yes, any use | Credit and link |
 
 Not usable for a public site: yfinance (personal use only), Finnhub (personal use unless they
@@ -248,6 +248,21 @@ same filings to the AI writer as evidence, except routine paperwork such as vote
 the news or the filings could not be read, an explanation may still use what was read, but a
 text that says there was no news is held back, and later runs try again.
 
+**Company health** (`ant_pipeline/sources/sec_facts.py`, piece `stockHealth`) grades three numbers from
+the newest report with fixed limits, the same for every company (`health` in `signals.py` and
+`analysis.ts`). No AI and no prices are involved.
+
+| | Calculated as | Strong | OK |
+|---|---|---|---|
+| Revenue growth | Last 12 months against the 12 before | 10% or more | 0% or more |
+| Operating margin | Operating income / revenue, last 12 months | 15% or more | 5% or more |
+| Debt to equity | Loans and bonds / equity, on the report's last day | 0.5 or less | 1.5 or less |
+
+Twelve months are this year so far, plus last year, minus the same months of last year. If a report
+has no line for debt, everything the company owes is shown instead, and says so, but only when even
+that is 0.5 of equity or less. Otherwise the stock is listed as failed on `/status`.
+When adding a stock, compare its first result with the company's own results by hand.
+
 **Reader reports** are the one thing a visitor can write: `POST /api/reports` adds one row to
 `explanation_reports`. The public key can insert there but not read, one device counts once per
 explanation, and a daily limit stops floods. It never calls an AI.
@@ -305,7 +320,8 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 | Prices | Use split/dividend-adjusted daily closes. Hold a stock when a day is missing, prices are impossible or it moved more than 35% until a person allows it. A second licensed source to compare with is not affordable yet. | A bad split adjustment shows a fake -75% "crash". |
 | Context | Store daily moves of the S&P 500, Nasdaq and the stock's sector ETF (XLK, XLY, ...). | "Market-wide" vs "only this stock" becomes a measurement, not an AI guess. |
 | Events | Earnings dates: not connected yet (needs a source we may use publicly). | An earnings-day move is labeled as such even if headlines are slow. |
-| Fundamentals | P/E, 5-year P/E average, revenue growth, profit margin, debt/equity from FMP, refreshed after each quarterly report. Shown with the "as of" quarter. | Value check and company health depend on them. |
+| Company health | From the SEC's data of each quarterly and yearly report, with the last day it covers and a link. Unclear numbers are refused and the last good report stays. | Companies name the same number differently, and a wrong one would misjudge a company. |
+| P/E | Not connected yet: needs licensed prices. | The value check depends on it. |
 | Short interest | FINRA twice-monthly data, always shown with its "as of" date. | It is never real-time; saying so avoids false precision. |
 | News | Keep only headlines where the ticker is the subject (title or first sentence), dedupe near-identical stories, keep source, URL and timestamp. Only news from the 24h before the move counts. | Irrelevant or late news is the main cause of wrong "why" answers. |
 | AI | Temperature 0. Prompt contains the numbers and numbered headlines; each driver must cite a headline ID. A rule check after validation rejects drivers that contradict the numbers (e.g. "heavy volume" when volume < 1x, "market-wide" when the index moved < 0.3%). No headline = "no clear news". | Grounding plus a numeric sanity check catches most made-up reasons. |
