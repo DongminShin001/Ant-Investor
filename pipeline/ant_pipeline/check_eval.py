@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from itertools import batched
 
 from .fact_check import (
     VOLUME_FACT,
@@ -115,7 +116,9 @@ def main() -> int:
     for checker in providers_from_env():
         print(f"\nChecker: {checker.name}")
         try:
-            by_ai = ai_problems(checker, [(d, c.facts) for c, d in drafts])
+            by_ai: dict[str, list[str]] = {}
+            for part in batched(drafts, checker.batch_size):
+                by_ai |= ai_problems(checker, [(d, c.facts) for c, d in part])
         except LLMError as e:
             print(f"  FAILED TO RUN: {e}")
             wrong += 1

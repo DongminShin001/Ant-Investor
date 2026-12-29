@@ -5,13 +5,22 @@ Two different companies on purpose: the one that did not write a text checks it.
 
 from __future__ import annotations
 
+import logging
 import os
-from typing import Any, Protocol
+import time
+from collections.abc import Callable
+from typing import Any, ClassVar, Protocol
 
 import httpx
 from pydantic import BaseModel, ValidationError
 
+from .batching import DEFAULT_BATCH_SIZE
+
+log = logging.getLogger(__name__)
 TIMEOUT_SECONDS = 90
+TRIES = 4
+LONGEST_WAIT = 90.0
+"""Seconds. A limit per minute is over by then. A longer wait means the day's limit is used up."""
 
 
 class LLMError(Exception):
@@ -22,16 +31,29 @@ class LLM(Protocol):
     @property
     def name(self) -> str: ...
 
+    @property
+    def batch_size(self) -> int:
+        """Most items it can take in one call."""
+        ...
+
     def ask[T: BaseModel](self, system: str, user: str, answer: type[T]) -> T: ...
 
 
 class _HttpLLM:
     provider: str
+    batch_size: ClassVar[int] = DEFAULT_BATCH_SIZE
 
-    def __init__(self, api_key: str, model: str, client: httpx.Client | None = None) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        client: httpx.Client | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
         self._key = api_key
         self._model = model
         self._client = client or httpx.Client(timeout=TIMEOUT_SECONDS)
+        self._sleep = sleep
 
     @property
     def name(self) -> str:
@@ -52,9 +74,23 @@ class _HttpLLM:
         raise NotImplementedError
 
     def _post(self, url: str, headers: dict[str, str], body: dict[str, Any]) -> Any:
-        res = self._client.post(url, headers=headers, json=body)
+        for attempt in range(1, TRIES + 1):
+            res = self._client.post(url, headers=headers, json=body)
+            busy = res.status_code == 429 or res.status_code >= 500
+            wait = _seconds(res.headers.get("retry-after")) or 15.0 * attempt
+            if not busy or attempt == TRIES or wait > LONGEST_WAIT:
+                break
+            log.info("%s: HTTP %s, waiting %.0f s", self.name, res.status_code, wait)
+            self._sleep(wait)
         res.raise_for_status()
         return res.json()
+
+
+def _seconds(retry_after: str | None) -> float | None:
+    try:
+        return float(retry_after or "")
+    except ValueError:
+        return None  # not sent, or a date
 
 
 class Gemini(_HttpLLM):
@@ -83,6 +119,9 @@ class Groq(_HttpLLM):
     """https://console.groq.com/docs/structured-outputs"""
 
     provider = "groq"
+    # The free plan takes 8,000 tokens a minute, question and answer together. One stock in two
+    # languages needs about half of that, so a normal batch would always be refused.
+    batch_size = 1
 
     def _complete(self, system: str, user: str, schema: dict[str, Any]) -> str:
         data = self._post(
