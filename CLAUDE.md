@@ -39,7 +39,7 @@ pytest tests/test_change_detection.py::test_name   # single test
 
 mypy runs in `strict` mode with the pydantic plugin; ruff line length is 100. CI (`.github/workflows/ci.yml`) also runs `ruff format --check`, so format before committing.
 
-Database: migrations in `supabase/migrations/*.sql` are applied in filename order (`supabase db push`). CI applies `supabase/ci/auth_stub.sql` first (stubs Supabase's `auth` schema) and then every migration to plain Postgres 16 — new migrations must work there too.
+Database: migrations in `supabase/migrations/*.sql` are applied in filename order. Once Supabase is connected to GitHub, each new file runs on the real database by itself when its PR merges, so never edit, rename or delete a file that is on main: write a new one with a newer number (CI checks this), and follow "Database changes" in `docs/ARCHITECTURE.md`. CI applies `supabase/ci/auth_stub.sql` first (stubs Supabase's `auth` schema) and then every migration to plain Postgres 16 — new migrations must work there too.
 
 ## Architecture
 

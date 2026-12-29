@@ -30,7 +30,7 @@ pip install -e '.[dev]'
 ruff check . && mypy ant_pipeline tests && pytest
 ```
 
-Database: apply `supabase/migrations/*.sql` in order with the Supabase CLI
-(`supabase db push`) or paste them into the Supabase SQL editor.
+Database: once Supabase is connected to GitHub, new files in `supabase/migrations/` run by
+themselves after a merge to `main`. See "Database changes" in `docs/ARCHITECTURE.md`.
 
 Secrets: copy `.env.example` to `.env` for local runs. Never commit real keys.

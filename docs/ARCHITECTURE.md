@@ -319,13 +319,45 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 - The pipeline writes with Supabase's secret key (server only).
 - The web app reads with the publishable key, on the server, and row-level security makes market tables read-only and user tables visible only to their owner (`supabase/migrations/`).
 
+## Database changes
+
+Supabase's GitHub integration (free plan) runs every new file in `supabase/migrations/` on the real
+database after a merge to `main`. It needs no key in GitHub. Its history of finished files is the
+table `supabase_migrations.schema_migrations`.
+
+Rules for a new file:
+
+- Name it `YYYYMMDDHHMMSS_short_name.sql`, newer than the last one. Never edit, rename or delete a
+  file that is on `main`; fix it with a new file. `supabase/ci/check_migrations.sh` checks this.
+- One file is one transaction, so a failed file changes nothing. No `begin`/`commit`, and nothing
+  that cannot run in a transaction, such as `create index concurrently`.
+- The website deploys at the same time, not after. Add first; remove a column or table only in a
+  later PR, when no code uses it.
+- The free plan has no backups. A PR whose SQL deletes or rewrites data must say so at the top.
+- Do not change tables by hand in the dashboard: the files would no longer match the database.
+
+If a file fails after a merge, the database stays as it was. A file that never finished may be
+fixed, but CI refuses edits to files on `main`, so agree on that PR with the owner first.
+
+Setup, once (the first five files were pasted by hand, so Supabase does not know they ran):
+
+1. Run `supabase/setup/mark_first_five.sql` in the SQL Editor. It changes nothing and names the
+   file if one of the five is missing; otherwise it lists all five as `done`.
+2. GitHub, ruleset "Protect Main": require a pull request (0 approvals) and the three CI checks.
+   Without this, any push to `main` could change the real database.
+3. Supabase, Project Settings > Integrations > GitHub: this repository, working directory `.`,
+   production branch `main`, "Deploy to production" on, branching off (it costs money).
+
+There is no `supabase/config.toml` on purpose: sign-in and email settings stay in the dashboard.
+
 ## Repo layout
 
 ```
 apps/web/            Next.js + TypeScript + Tailwind (web app)
 pipeline/            Python package: sources, jobs (run.py), rules, AI writer and fact check
 supabase/migrations/ SQL schema, applied in filename order
-supabase/ci/         CI-only stub so migrations can be tested on plain Postgres
+supabase/ci/         CI-only stub so migrations can be tested on plain Postgres, and checks
+supabase/setup/      One-time script to run by hand before connecting GitHub
 docs/                This file
 ROADMAP.md           The agreed scope checklist + change log
 ```
