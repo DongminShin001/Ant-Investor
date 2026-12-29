@@ -19,7 +19,7 @@ investment advice in most countries).
 - [x] Supabase schema: tickers, price_snapshots, ai_summaries, macro_indicators, econ_calendar, users, subscriptions (with row-level security)
 - [x] CI on every PR: web lint/typecheck/build, pipeline ruff/mypy/pytest, migrations applied to Postgres
 - [x] README, `docs/ARCHITECTURE.md`, this roadmap, `.env.example`
-- [x] **You:** turn on branch protection for `main` (require the CI checks to pass)
+- [x] **You:** turn on branch protection for `main` (requiring the CI checks is still to do, see Phase 2)
 - [x] **You:** connect the repo to Vercel for preview deploys (root directory `apps/web`)
 
 ## Phase 2: Pipeline
@@ -34,6 +34,8 @@ investment advice in most countries).
 - [x] Daily price history (OHLCV candles) per ticker, a bit over three years, for long-term charts
 - [ ] Keep every day's "why it moved" summary as history, so big-move days can be marked on the chart
 - [ ] Change detection wired to real data (only re-analyze movers and new news)
+- [x] Database changes run by themselves after a merge (Supabase's GitHub integration, free): a check-and-mark script for the five files pasted by hand, and a CI check that finished files never change
+- [ ] **You:** run that script, require the CI and package checks on `main`, then connect GitHub in Supabase (`docs/ARCHITECTURE.md`, "Database changes")
 - [x] Move check-up signals computed in the pipeline (`signals.py`): volume vs 20-day average, 200-day trend, RSI, whole-market move
 - [ ] AI writes each summary in all site languages (en, ko) in the same batch call, stored per language
 - [ ] Batches of ~20 tickers processed in the cron job, each with retries; failed batches logged and alerted, never block the rest
@@ -132,6 +134,7 @@ investment advice in most countries).
 - 2026-12-29: Company health now comes from the SEC's free, official data instead of FMP, whose licence does not allow public display (Dongmin asked for more roadmap work that needs no new accounts). It needs no prices, so it is on the launch version. Profit is operating profit, because net profit swings with gains on investments. The value check became its own piece, because P/E needs a price.
 - 2026-12-29: Economic numbers no longer come from FRED. Its full terms forbid saving its numbers in a database, also government-made ones. The numbers job is off until it reads from the agencies themselves, so the first real run can test everything else.
 - 2026-12-29: Added package safety (Dongmin asked for high security against fake packages aimed at AI tools): exact versions with fingerprints everywhere, no code runs during installs, a 7-day wait for new versions, an approved list, and a daily check against known malware. The jobs that hold our secret keys used to install whatever Python version was newest that day; now they install only checked versions.
+- 2026-12-29: New database files run by themselves after a merge (Dongmin asked if every SQL change must be run by hand). Supabase's own GitHub connection was chosen over a GitHub Actions job because it needs no database password or access token in GitHub. Found on the way: the "Protect Main" rule only stops deleting and force-pushing, so requiring the CI checks is still to do.
 - 2026-12-28: Made the app easier for beginners (Dongmin asked for more that can be done without new accounts). Our own review found that Easy only changed one list and still showed the 200-day average, P/E and RSI, and that the phone home page was about 7 screens long. Reasons for today's moves now come right after the market on the home page.
 - 2026-12-28: Launch check of the whole app, asked for by Dongmin. Added the Terms draft, with the planned disclaimer page folded into it, and fixed what the check found: prices could be read straight from the database, a removed friend could return, and sign-in history outlived a deleted account.
 - 2026-12-28: Launch free, without stock prices (Dongmin's decision). Showing prices, or anything calculated from them, costs from $149 a month, and there are no paying readers yet. One switch hides them, and the pages lead with news, filings and the economy instead. The paid plan is kept in Phase 4 for later. The won-dollar rate now comes from the Fed, which is free to show.
