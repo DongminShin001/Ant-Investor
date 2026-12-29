@@ -31,11 +31,12 @@ export type NewsCard = Awaited<ReturnType<typeof getNewsCards>>[number];
 /** Everything the stock page shows without prices, or undefined for a ticker we don't cover. */
 export async function getStockNews(tickerInUrl: string, locale: Locale) {
   const ticker = tickerInUrl.toUpperCase();
-  const [tickers, headlines, news, filings, corrections] = await Promise.all([
+  const [tickers, headlines, news, filings, health, corrections] = await Promise.all([
     getContent("tickers"),
     getPiece("stockHeadlines", ticker),
     getContent("stockNews", ticker),
     getContent("stockFilings", ticker),
+    getContent("stockHealth", ticker),
     getContent("corrections"),
   ]);
   const stock = tickers?.find((t) => t.ticker === ticker);
@@ -52,6 +53,7 @@ export async function getStockNews(tickerInUrl: string, locale: Locale) {
     headlines: day ?? null,
     checkedAt: (day && headlines?.updatedAt) ?? null,
     filings: filings?.[ticker] ?? null,
+    health: health?.[ticker] ?? null,
     /** Replaced texts by day. */
     corrections: new Map(corrections?.filter((c) => c.ticker === ticker).map((c) => [c.time, c])),
   };

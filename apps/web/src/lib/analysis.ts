@@ -144,14 +144,6 @@ export function diagnose(candles: Candle[], i: number, ctx: MoveContext): { kind
 
 export type ValueLevel = "cheap" | "usual" | "pricey";
 
-export interface Fundamentals {
-  pe: number;
-  peAvg5y: number;
-  revenueGrowthPct: number;
-  profitMarginPct: number;
-  debtToEquity: number;
-}
-
 export interface ValueCheck {
   level: ValueLevel;
   vsAvg1yPct: number;
@@ -161,7 +153,7 @@ export interface ValueCheck {
 }
 
 /** Price compared with the company's own history. Descriptive only, never "buy now". */
-export function valueCheck(candles: Candle[], f: Fundamentals): ValueCheck {
+export function valueCheck(candles: Candle[], f: Pick<ValueCheck, "pe" | "peAvg5y">): ValueCheck {
   const year = candles.slice(-252);
   const close = candles[candles.length - 1].close;
   const avg = year.reduce((s, c) => s + c.close, 0) / year.length;
@@ -178,12 +170,40 @@ export type HealthStatus = "good" | "ok" | "weak";
 
 export type HealthCheck = Record<"growth" | "margin" | "debt", { value: number; status: HealthStatus }>;
 
-export function health(f: Fundamentals): HealthCheck {
-  const grade = (v: number, good: number, ok: number, higherIsBetter = true): HealthStatus =>
-    higherIsBetter ? (v >= good ? "good" : v >= ok ? "ok" : "weak") : v <= good ? "good" : v <= ok ? "ok" : "weak";
+/** A company's own numbers in dollars, from its newest report. Money in and out covers 12 months. */
+export interface CompanyReport {
+  periodEnd: string; // YYYY-MM-DD
+  filedAt: string; // YYYY-MM-DD
+  form: "10-K" | "10-Q";
+  url: string;
+  revenue: number;
+  /** The 12 months before. */
+  revenueBefore: number;
+  /** Profit from the business itself, before interest, taxes and gains on investments. */
+  operatingIncome: number;
+  /** Loans and bonds, or everything the company owes when `owedIsEverything`. */
+  owed: number;
+  /** The report lists no loans, so `owed` is all liabilities. */
+  owedIsEverything: boolean;
+  equity: number;
+}
+
+/** Where "good" and "ok" start. The same for every company; shown on the page. */
+export const HEALTH_LIMITS = {
+  growth: { good: 10, ok: 0 },
+  margin: { good: 15, ok: 5 },
+  debt: { good: 0.5, ok: 1.5 },
+} as const;
+
+export function health(r: CompanyReport): HealthCheck {
+  const { growth, margin, debt } = HEALTH_LIMITS;
+  const grade = (value: number, good: boolean, ok: boolean) => ({ value, status: good ? "good" : ok ? "ok" : "weak" }) as const;
+  const grown = (r.revenue / r.revenueBefore - 1) * 100;
+  const kept = (r.operatingIncome / r.revenue) * 100;
+  const owed = r.owed / r.equity;
   return {
-    growth: { value: f.revenueGrowthPct, status: grade(f.revenueGrowthPct, 10, 0) },
-    margin: { value: f.profitMarginPct, status: grade(f.profitMarginPct, 15, 5) },
-    debt: { value: f.debtToEquity, status: grade(f.debtToEquity, 0.5, 1.5, false) },
+    growth: grade(grown, grown >= growth.good, grown >= growth.ok),
+    margin: grade(kept, kept >= margin.good, kept >= margin.ok),
+    debt: grade(owed, owed <= debt.good, owed <= debt.ok),
   };
 }

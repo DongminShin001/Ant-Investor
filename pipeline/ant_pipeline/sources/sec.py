@@ -1,4 +1,5 @@
-"""Company filings from the SEC (EDGAR): free, official, and written by the company itself.
+"""Company filings and the numbers in them from the SEC (EDGAR): free, official, and written by
+the company itself.
 
 What a filing is about comes from its form and item numbers, which the site explains with fixed
 texts, so no AI is involved. `filing_headlines` offers the same filings to the AI writer as
@@ -8,15 +9,16 @@ official evidence.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict
 
-from ..content_models import Filing
+from ..content_models import CompanyReport, Filing
 from ..fact_check import Headline
 from . import SourceError
 from .http import Getter
+from .sec_facts import parse_report
 
 KEEP = 8
 PAUSE_SECONDS = 0.2
@@ -136,6 +138,10 @@ class Sec:
     def latest(self, ticker: str, cik: int) -> list[Filing]:
         url = f"https://data.sec.gov/submissions/CIK{cik:010d}.json"
         return parse_filings(ticker, cik, self._get.json(url, {}, self._headers))
+
+    def report(self, ticker: str, cik: int, today: date) -> CompanyReport:
+        url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
+        return parse_report(ticker, cik, self._get.json(url, {}, self._headers), today)
 
 
 def _is_routine(f: Filing) -> bool:

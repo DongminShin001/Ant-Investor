@@ -20,7 +20,7 @@ NumberKey = Literal[
     "cpi", "coreCpi", "fed", "t10", "jobs", "payrolls", "sentiment", "vix", "usdkrw"
 ]
 CalendarKey = Literal["cpi", "fed", "claims", "sentiment"]
-JobKey = Literal["prices", "market", "numbers", "news", "filings", "why"]
+JobKey = Literal["prices", "market", "numbers", "news", "filings", "health", "why"]
 
 
 class _Piece(BaseModel):
@@ -165,9 +165,26 @@ class Health(_Piece):
     debt: Grade
 
 
-class StockHealth(_Piece):
-    value_check: ValueCheck
-    health: Health
+class CompanyReport(_Piece):
+    """Dollar amounts from a company's own report. Money in and out covers 12 months."""
+
+    period_end: date
+    filed_at: date
+    form: Literal["10-K", "10-Q"]
+    url: str = Field(pattern=r"^https://www\.sec\.gov/")
+    revenue: int = Field(gt=0)
+    revenue_before: int = Field(gt=0)
+    """The 12 months before."""
+    operating_income: int
+    """Profit from the business itself, before interest, taxes and gains on investments."""
+    owed: int = Field(ge=0)
+    owed_is_everything: bool
+    """False: `owed` is loans and bonds. True: all liabilities, as the report lists no loans."""
+    equity: int = Field(gt=0)
+
+
+class StockHealth(CompanyReport, Health):
+    """The numbers and how our rules grade them."""
 
 
 class IndexQuote(_Piece):
@@ -303,6 +320,7 @@ PER_STOCK: dict[str, TypeAdapter[Any]] = {
     "stockFilings": TypeAdapter(list[Filing]),
     "stockWeather": TypeAdapter(StockWeather),
     "stockHealth": TypeAdapter(StockHealth),
+    "stockValue": TypeAdapter(ValueCheck),
 }
 """Saved as one row per ticker; the model is for one ticker's value."""
 
