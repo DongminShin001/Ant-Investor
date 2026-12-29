@@ -1,19 +1,19 @@
 # Accounts, diary and morning email: setup
 
 Until step 1 is done the site says accounts aren't open yet, and the diary, rules, streak and
-year card work on each device. Nothing here costs money at the start (checked 2026-12-28).
+year card work on each device. Everything here is free at the start except the domain and the
+postal address (checked 2026-12-29).
 
-## 1. Turn accounts on (free)
+## 1. Database and keys (free)
 
 1. Create a project at [supabase.com](https://supabase.com), region East US.
-2. Apply `supabase/migrations/` (`supabase db push`).
-3. **Authentication > Emails:** paste `supabase/templates/code.html` into both "Confirm sign up"
-   and "Magic link or OTP". Without this, people get a link instead of the code. In the email
-   provider settings set the code length to 6; some new projects start with 8, which also works.
-   Then turn off writing Auth audit logs to the database: they hold email addresses.
-4. Copy the project URL and the publishable key (`sb_publishable_...`) into Vercel as
+2. Apply `supabase/migrations/`: paste each file into the SQL Editor, in filename order, one time
+   each. (`supabase db push` also works, but use one way only: it does not know about files that
+   were pasted.)
+3. Copy the project URL and the publishable key (`sb_publishable_...`) into Vercel as
    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never the secret key.
-5. Set `NEXT_PUBLIC_CONTACT_EMAIL` for the privacy page and the terms, then redeploy.
+   Choose Preview only until step 2 is done, or visitors get a sign-in form that cannot reach them.
+4. Set `NEXT_PUBLIC_CONTACT_EMAIL` for the privacy page and the terms, then redeploy.
 
 Supabase's own mail sender only reaches your team, 2 emails an hour. Real visitors can sign in
 only after step 2.
@@ -23,13 +23,19 @@ only after step 2.
 1. Buy a domain and verify it at [resend.com](https://resend.com). Free: 100 emails a day,
    3,000 a month. $20 a month after that.
 2. Supabase **Authentication > SMTP**: use Resend, so sign-in codes reach everyone.
-3. Get a postal address you are fine showing to everyone, such as a P.O. box. US law requires
+3. **Authentication > Emails:** paste `supabase/templates/code.html` into both "Confirm sign up"
+   and "Magic link or OTP". Without this, people get a link instead of the code. This must come
+   after the SMTP step: free projects made since 2026-06-03 cannot edit these texts with
+   Supabase's own sender ([changelog](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)).
+   The site accepts codes of 6 to 10 digits.
+   Then turn off writing Auth audit logs to the database: they hold email addresses.
+4. Get a postal address you are fine showing to everyone, such as a P.O. box. US law requires
    one in every marketing email, with fines up to $53,088 per email
    ([FTC guide](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)).
-4. GitHub **Settings > Secrets and variables > Actions**. Secrets: `SUPABASE_URL`,
+5. GitHub **Settings > Secrets and variables > Actions**. Secrets: `SUPABASE_URL`,
    `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`. Variables: `SITE_URL`, `MAIL_FROM`,
    `MAIL_POSTAL_ADDRESS`.
-5. When real data is live, set the variable `MORNING_EMAIL` to `on`. The email repeats
+6. When real data is live, set the variable `MORNING_EMAIL` to `on`. The email repeats
    what the site publishes: news only while there is no price licence, and how much prices moved
    once there is one and the variable `SHOW_PRICES` is `on` (see "Data sources and licences" in `ARCHITECTURE.md`).
 

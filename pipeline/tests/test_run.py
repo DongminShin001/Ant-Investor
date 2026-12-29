@@ -14,7 +14,7 @@ from ant_pipeline.content_models import CompanyReport, Filing, JobKey
 from ant_pipeline.coverage import STOCKS
 from ant_pipeline.explain import DraftBatch
 from ant_pipeline.llm import LLM
-from ant_pipeline.run import Sources, run
+from ant_pipeline.run import Sources, run, sources_from_env
 from ant_pipeline.sources import Article, Bar, SourceError
 from ant_pipeline.status import job_in
 from ant_pipeline.store import Locale, MemoryStore
@@ -368,3 +368,17 @@ def test_headlines_that_explain_nothing_do_not_make_a_move_news_driven() -> None
     run(store, sources(World(), ai), RETRY)
     assert got(store, "stockWhy", "TSLA", "en")[0]["basis"] == "none"
     assert got(store, "stockMoveType", "TSLA")[0]["kind"] != "news"
+
+
+def test_without_a_source_the_economic_numbers_are_off_and_the_rest_runs() -> None:
+    world = World()
+    store = MemoryStore()
+    status = run(store, Sources(prices=None, news=world, ai=None), NIGHT)
+    assert job(status, "numbers")["state"] == "off"
+    assert job(status, "news")["state"] == "ok"
+    assert ("numbers", "", "all") not in store.rows
+
+
+def test_real_runs_never_use_fred(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FRED_API_KEY", "k")
+    assert sources_from_env().economy is None

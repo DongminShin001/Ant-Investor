@@ -47,7 +47,6 @@ from .signals import (
     volume_ratio,
 )
 from .sources import Article, Bar, Economy, Filings, News, Prices, Reports, SourceError
-from .sources.fred import Fred
 from .sources.gdelt import Gdelt
 from .sources.sec import Sec, filing_headlines
 from .sources.twelve_data import FREE_CALLS_PER_MINUTE, TwelveData
@@ -71,10 +70,11 @@ class Sources:
     prices: Prices | None
     """None = no price licence: only what is free to show, which is the news, company filings and
     economic numbers. Nothing then says how or why a price moved."""
-    economy: Economy
     news: News
     ai: Sequence[LLM] | None
     """None = no AI keys yet: everything else still works."""
+    economy: Economy | None = None
+    """None = no source whose terms let us save its numbers."""
     filings: Filings | None = None
     """None = no contact address for the SEC yet."""
     reports: Reports | None = None
@@ -209,6 +209,9 @@ class _Run:
 
     def numbers(self) -> None:
         """Economic numbers, every run."""
+        if self.sources.economy is None:
+            self.outcomes["numbers"] = Outcome("off")
+            return
         numbers, notes, failed = fetch_numbers(self.sources.economy, self.now)
         # A number that failed keeps its last good value.
         old = {n["key"]: n for n in self.store.get("numbers", "", "all") or []}
@@ -473,7 +476,8 @@ def sources_from_env() -> Sources:
     has_ai = os.environ.get("GEMINI_API_KEY") and os.environ.get("GROQ_API_KEY")
     return Sources(
         prices=TwelveData(price_key, per_minute) if price_key else None,
-        economy=Fred(os.environ["FRED_API_KEY"]),
+        # Not FRED: its terms forbid saving its numbers in a database.
+        economy=None,
         news=Gdelt(NEWS_SITES),
         ai=providers_from_env() if has_ai else None,
         filings=sec,
@@ -489,15 +493,14 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs URLs, which can hold keys
 
-    missing = [
-        name
-        for name in ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "FRED_API_KEY")
-        if not os.environ.get(name)
-    ]
+    missing = [name for name in ("SUPABASE_URL", "SUPABASE_SECRET_KEY") if not os.environ.get(name)]
     if missing:
         log.error("Missing keys: %s. Add them to the repo's GitHub Secrets.", ", ".join(missing))
         return 1
     store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
+    if problem := store.problem():
+        log.error(problem)
+        return 1
     allow = [t.strip().upper() for t in args.allow.split(",") if t.strip()]
     status = run(store, sources_from_env(), datetime.now(UTC), everything=args.all, allow=allow)
 

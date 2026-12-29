@@ -96,6 +96,25 @@ class SupabaseStore:
         self._headers = {"apikey": secret_key}
         self._client = client or httpx.Client(timeout=30)
 
+    def problem(self) -> str | None:
+        """What is wrong with the database settings, in words the owner can act on."""
+        # The newest column the pipeline needs, so it also notices files that were not run.
+        params = {"select": "is_public", "limit": "1"}
+        try:
+            res = self._client.get(
+                f"{self._url}/site_content", params=params, headers=self._headers
+            )
+        except httpx.HTTPError as e:
+            return f"The database did not answer ({type(e).__name__}). Check SUPABASE_URL."
+        if res.status_code in (401, 403):
+            return "The database refused the key. SUPABASE_SECRET_KEY must start with sb_secret_."
+        if res.status_code in (400, 404):
+            return (
+                "The database tables are missing or old. Run every file in supabase/migrations "
+                "in the Supabase SQL Editor, in order."
+            )
+        return f"The database answered HTTP {res.status_code}." if res.is_error else None
+
     def get(self, key: str, item: str, locale: Locale) -> Any | None:
         params = {
             "select": "value",
