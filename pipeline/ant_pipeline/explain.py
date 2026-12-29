@@ -104,7 +104,7 @@ def _write(writer: LLM, requests: Sequence[Request], problems: dict[str, list[st
         for r in requests
     ]
     drafts: list[Draft] = []
-    for part in batched(items, writer.batch_size, strict=False):
+    for part in batched(items, writer.batch_size):
         user = json.dumps(part, ensure_ascii=False)
         drafts += writer.ask(requests[0].prompt, user, DraftBatch).drafts
     return drafts
@@ -179,7 +179,7 @@ def _explain_batch(
         company = writer.name.partition("/")[0]
         checker = next(p for p in providers if p.name.partition("/")[0] != company)
         verdicts: dict[str, list[str]] = {}
-        for part in batched(to_check, checker.batch_size, strict=False):
+        for part in batched(to_check, checker.batch_size):
             try:
                 verdicts |= ai_problems(checker, part)
             except LLMError as e:

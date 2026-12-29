@@ -117,7 +117,7 @@ def main() -> int:
         print(f"\nChecker: {checker.name}")
         try:
             by_ai: dict[str, list[str]] = {}
-            for part in batched(drafts, checker.batch_size, strict=False):
+            for part in batched(drafts, checker.batch_size):
                 by_ai |= ai_problems(checker, [(d, c.facts) for c, d in part])
         except LLMError as e:
             print(f"  FAILED TO RUN: {e}")

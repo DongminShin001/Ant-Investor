@@ -51,7 +51,6 @@ jobs:
           ALLOW: ${{ inputs.allow }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
           SHOW_PRICES: ${{ vars.SHOW_PRICES }} # anything but "on" keeps price rows private
           TWELVE_DATA_CALLS_PER_MINUTE: ${{ vars.TWELVE_DATA_CALLS_PER_MINUTE }}
