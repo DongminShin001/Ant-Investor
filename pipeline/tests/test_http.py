@@ -54,7 +54,37 @@ def test_groq() -> None:
 )
 def test_bad_answers_become_llm_errors(response: httpx.Response) -> None:
     with pytest.raises(LLMError):
-        Gemini("k", "m", client(response, [])).ask("sys", "user", Answer)
+        Gemini("k", "m", client(response, []), sleep=lambda _: None).ask("sys", "user", Answer)
+
+
+def test_a_limit_per_minute_is_waited_out() -> None:
+    answers = [httpx.Response(429, headers={"retry-after": "7"}), httpx.Response(200, json=GROQ_OK)]
+    http = httpx.Client(transport=httpx.MockTransport(lambda _: answers.pop(0)))
+    waits: list[float] = []
+    assert Groq("k", "m", http, sleep=waits.append).ask("sys", "user", Answer).ok
+    assert waits == [7]
+
+
+def test_a_used_up_day_is_not_waited_for() -> None:
+    seen: list[httpx.Request] = []
+    http = client(httpx.Response(429, headers={"retry-after": "3600"}), seen)
+    with pytest.raises(LLMError):
+        Groq("k", "m", http, sleep=lambda _: pytest.fail("waited")).ask("sys", "user", Answer)
+    assert len(seen) == 1
+
+
+@pytest.mark.parametrize(
+    ("response", "says"),
+    [
+        (httpx.Response(200, json=[]), None),
+        (httpx.Response(401), "SUPABASE_SECRET_KEY"),
+        (httpx.Response(404), "supabase/migrations"),
+        (httpx.Response(400), "supabase/migrations"),
+    ],
+)
+def test_wrong_database_settings_are_explained(response: httpx.Response, says: str | None) -> None:
+    problem = SupabaseStore("https://x.supabase.co", "k", client(response, [])).problem()
+    assert problem is None if says is None else says in (problem or "")
 
 
 def test_supabase_save_is_one_request() -> None:
