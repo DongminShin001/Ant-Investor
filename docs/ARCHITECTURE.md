@@ -317,6 +317,7 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 
 - API keys live only in GitHub Actions Secrets and Vercel env vars, never in the repo. See `.env.example` for the list.
 - The pipeline writes with Supabase's secret key (server only).
+- Packages are locked to exact versions and checked for fakes and malware on every pull request and every day; see [PACKAGES.md](PACKAGES.md).
 - The web app reads with the publishable key, on the server, and row-level security makes market tables read-only and user tables visible only to their owner (`supabase/migrations/`).
 
 ## Repo layout
