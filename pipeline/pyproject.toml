@@ -22,6 +22,12 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["ant_pipeline*"]
 
+# Packages come from uv.lock (exact versions with fingerprints), never "whatever is newest".
+[tool.uv]
+package = false # run from this folder; nothing is built
+no-build = true # ready-made wheels only: building a package would run its code
+exclude-newer = "7 days" # most malicious releases are found and removed within days
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
@@ -35,3 +41,4 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
