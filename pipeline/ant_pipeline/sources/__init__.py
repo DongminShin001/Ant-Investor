@@ -66,7 +66,9 @@ class StressDay:
 class Economy(Protocol):
     """US economic numbers, from the agencies that make them."""
 
-    def monthly(self, series_ids: Sequence[str], first_year: int, last_year: int) -> dict[str, Series]:
+    def monthly(
+        self, series_ids: Sequence[str], first_year: int, last_year: int
+    ) -> dict[str, Series]:
         """Values by the month they are about. A month that was never published is left out."""
 
     def fed_range(self, start: date, end: date) -> list[RateRange]: ...

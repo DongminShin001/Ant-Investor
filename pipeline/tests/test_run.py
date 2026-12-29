@@ -1,7 +1,7 @@
 """Whole runs with made-up providers: what is published, and what happens when parts fail."""
 
-from collections.abc import Iterable
-from datetime import UTC, date, datetime
+from collections.abc import Iterable, Sequence
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -14,8 +14,10 @@ from ant_pipeline.content_models import Filing, JobKey
 from ant_pipeline.coverage import STOCKS
 from ant_pipeline.explain import DraftBatch
 from ant_pipeline.llm import LLM
-from ant_pipeline.run import Sources, run, sources_from_env
-from ant_pipeline.sources import Article, Bar, SourceError
+from ant_pipeline.mood import mood
+from ant_pipeline.numbers import CORE_CPI, CPI, PAYROLLS, UNEMPLOYMENT
+from ant_pipeline.run import Sources, run
+from ant_pipeline.sources import Article, Bar, RateRange, Series, SourceError, StressDay
 from ant_pipeline.status import job_in
 from ant_pipeline.store import Locale, MemoryStore
 
@@ -24,8 +26,19 @@ RETRY = datetime(2026, 12, 29, 1, 17, tzinfo=UTC)
 DAY = date(2026, 12, 28)
 
 
+def stress_days(last: date) -> list[StressDay]:
+    """Five years that get calmer by the day, then a jump back to the middle."""
+    totals = [1 - i / 1000 for i in range(1800)]
+    totals[-1] = totals[900]
+    zero = dict.fromkeys(["stocks", "safeAssets", "funding", "swings"], 0.0)
+    return [
+        StressDay(last - timedelta(days=1799 - i), t, {"credit": t, **zero})
+        for i, t in enumerate(totals)
+    ]
+
+
 class World:
-    """Every provider at once. `down` names what fails: tickers, series, "news", "sec:TSLA"."""
+    """Every provider at once. `down` names what fails: tickers, "bls", "news", "sec:TSLA"."""
 
     def __init__(
         self,
@@ -51,12 +64,35 @@ class World:
         closes[-1] = closes[-2] * (self.jump if symbol in ("TSLA", "NVDA") else 1.002)
         return make_bars(self.day, closes)[-days:]
 
-    def series(self, series_id: str, start: date, units: str = "lin") -> list[tuple[date, float]]:
-        self._ask(series_id)
-        return [(date(2026, 10, 1), 3.5), (date(2026, 11, 1), 3.25)]
+    def monthly(
+        self, series_ids: Sequence[str], first_year: int, last_year: int
+    ) -> dict[str, Series]:
+        self._ask("bls")
+        months = [date(y, m, 1) for y in (2025, 2026) for m in range(1, 13)][:23]  # to November
+        return {
+            CPI: [(m, 100 * 1.0025**i) for i, m in enumerate(months)],
+            CORE_CPI: [(m, 100 * 1.002**i) for i, m in enumerate(months)],
+            UNEMPLOYMENT: [(m, 4.0 + i / 100) for i, m in enumerate(months)],
+            PAYROLLS: [(m, 150000 + 120 * i) for i, m in enumerate(months)],
+        }
 
-    def next_release(self, release_id: int, today: date) -> date | None:
-        return date(2027, 1, 13)
+    def fed_range(self, start: date, end: date) -> list[RateRange]:
+        self._ask("fed")
+        cut = date(2026, 12, 10)
+        days = [self.day - timedelta(days=i) for i in range(60, 0, -1)]
+        return [RateRange(d, 3.5, 3.75) if d >= cut else RateRange(d, 3.75, 4.0) for d in days]
+
+    def ten_year(self, today: date) -> Series:
+        self._ask("t10")
+        return [(self.day - timedelta(days=1), 4.1), (self.day, 4.12)]
+
+    def won_per_dollar(self) -> Series:
+        self._ask("won")
+        return [(date(2026, 12, 17), 1460.2), (date(2026, 12, 18), 1455.4)]
+
+    def stress(self) -> list[StressDay]:
+        self._ask("stress")
+        return stress_days(self.day)
 
     def articles(self, start: datetime, end: datetime) -> list[Article]:
         self._ask("news")
@@ -103,7 +139,7 @@ def test_a_good_night_without_ai_keys() -> None:
     assert status["problems"] == []
 
     published = {key for key, _, _ in store.rows}
-    not_yet = {"calendar", "stockHealth", "moodScore", "accuracyWeeks"}
+    not_yet = {"stockHealth", "accuracyWeeks"}
     ours = {k for k, p in load_content_map().items() if p.made_by not in (MadeBy.AI, MadeBy.PERSON)}
     assert published == ours - not_yet
 
@@ -114,11 +150,53 @@ def test_a_good_night_without_ai_keys() -> None:
     assert "short" not in {c["key"] for c in move["checks"]}
     assert [i["key"] for i in got(store, "indices")] == ["spy", "qqq", "dia", "iwm"]
     numbers = {n["key"]: n for n in got(store, "numbers", "", "all")}
-    assert numbers["cpi"]["value"] == "3.2%"
+    assert (numbers["cpi"]["value"], numbers["cpi"]["previous"]) == ("3.0%", "3.0%")
     assert numbers["cpi"]["next"] == "2027-01-13T08:30:00-05:00"
-    assert numbers["fed"]["value"] == "3.25–3.25%"
-    assert "2026년 11월" in got(store, "numberNotes", "", "ko")["fed"]
-    assert "November 1" in got(store, "numberNotes", "", "en")["usdkrw"]
+    assert (numbers["payrolls"]["value"], numbers["payrolls"]["event"]) == ("+120K", "jobs")
+    assert numbers["fed"]["value"] == "3.50–3.75%"
+    assert numbers["fed"]["next"] == "2027-01-27T14:00:00-05:00"
+    assert "2026년 12월" in got(store, "numberNotes", "", "ko")["fed"]
+    assert "December 18" in got(store, "numberNotes", "", "en")["usdkrw"]
+
+
+def test_the_calendar_has_every_report_and_only_that_releases_results() -> None:
+    store = MemoryStore()
+    run(store, sources(World()), NIGHT)
+    events = got(store, "calendar")
+    assert [e["key"] for e in events] == ["jobs", "cpi", "retail", "fed", "gdp", "spending"]
+    by_key = {e["key"]: e for e in events}
+    assert by_key["fed"]["last"] == {
+        "date": "2026-12-09T14:00:00-05:00",
+        "results": [{"number": "fed", "value": "3.50–3.75%", "before": "3.75–4.00%"}],
+    }
+    assert [r["number"] for r in by_key["cpi"]["last"]["results"]] == ["cpi", "coreCpi"]
+    assert by_key["gdp"]["last"]["results"] == []
+
+    # The provider is down for a night: the result stays, and /status says what is old.
+    status = run(store, sources(World(down={"bls"})), RETRY)
+    assert {"cpi", "coreCpi", "jobs", "payrolls"} == set(job(status, "numbers")["failed"])
+    assert got(store, "calendar") == events
+
+    # After the January report, November's number must not pass for its result.
+    late = datetime(2027, 1, 13, 22, 17, tzinfo=UTC)
+    run(store, sources(World(day=date(2027, 1, 13))), late)
+    cpi = next(e for e in got(store, "calendar") if e["key"] == "cpi")
+    assert cpi["last"] == {"date": "2027-01-13T08:30:00-05:00", "results": []}
+    assert cpi["next"] == "2027-02-11T08:30:00-05:00"
+
+
+def test_the_mood_meter() -> None:
+    store = MemoryStore()
+    run(store, sources(World()), NIGHT)
+    found = got(store, "mood")
+    assert (found["date"], found["score"], found["weekAgo"]) == ("2026-12-28", 50, 100)
+    status = run(store, sources(World(down={"stress"})), RETRY)
+    assert job(status, "numbers")["failed"] == ["mood"]
+    assert got(store, "mood") == found
+    # An index that stopped is not shown as today's mood.
+    late = datetime(2027, 1, 13, 22, 17, tzinfo=UTC)
+    with pytest.raises(SourceError, match="newest"):
+        mood(stress_days(DAY), late.date())
 
 
 def test_only_what_failed_is_tried_again() -> None:
@@ -140,7 +218,7 @@ def test_only_what_failed_is_tried_again() -> None:
 
     world = World()
     run(store, sources(world), RETRY)
-    assert "SPY" not in world.asked and "CPIAUCNS" in world.asked
+    assert "SPY" not in world.asked and "bls" in world.asked
 
 
 def test_a_filing_counts_as_news_and_missing_filings_as_unknown() -> None:
@@ -202,8 +280,8 @@ def test_a_split_error_is_held_until_a_person_allows_it() -> None:
 def test_failed_numbers_keep_their_last_value() -> None:
     store = MemoryStore()
     run(store, sources(World()), NIGHT)
-    status = run(store, sources(World(down={"UNRATE", "DEXKOUS"})), RETRY)
-    assert job(status, "numbers")["failed"] == ["jobs", "usdkrw"]
+    status = run(store, sources(World(down={"t10", "won"})), RETRY)
+    assert job(status, "numbers")["failed"] == ["t10", "usdkrw"]
     assert len(got(store, "numbers", "", "all")) == 7
 
 
@@ -346,8 +424,3 @@ def test_without_a_source_the_economic_numbers_are_off_and_the_rest_runs() -> No
     assert job(status, "numbers")["state"] == "off"
     assert job(status, "news")["state"] == "ok"
     assert ("numbers", "", "all") not in store.rows
-
-
-def test_real_runs_never_use_fred(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("FRED_API_KEY", "k")
-    assert sources_from_env().economy is None

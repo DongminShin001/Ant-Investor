@@ -131,7 +131,7 @@ def build_calendar(
 ) -> tuple[list[dict[str, Any]], bool]:
     """One entry per report, the soonest first, and whether every report has a next date."""
     kept = {e["key"]: e["last"] for e in old}
-    events = []
+    events: list[dict[str, Any]] = []
     for key, report in REPORTS.items():
         coming = next_time(key, now)
         if report.days[-1] - now.date() < RUNS_LOW:

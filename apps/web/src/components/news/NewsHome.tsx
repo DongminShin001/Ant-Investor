@@ -11,7 +11,7 @@ import { NotReady } from "../ContentStatus";
 import { HomeTitle } from "../home/HomeTitle";
 import { MoreList } from "../MoreList";
 import { WhyCard } from "../play/WhyCard";
-import { CalendarPanel, MacroPanel, TodaysWord } from "../SidePanels";
+import { CalendarPanel, MacroPanel, MoodPanel, TodaysWord } from "../SidePanels";
 import { Card, SectionTitle, Swap } from "../ui";
 import { UpdatedAgo } from "../UpdatedAgo";
 import { HeadlineList } from "./HeadlineList";
@@ -77,7 +77,7 @@ export async function NewsHome() {
   const { locale, dict } = await getI18n();
   const intl = LOCALE_META[locale].intl;
   const t = dict.news;
-  const [cards, calendar] = await Promise.all([getNewsCards(locale), getContent("calendar")]);
+  const cards = await getNewsCards(locale);
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12">
       <HomeTitle dict={dict} />
@@ -109,8 +109,9 @@ export async function NewsHome() {
               </span>
             </span>
           </Link>
+          <MoodPanel dict={dict} intl={intl} />
+          <CalendarPanel dict={dict} intl={intl} locale={locale} />
           <MacroPanel dict={dict} locale={locale} />
-          {calendar && <CalendarPanel dict={dict} intl={intl} locale={locale} />}
           <TodaysWord dict={dict} locale={locale} />
         </aside>
       </div>

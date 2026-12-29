@@ -151,18 +151,18 @@
     "maxAgeHours": 100,
     "needsPrices": true
   },
-  "moodScore": {
+  "mood": {
     "where": ["/"],
     "madeBy": "rules",
-    "source": "Not connected yet: our own mix of momentum and share of stocks rising",
-    "updates": "daily after the close",
+    "source": "Share of days in the past 5 years with a higher Financial Stress Index (Office of Financial Research, US Treasury)",
+    "updates": "with every run",
     "maxAgeHours": 100,
-    "needsPrices": true
+    "needsPrices": false
   },
   "numbers": {
     "where": ["/", "/numbers"],
     "madeBy": "data",
-    "source": "FRED: government and Fed series only",
+    "source": "Bureau of Labor Statistics, New York Fed, US Treasury, Federal Reserve",
     "updates": "with every run",
     "maxAgeHours": 100,
     "needsPrices": false
@@ -178,18 +178,10 @@
   "calendar": {
     "where": ["/", "/calendar/[event]"],
     "madeBy": "data",
-    "source": "Not connected yet: no free source for what the market expects may be shown publicly",
-    "updates": "daily; hourly on release days",
+    "source": "Release dates from each agency's own schedule (pipeline/ant_pipeline/release_calendar.py) + numbers",
+    "updates": "with every run",
     "maxAgeHours": 100,
-    "needsPrices": true
-  },
-  "calendarRecaps": {
-    "where": ["/calendar/[event]"],
-    "madeBy": "ai",
-    "source": "The release's result against what was expected + the market reaction",
-    "updates": "after each release",
-    "maxAgeHours": null,
-    "needsPrices": true
+    "needsPrices": false
   },
   "weekMoves": {
     "where": ["/big-picture"],

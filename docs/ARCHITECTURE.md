@@ -24,7 +24,7 @@ flowchart LR
     subgraph Fetch["1. Fetch (Python)"]
         TD[Twelve Data<br/>daily prices, volume]
         GD[GDELT<br/>news headlines]
-        FRED[FRED<br/>CPI, rates, jobs]
+        GOV[Official agencies<br/>CPI, rates, jobs, stress index]
     end
 
     CD{"2. Check + calculate<br/>right day? believable?<br/>weather, move type"}
@@ -49,7 +49,7 @@ flowchart LR
 
     USERS([Visitors])
 
-    CRON --> TD & GD & FRED --> CD
+    CRON --> TD & GD & GOV --> CD
     CD -- bad or missing --> REUSE
     CD -- good --> SB
     CD -- numbers + headlines --> GEM
@@ -66,7 +66,7 @@ flowchart LR
 | Step | What happens | Why this way |
 |---|---|---|
 | **Schedule** | `.github/workflows/update-data.yml` runs once after the US close and twice more to redo only what failed. Off until the repo variable `LIVE_JOBS` is `on`. | We show closing prices, so running more often would change nothing. No server to run. |
-| **1. Fetch** | `ant_pipeline/run.py` gets daily prices (Twelve Data), headlines (GDELT) and economic numbers (FRED) for the stocks in `coverage.py`. Each provider sits behind an interface in `sources/`, so it can be swapped by writing one class. | See [Data sources](#data-sources-and-licences) for what each may be used for. |
+| **1. Fetch** | `ant_pipeline/run.py` gets daily prices (Twelve Data), headlines (GDELT) and economic numbers (the agencies that make them) for the stocks in `coverage.py`. Each provider sits behind an interface in `sources/`, so it can be swapped by writing one class. | See [Data sources](#data-sources-and-licences) for what each may be used for. |
 | **2. Check and calculate** | Prices of the wrong day, impossible prices and moves above 35% (usually a split error) are refused. `signals.py` then calculates weather and move type, and one stock's pieces are saved together. | A stock never shows a price from one day beside a reason from another. `change_detection.py` is for running several times a day and is not used yet. |
 | **3. Summarize** | Tickers that need work are split into batches of ~20 (`batching.py`). Each batch goes to **Gemini Flash in one call**, with that ticker's fetched headlines in the prompt, asking for strict JSON. On error or rate limit it falls back to **Groq**. Groq gets one stock per call, because its free plan takes only 8,000 tokens a minute; the job waits when that minute is full. The JSON is checked against `schemas.py` (Pydantic): wrong tickers, missing fields, made-up sentiment values, over-long text, or drivers that don't cite a fetched headline are rejected and retried. A ticker with no relevant news gets "no clear news" rather than a guess. A batch that still fails is logged and alerted; the last good summary stays up. | 20 stocks per call means ~20x fewer AI calls. ~25 batches fit easily in one cron run, so no separate queue is needed. Grounding keeps the AI from inventing reasons. |
 | **4. Store** | Valid summaries go to **Supabase Postgres**, which holds both the full history (charts, "why it moved" timeline) and the latest rows the site shows. | One source of truth, one set of keys. |
@@ -168,12 +168,31 @@ Checked on 2026-12-28. "Public" means shown on a website anyone can open.
 | Source | Used for | Public use | We must show |
 |---|---|---|---|
 | [Twelve Data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) | Prices, funds that follow the indexes | Only from the Venture plan (from $149/month). The free plan is for private testing. This also covers signals calculated from the prices. | "Data provided by Twelve Data" near the data |
-| [FRED](https://fred.stlouisfed.org/docs/api/terms_of_use.html) | US inflation, jobs, rates, USD/KRW (published by the Fed every Monday) | Yes, for series made by the government or the Fed. Not S&P 500, VIX or consumer sentiment, which have other owners. | Their notice and terms link |
+| [Bureau of Labor Statistics](https://www.bls.gov/developers/termsOfService.htm) | US inflation and jobs | Yes | Their sentence (`dict.footer.official`) and the day we fetched it |
+| [New York Fed](https://www.newyorkfed.org/privacy/termsofuse) | The Fed's rate range | Yes, also for business | Their notice (`dict.footer.official`) |
+| US Treasury, [Fed H.10](https://www.federalreserve.gov/releases/h10/) | 10-year rate; won per dollar (every Monday) | Yes, US government work | Nothing |
+| [Office of Financial Research](https://www.financialresearch.gov/financial-stress-index/) | Financial Stress Index, for the Ant Mood Meter | Yes, US government work. Only the finished index: its ingredients (VIX and others) belong to companies. | Credit and link |
 | [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Company filings | Yes, free and official | Nothing, but every request must name a contact email (`SEC_USER_AGENT`) |
 | [GDELT](https://gdeltproject.org/about) | Finding headlines and press releases (title and link), from its [public files](https://blog.gdeltproject.org/?p=14974): one download covers every stock, without the search API's limit | Yes, any use | Credit and link |
 
 Not usable for a public site: yfinance (personal use only), Finnhub (personal use unless they
-approve in writing), FMP (separate display agreement).
+approve in writing), FMP (separate display agreement), and **FRED**: its
+[full terms](https://fred.stlouisfed.org/legal/terms/) forbid saving its content in a database and
+commercial use without written consent, even for numbers the government makes. `sources/fred.py`
+is unused for that reason.
+
+`python -m ant_pipeline.check_sources` asks the official sources for real, without keys.
+
+## Calendar and mood meter
+
+- **Dates** are copied by hand from each agency's yearly schedule into `release_calendar.py`. The log
+  warns 60 days before a list ends, and `/status` reports the calendar once it has.
+- **Results** show only for the release they belong to: a month's number is matched to the report
+  that published it, so last month's number never passes for a new result. We show no "market
+  expects" number, because no free source may be shown publicly.
+- **Ant Mood Meter** (`mood.py`): the share of days in the past five years that were more nervous than
+  the latest one, by the OFR Financial Stress Index. It is about two working days late, so the page
+  always shows its date. It measures stress, not greed, so the top step is "very calm".
 
 **While testing prices on the free plan, keep that site and its database private.**
 
@@ -286,7 +305,7 @@ Rough monthly picture. **Prices change; check each provider's pricing page befor
 |---|---|---|---|
 | GitHub Actions cron | Free | Free | No |
 | Gemini Flash / Groq | Free tier | Free tier or a few dollars | **No** (runs on a schedule) |
-| FRED, GDELT | Free | Free | No |
+| Official agencies, GDELT | Free | Free | No |
 | Twelve Data (prices) | Free for private testing | $0 while we launch without prices; then **from $149/month** (Venture; $124 paid yearly) | No |
 | Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (pages are cached, so it is read once per refresh, not per visitor) |
 | Vercel | Hobby (free) | **Pro (~$20)**, required for anything commercial such as ads | **Yes, slowly:** bandwidth. Pro includes a large monthly transfer allowance; beyond it you pay per GB. |

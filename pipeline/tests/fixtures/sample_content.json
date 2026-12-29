@@ -4902,10 +4902,37 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
-  "key": "moodScore",
+  "key": "mood",
   "item": "",
   "locale": "all",
-  "value": 64,
+  "value": {
+   "date": "2026-12-09",
+   "score": 64,
+   "weekAgo": 58,
+   "stress": -1.42,
+   "parts": [
+    {
+     "key": "credit",
+     "value": -0.61
+    },
+    {
+     "key": "stocks",
+     "value": -0.38
+    },
+    {
+     "key": "safeAssets",
+     "value": 0.12
+    },
+    {
+     "key": "funding",
+     "value": -0.2
+    },
+    {
+     "key": "swings",
+     "value": -0.35
+    }
+   ]
+  },
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
@@ -4949,22 +4976,23 @@
     "category": "jobs",
     "value": "4.2%",
     "previous": "4.1%",
-    "next": "2027-01-08T13:30:00Z"
+    "next": "2027-01-08T13:30:00Z",
+    "event": "jobs"
    },
    {
     "key": "payrolls",
     "category": "jobs",
     "value": "+150K",
     "previous": "+120K",
-    "next": "2027-01-08T13:30:00Z"
+    "next": "2027-01-08T13:30:00Z",
+    "event": "jobs"
    },
    {
     "key": "sentiment",
     "category": "economy",
     "value": "53.3",
     "previous": "51.0",
-    "next": "2026-12-18T15:00:00Z",
-    "event": "sentiment"
+    "next": "2026-12-18T15:00:00Z"
    },
    {
     "key": "vix",
@@ -5012,124 +5040,87 @@
   "value": [
    {
     "key": "cpi",
-    "date": "2026-12-15T13:30:00Z",
     "impact": "high",
-    "status": "upcoming",
-    "expected": "2.8%",
-    "previous": "2.7%",
-    "actual": null,
-    "number": "cpi",
+    "next": "2026-12-15T13:30:00Z",
     "last": {
      "date": "2026-11-12T13:30:00Z",
-     "actual": "2.7%",
-     "expected": "2.6%",
-     "previous": "2.6%",
-     "sp500Pct": -0.6,
-     "t10": "4.18%"
+     "results": [
+      {
+       "number": "cpi",
+       "value": "2.7%",
+       "before": "2.6%"
+      },
+      {
+       "number": "coreCpi",
+       "value": "3.0%",
+       "before": "3.0%"
+      }
+     ]
     }
    },
    {
     "key": "fed",
-    "date": "2026-12-16T19:00:00Z",
     "impact": "high",
-    "status": "upcoming",
-    "expected": "3.75–4.00%",
-    "previous": "3.75–4.00%",
-    "actual": null,
-    "number": "fed",
+    "next": "2026-12-16T19:00:00Z",
     "last": {
      "date": "2026-10-28T18:00:00Z",
-     "actual": "3.75–4.00%",
-     "expected": "3.75–4.00%",
-     "previous": "3.75–4.00%",
-     "sp500Pct": 0.3,
-     "t10": "4.02%"
+     "results": [
+      {
+       "number": "fed",
+       "value": "3.75–4.00%",
+       "before": "3.75–4.00%"
+      }
+     ]
     }
    },
    {
-    "key": "claims",
-    "date": "2026-12-17T13:30:00Z",
+    "key": "retail",
     "impact": "medium",
-    "status": "upcoming",
-    "expected": "220K",
-    "previous": "216K",
-    "actual": null,
+    "next": "2026-12-17T13:30:00Z",
     "last": {
-     "date": "2026-12-10T13:30:00Z",
-     "actual": "216K",
-     "expected": "221K",
-     "previous": "218K",
-     "sp500Pct": 0.1,
-     "t10": "4.10%"
+     "date": "2026-11-17T13:30:00Z",
+     "results": []
     }
    },
    {
-    "key": "sentiment",
-    "date": "2026-12-18T15:00:00Z",
-    "impact": "low",
-    "status": "upcoming",
-    "expected": "52.0",
-    "previous": "53.3",
-    "actual": null,
-    "number": "sentiment",
+    "key": "gdp",
+    "impact": "medium",
+    "next": "2026-12-23T13:30:00Z",
     "last": {
-     "date": "2026-11-20T15:00:00Z",
-     "actual": "53.3",
-     "expected": "52.5",
-     "previous": "51.0",
-     "sp500Pct": 0.2,
-     "t10": "4.09%"
+     "date": "2026-11-25T13:30:00Z",
+     "results": []
+    }
+   },
+   {
+    "key": "spending",
+    "impact": "medium",
+    "next": "2026-12-23T13:30:00Z",
+    "last": {
+     "date": "2026-11-25T13:30:00Z",
+     "results": []
+    }
+   },
+   {
+    "key": "jobs",
+    "impact": "high",
+    "next": "2027-01-08T13:30:00Z",
+    "last": {
+     "date": "2026-12-04T13:30:00Z",
+     "results": [
+      {
+       "number": "jobs",
+       "value": "4.2%",
+       "before": "4.1%"
+      },
+      {
+       "number": "payrolls",
+       "value": "+150K",
+       "before": "+120K"
+      }
+     ]
     }
    }
   ],
-  "updated_at": "2026-12-11T21:10:00Z"
- },
- {
-  "key": "calendarRecaps",
-  "item": "",
-  "locale": "en",
-  "value": {
-   "cpi": {
-    "date": "2026-11-12",
-    "text": "Inflation came in a bit hotter than expected, so stocks dipped and yields rose."
-   },
-   "fed": {
-    "date": "2026-10-28",
-    "text": "The Fed held rates steady, as expected."
-   },
-   "claims": {
-    "date": "2026-12-10",
-    "text": "Claims stayed low: the job market is still steady."
-   },
-   "sentiment": {
-    "date": "2026-11-20",
-    "text": "People felt a little better about spending."
-   }
-  },
-  "updated_at": "2026-12-11T21:10:00Z"
- },
- {
-  "key": "calendarRecaps",
-  "item": "",
-  "locale": "ko",
-  "value": {
-   "cpi": {
-    "date": "2026-11-12",
-    "text": "물가가 예상보다 조금 높게 나와 주가는 살짝 내리고 금리는 올랐어요."
-   },
-   "fed": {
-    "date": "2026-10-28",
-    "text": "연준은 예상대로 금리를 동결했어요."
-   },
-   "claims": {
-    "date": "2026-12-10",
-    "text": "청구 건수가 낮게 유지됐어요. 고용 시장은 아직 탄탄해요."
-   },
-   "sentiment": {
-    "date": "2026-11-20",
-    "text": "소비 심리가 조금 좋아졌어요."
-   }
-  },
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {

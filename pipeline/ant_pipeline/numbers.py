@@ -3,46 +3,54 @@
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime, time, timedelta
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
 from typing import Any
 
+from .content_models import CalendarKey
 from .fact_check import Lang
 from .market_calendar import NEW_YORK
-from .sources import Economy, SourceError
+from .release_calendar import Latest, next_time, show_range
+from .sources import Economy, RateRange, Series, SourceError
 
 log = logging.getLogger(__name__)
-CPI_RELEASE = 10
-JOBS_RELEASE = 50
-RELEASE_TIME = time(8, 30)
-"""New York time, for both the inflation and the jobs report."""
+CPI = "CUUR0000SA0"
+CORE_CPI = "CUUR0000SA0L1E"
+UNEMPLOYMENT = "LNS14000000"
+PAYROLLS = "CES0000000001"
+"""Series names at the Bureau of Labor Statistics. Prices are the ones without seasonal
+adjustment, because the yearly change the news quotes comes from those."""
+UNKNOWN = "–"
+"""Shown when a month was never published, such as October 2025 (government shutdown)."""
+TOO_OLD = timedelta(days=10)
 ORDER = ("cpi", "coreCpi", "fed", "t10", "jobs", "payrolls", "usdkrw")
 INFLATION_GOAL = 2.0
 
-Series = list[tuple[date, float]]
 Notes = dict[Lang, dict[str, str]]
 
 
-def _number(
-    key: str, category: str, value: str, previous: str, next_: Any = None
-) -> dict[str, Any]:
-    return {"key": key, "category": category, "value": value, "previous": previous, "next": next_}
-
-
-def _fed(low: Series, high: Series) -> tuple[str, str, date | None]:
+def _fed(days: list[RateRange]) -> tuple[str, str, date | None]:
     """Range now, range before the last change, and the day it changed."""
-    lows = dict(low)
     steps: list[tuple[date, str]] = []
-    for day, top in high:
-        if day not in lows:
-            continue
-        text = f"{lows[day]:.2f}–{top:.2f}%"
+    for d in days:
+        text = show_range(d)
         if not steps or steps[-1][1] != text:
-            steps.append((day, text))
-    if not steps:
-        raise SourceError("FRED: the two ends of the Fed's rate do not line up")
+            steps.append((d.day, text))
     if len(steps) == 1:
         return steps[0][1], steps[0][1], None
     return steps[-1][1], steps[-2][1], steps[-1][0]
+
+
+def _months_back(day: date, months: int) -> date:
+    years, month = divmod(day.year * 12 + day.month - 1 - months, 12)
+    return date(years, month + 1, 1)
+
+
+def yearly_change(levels: Series, month: date) -> float | None:
+    """How much higher than twelve months earlier, in percent, as the agency rounds it."""
+    by_month = dict(levels)
+    now, before = by_month.get(month), by_month.get(_months_back(month, 12))
+    return round((now / before - 1) * 100, 1) if now and before else None
 
 
 def _cpi_note(now: float) -> dict[Lang, str]:
@@ -88,70 +96,114 @@ def _fed_note(changed: date | None) -> dict[Lang, str]:
     }
 
 
-def fetch_numbers(
-    economy: Economy, now: datetime
-) -> tuple[dict[str, dict[str, Any]], Notes, list[str]]:
-    """Numbers by key, notes per language, and the keys that could not be fetched."""
+@dataclass
+class Fetched:
+    numbers: dict[str, dict[str, Any]] = field(default_factory=dict)
+    notes: Notes = field(default_factory=lambda: {"en": {}, "ko": {}})
+    latest: Latest = field(default_factory=Latest)
+    failed: list[str] = field(default_factory=list)
+    """The numbers that could not be fetched."""
+
+
+def fetch_numbers(economy: Economy, now: datetime) -> Fetched:
     today = now.astimezone(NEW_YORK).date()
-    start = today - timedelta(days=800)
-    numbers: dict[str, dict[str, Any]] = {}
-    notes: Notes = {"en": {}, "ko": {}}
+    out = Fetched()
 
     def note(key: str, texts: dict[Lang, str]) -> None:
         for lang, text in texts.items():
-            notes[lang][key] = text
+            out.notes[lang][key] = text
 
-    def next_time(release: int) -> datetime | None:
-        try:
-            day = economy.next_release(release, today)
-        except SourceError as e:
-            log.warning("No next release date: %s", e)
-            return None
-        return datetime.combine(day, RELEASE_TIME, NEW_YORK) if day else None
+    def add(key: str, category: str, value: str, previous: str, event: CalendarKey | None) -> None:
+        number: dict[str, Any] = {"key": key, "category": category}
+        number |= {"value": value, "previous": previous, "next": None}
+        if event:
+            number |= {"next": next_time(event, now), "event": event}
+        out.numbers[key] = number
 
-    # The 12-month change the news quotes is the one without seasonal adjustment.
-    def cpi() -> None:
-        s = economy.series("CPIAUCNS", start, "pc1")
-        numbers["cpi"] = _number(
-            "cpi", "prices", f"{s[-1][1]:.1f}%", f"{s[-2][1]:.1f}%", next_time(CPI_RELEASE)
+    def monthly(
+        key: str, category: str, event: CalendarKey, month: date, value: str, previous: str | None
+    ) -> None:
+        add(key, category, value, previous or UNKNOWN, event)
+        out.latest.values[key] = (value, previous or UNKNOWN)
+        out.latest.months[key] = month
+
+    try:
+        ids = (CPI, CORE_CPI, UNEMPLOYMENT, PAYROLLS)
+        bls: dict[str, Series] = economy.monthly(ids, today.year - 2, today.year)
+    except SourceError as e:
+        log.error("%s", e)
+        bls = {}
+
+    def levels(series_id: str) -> Series:
+        if series_id not in bls:
+            raise SourceError("nothing from BLS")
+        return bls[series_id]
+
+    def inflation(key: str, series_id: str) -> float:
+        series = levels(series_id)
+        month = series[-1][0]
+        change = yearly_change(series, month)
+        if change is None:
+            raise SourceError(f"BLS: no value a year before {month}")
+        before = yearly_change(series, _months_back(month, 1))
+        monthly(
+            key,
+            "prices",
+            "cpi",
+            month,
+            f"{change:.1f}%",
+            None if before is None else f"{before:.1f}%",
         )
-        note("cpi", _cpi_note(s[-1][1]))
+        return change
+
+    def cpi() -> None:
+        note("cpi", _cpi_note(inflation("cpi", CPI)))
 
     def core() -> None:
-        s = economy.series("CPILFENS", start, "pc1")
-        numbers["coreCpi"] = _number(
-            "coreCpi", "prices", f"{s[-1][1]:.1f}%", f"{s[-2][1]:.1f}%", next_time(CPI_RELEASE)
-        )
+        inflation("coreCpi", CORE_CPI)
 
     def fed() -> None:
-        value, before, changed = _fed(
-            economy.series("DFEDTARL", start), economy.series("DFEDTARU", start)
-        )
-        numbers["fed"] = _number("fed", "rates", value, before)
+        days = economy.fed_range(today - timedelta(days=800), today)
+        _fresh(days[-1].day, today)
+        out.latest.rates = days
+        value, before, changed = _fed(days)
+        add("fed", "rates", value, before, "fed")
         note("fed", _fed_note(changed))
 
     def t10() -> None:
-        s = economy.series("DGS10", start)
-        numbers["t10"] = _number("t10", "rates", f"{s[-1][1]:.2f}%", f"{s[-2][1]:.2f}%")
+        s = economy.ten_year(today)
+        _fresh(s[-1][0], today)
+        add("t10", "rates", f"{s[-1][1]:.2f}%", f"{s[-2][1]:.2f}%", None)
 
     def jobs() -> None:
-        s = economy.series("UNRATE", start)
-        numbers["jobs"] = _number(
-            "jobs", "jobs", f"{s[-1][1]:.1f}%", f"{s[-2][1]:.1f}%", next_time(JOBS_RELEASE)
-        )
-        note("jobs", _jobs_note(s[-1][1], s[-2][1]))
+        s = levels(UNEMPLOYMENT)
+        month, rate = s[-1]
+        before = dict(s).get(_months_back(month, 1))
+        text = None if before is None else f"{before:.1f}%"
+        monthly("jobs", "jobs", "jobs", month, f"{rate:.1f}%", text)
+        if before is not None:
+            note("jobs", _jobs_note(rate, before))
 
     def payrolls() -> None:
-        s = economy.series("PAYEMS", start, "chg")  # thousands of people
-        numbers["payrolls"] = _number(
-            "payrolls", "jobs", f"{s[-1][1]:+,.0f}K", f"{s[-2][1]:+,.0f}K", next_time(JOBS_RELEASE)
-        )
+        people = dict(levels(PAYROLLS))  # thousands
+        month = max(people)
+
+        def added(m: date) -> str | None:
+            before = people.get(_months_back(m, 1))
+            return f"{people[m] - before:+,.0f}K" if m in people and before else None
+
+        value = added(month)
+        if value is None:
+            raise SourceError(f"BLS: no value a month before {month}")
+        monthly("payrolls", "jobs", "jobs", month, value, added(_months_back(month, 1)))
 
     def usdkrw() -> None:
         # The Fed publishes a week of daily rates every Monday, so the note says which day it is.
-        s = economy.series("DEXKOUS", start)
-        numbers["usdkrw"] = _number("usdkrw", "market", f"{s[-1][1]:,.0f}", f"{s[-2][1]:,.0f}")
+        s = economy.won_per_dollar()
         day = s[-1][0]
+        if today - day > 2 * TOO_OLD:
+            raise SourceError(f"Fed H.10: the newest rate is from {day}")
+        add("usdkrw", "market", f"{s[-1][1]:,.0f}", f"{s[-2][1]:,.0f}", None)
         note(
             "usdkrw",
             {
@@ -160,11 +212,15 @@ def fetch_numbers(
             },
         )
 
-    failed: list[str] = []
     for key, fetch in zip(ORDER, (cpi, core, fed, t10, jobs, payrolls, usdkrw), strict=True):
         try:
             fetch()
         except SourceError as e:
             log.error("Number %s: %s", key, e)
-            failed.append(key)
-    return numbers, notes, failed
+            out.failed.append(key)
+    return out
+
+
+def _fresh(day: date, today: date) -> None:
+    if today - day > TOO_OLD:
+        raise SourceError(f"the newest value is from {day}")

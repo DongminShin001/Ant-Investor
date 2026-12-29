@@ -27,10 +27,10 @@ investment advice in most countries).
 - [x] One switch, `DATA_MODE`: `sample` (made-up data with a banner) or `live` (real data from Supabase), sharing the same map, data shapes and pages
 - [x] AI writer with a fact check before publishing: our own rules, then a second AI from another company; text that fails is rewritten, then held back and logged
 - [x] GitHub Actions schedule: once after the US close plus two retries for what failed (`update-data.yml`, off until `LIVE_JOBS` is on)
-- [x] Real data jobs for the first 10 US stocks (TSLA, NVDA, AAPL, MSFT, AMZN, GOOGL, META, AVGO, PLTR, AMD): prices (Twelve Data), headlines (GDELT), economic numbers (FRED). Tested without keys only
+- [x] Real data jobs for the first 10 US stocks (TSLA, NVDA, AAPL, MSFT, AMZN, GOOGL, META, AVGO, PLTR, AMD): prices (Twelve Data), headlines (GDELT), economic numbers (official agencies). Tested without keys only
 - [x] Public data status page (`/status`): last update per job, what is late or missing now, problems in the last 90 days
 - [ ] First run with real keys, compared by hand with another site
-- [ ] Own market mood score ("Ant Mood Meter") and an economic calendar from sources we may show publicly
+- [x] Own market mood score ("Ant Mood Meter") and an economic calendar from sources we may show publicly
 - [x] Daily price history (OHLCV candles) per ticker, a bit over three years, for long-term charts
 - [ ] Keep every day's "why it moved" summary as history, so big-move days can be marked on the chart
 - [ ] Change detection wired to real data (only re-analyze movers and new news)
@@ -55,7 +55,7 @@ investment advice in most countries).
   - [x] SEC filings as free, official evidence (`sources/sec.py`)
   - [x] Both run on the schedule (`update-data.yml`, `accuracy.yml`), and the AI writer gets filings together with the news
 - [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
-- [ ] **You:** create Supabase, FRED, Google AI Studio, Groq and Twelve Data (free plan) accounts and add keys to GitHub Secrets
+- [ ] **You:** create Supabase, Google AI Studio, Groq and Twelve Data (free plan) accounts and add keys to GitHub Secrets
 
 ## Phase 3: Web UI
 - [x] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
@@ -83,7 +83,7 @@ investment advice in most countries).
 - [x] Big moves page (`/big-moves`): what happened, distance from the peak, past S&P 500 drops and recovery times, questions to ask, your own reasons; on big days the home page shows a banner instead of a separate tab
 - [x] Big picture archive (`/big-picture`): this week day by day, last week, month by month, year by year (sample data except past yearly returns)
 - [x] Big numbers page (`/numbers`): every macro number by category, star up to 4 to show on home (saved on the device)
-- [x] Calendar event pages (`/calendar/[event]`): upcoming / released / delayed states, expected vs actual, last release and market reaction, linked number
+- [x] Calendar event pages (`/calendar/[event]`): next date, the last result against the one before, and a link to the official release (no "market expects" number: no free source may be shown publicly)
 - [x] US service standard in both languages: green up and red down, search by English or Korean name
 - [x] Dollars only in both languages (won returns dropped), and S&P 500 / Nasdaq / Dow on home instead of USD/KRW
 - [x] Times in the reader's own time zone with New York time next to it
@@ -101,7 +101,7 @@ investment advice in most countries).
 - [x] "Today's why?" (`/play/why`): one real, sourced price move a day, four reasons, three tries with clues, and a spoiler-free share text; starts with 20 checked events
 - [ ] Fresh "Today's why?" questions drafted from the day's biggest real move (needs the Phase 2 news fetchers; each one checked against its source before it is shown)
 - [x] "Ant match" (`/play/match`): compare your ant type and ant percentage with a friend's through a link, no account needed
-- [ ] Side panel: Ant Mood Meter, macro, economic calendar
+- [x] Side panel: Ant Mood Meter, macro, economic calendar
 - [x] Terms of Service draft in English and Korean (`/terms`), with the "not financial advice" rules
 - [ ] **You:** review the terms (best with a lawyer) and fill in the blanks (`docs/ACCOUNTS.md`, "Terms of Service")
 
@@ -128,6 +128,7 @@ investment advice in most countries).
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
+- 2026-12-29: Built the economic calendar and the Ant Mood Meter without paid data, and connected the economic numbers to the agencies that make them. The mood meter now uses the Financial Stress Index of the US Treasury's research office instead of VIX, momentum and rising stocks, which need a licence; its steps run from "very nervous" to "very calm", because low stress is not the same as overexcitement. The calendar covers six reports (inflation, jobs, Fed, retail sales, GDP, spending). "Market expects", the market's reaction and consumer sentiment were dropped: no free source may be shown publicly.
 - 2026-12-29: Economic numbers no longer come from FRED. Its full terms forbid saving its numbers in a database, also government-made ones. The numbers job is off until it reads from the agencies themselves, so the first real run can test everything else.
 - 2026-12-29: Added package safety (Dongmin asked for high security against fake packages aimed at AI tools): exact versions with fingerprints everywhere, no code runs during installs, a 7-day wait for new versions, an approved list, and a daily check against known malware. The jobs that hold our secret keys used to install whatever Python version was newest that day; now they install only checked versions.
 - 2026-12-28: Made the app easier for beginners (Dongmin asked for more that can be done without new accounts). Our own review found that Easy only changed one list and still showed the 200-day average, P/E and RSI, and that the phone home page was about 7 screens long. Reasons for today's moves now come right after the market on the home page.

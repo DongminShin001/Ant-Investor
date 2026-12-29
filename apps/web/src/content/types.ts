@@ -86,19 +86,29 @@ export interface MacroNumber {
   event?: CalendarKey;
 }
 
+/** A big economic report: when it comes out next, and how the last one turned out. */
 export interface CalendarEvent {
   key: CalendarKey;
-  date: string;
   impact: "high" | "medium" | "low";
-  status: "upcoming" | "released" | "delayed";
-  expected: string;
-  previous: string;
-  /** Result once released (this release), else null. */
-  actual: string | null;
-  /** The number this release updates. */
-  number?: NumberKey;
-  /** The previous release, so every page can show what a result looks like. */
-  last: { date: string; actual: string; expected: string; previous: string; sp500Pct: number; t10: string };
+  next: string; // ISO 8601
+  last: {
+    date: string; // ISO 8601
+    /** Empty when the numbers are not on our site, or not out yet. */
+    results: { number: NumberKey; value: string; before: string }[];
+  } | null;
+}
+
+/** Ant Mood Meter: how calm the markets are compared with the past five years. */
+export interface Mood {
+  date: string; // YYYY-MM-DD
+  /** 0 = very nervous, 100 = very calm: the share of days that were more nervous. */
+  score: number;
+  /** The same score a week earlier. */
+  weekAgo: number;
+  /** The official stress index behind it. 0 is normal, above 0 is more nervous. */
+  stress: number;
+  /** What adds to the stress index (above 0) or takes from it (below 0). */
+  parts: { key: "credit" | "stocks" | "safeAssets" | "funding" | "swings"; value: number }[];
 }
 
 /** A sentence about one day. Pages only show it next to that same day's numbers. */
@@ -159,15 +169,13 @@ export interface Content {
   /** What the news about the US economy said. */
   marketNews: DayText;
   weekTakeaways: string[];
-  /** Ant Mood Meter, 0-100. */
-  moodScore: number;
+  mood: Mood;
 
   numbers: MacroNumber[];
   /** A note about the latest reading, for numbers whose fixed note is not enough. */
   numberNotes: Partial<Record<NumberKey, string>>;
+  /** The soonest first. */
   calendar: CalendarEvent[];
-  /** What happened at each event's last release. */
-  calendarRecaps: Partial<Record<CalendarKey, DayText>>;
 
   weekMoves: {
     /** Monday of the week, even when it is a holiday. */
