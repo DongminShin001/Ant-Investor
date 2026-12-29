@@ -13,7 +13,7 @@ from typing import Any, Literal
 from .content_models import JobKey
 from .market_calendar import due_after
 
-JOBS: tuple[JobKey, ...] = ("prices", "market", "numbers", "news", "filings", "why")
+JOBS: tuple[JobKey, ...] = ("prices", "market", "numbers", "news", "filings", "health", "why")
 KEEP_PROBLEMS = timedelta(days=90)
 State = Literal["ok", "partial", "failed", "off"]
 

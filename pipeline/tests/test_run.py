@@ -10,7 +10,7 @@ from test_explain import FakeLLM
 from test_signals import make_bars
 
 from ant_pipeline.content_map import MadeBy, load_content_map
-from ant_pipeline.content_models import Filing, JobKey
+from ant_pipeline.content_models import CompanyReport, Filing, JobKey
 from ant_pipeline.coverage import STOCKS
 from ant_pipeline.explain import DraftBatch
 from ant_pipeline.llm import LLM
@@ -38,7 +38,8 @@ def stress_days(last: date) -> list[StressDay]:
 
 
 class World:
-    """Every provider at once. `down` names what fails: tickers, "bls", "news", "sec:TSLA"."""
+    """Every provider at once. `down` names what fails: tickers, "bls", "news", "sec:TSLA",
+    "report:TSLA"."""
 
     def __init__(
         self,
@@ -106,9 +107,24 @@ class World:
         items = ["2.02"] if ticker == "NVDA" else ["5.07"]
         return [Filing(form="8-K", items=items, filed_at=filed, url=url)]
 
+    def report(self, ticker: str, cik: int, today: date) -> CompanyReport:
+        self._ask(f"report:{ticker}")
+        return CompanyReport(
+            period_end=date(2026, 9, 30),
+            filed_at=date(2026, 10, 25),
+            form="10-Q",
+            url=f"https://www.sec.gov/Archives/edgar/data/{cik}/1/x-index.htm",
+            revenue=120,
+            revenue_before=100,
+            operating_income=12,
+            owed=20,
+            owed_is_everything=False,
+            equity=10,
+        )
+
 
 def sources(world: World, ai: list[LLM] | None = None) -> Sources:
-    return Sources(prices=world, economy=world, news=world, ai=ai, filings=world)
+    return Sources(prices=world, economy=world, news=world, ai=ai, filings=world, reports=world)
 
 
 def job(status: dict[str, Any], key: JobKey) -> dict[str, Any]:
@@ -134,12 +150,13 @@ def test_a_good_night_without_ai_keys() -> None:
         "numbers": "ok",
         "news": "ok",
         "filings": "ok",
+        "health": "ok",
         "why": "off",
     }
     assert status["problems"] == []
 
     published = {key for key, _, _ in store.rows}
-    not_yet = {"stockHealth", "accuracyWeeks"}
+    not_yet = {"stockValue", "accuracyWeeks"}
     ours = {k for k, p in load_content_map().items() if p.made_by not in (MadeBy.AI, MadeBy.PERSON)}
     assert published == ours - not_yet
 
@@ -269,6 +286,19 @@ def test_old_prices_are_kept_and_never_called_new() -> None:
     assert got(store, "stockPrices", "TSLA", "all") == before
 
 
+def test_company_health_needs_no_prices_and_keeps_the_last_good_report() -> None:
+    store = MemoryStore()
+    status = run(store, free(World(down={"report:AMD"})), NIGHT)
+    assert (job(status, "health")["state"], job(status, "health")["failed"]) == ("partial", ["AMD"])
+    assert got(store, "stockHealth", "AMD") is None
+    tesla = got(store, "stockHealth", "TSLA")
+    assert [tesla[k]["status"] for k in ("growth", "margin", "debt")] == ["good", "ok", "weak"]
+    status = run(store, free(World(down={"report:TSLA"})), RETRY)
+    assert got(store, "stockHealth", "TSLA") == tesla
+    assert got(store, "stockHealth", "AMD")
+    assert job(status, "why")["state"] == "off"
+
+
 def test_a_split_error_is_held_until_a_person_allows_it() -> None:
     store = MemoryStore()
     status = run(store, sources(World(jump=0.25)), NIGHT)
@@ -339,6 +369,7 @@ def test_free_start_without_a_price_licence() -> None:
         "numbers": "ok",
         "news": "ok",
         "filings": "off",
+        "health": "off",
         "why": "partial",
     }
     free = {k for k, p in load_content_map().items() if not p.needs_prices}
@@ -363,7 +394,7 @@ class Reporter(FakeLLM):
 
 
 def free(world: World, ai: list[LLM] | None = None) -> Sources:
-    return Sources(prices=None, economy=world, news=world, ai=ai, filings=world)
+    return Sources(prices=None, economy=world, news=world, ai=ai, filings=world, reports=world)
 
 
 def test_news_is_retold_without_prices() -> None:

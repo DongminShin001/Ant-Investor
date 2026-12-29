@@ -1,6 +1,6 @@
-"""Rules that describe a price: long-term weather, move type and what the market did.
+"""Rules that describe a price (long-term weather, move type, what the market did) and a company.
 
-`big_picture` and `diagnose` are the same rules as apps/web/src/lib/analysis.ts, which the
+`big_picture`, `diagnose` and `health` are the same rules as apps/web/src/lib/analysis.ts, which the
 sample data uses. tests/test_signals.py checks both give the same answers. They describe what
 happened and are never buy or sell signals.
 """
@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
+from .content_models import CompanyReport
 from .sources import Bar
 
 BIG_FALL_PCT = -3.0
@@ -149,6 +150,26 @@ def diagnose(bars: Sequence[Bar], ctx: Context, i: int = -1) -> dict[str, Any]:
         else None,
     ]
     return {"kind": kind, "scope": move_scope(pct, market), "checks": [c for c in checks if c]}
+
+
+# ---------------------------------------------------------------- the company itself
+
+
+def health(r: CompanyReport) -> dict[str, Any]:
+    """Growth, margin and debt of `stockHealth`: the same limits for every company."""
+
+    def grade(value: float, good: float, ok: float) -> dict[str, Any]:
+        return {
+            "value": value,
+            "status": "good" if value >= good else "ok" if value >= ok else "weak",
+        }
+
+    debt = r.owed / r.equity
+    return {
+        "growth": grade((r.revenue / r.revenue_before - 1) * 100, 10, 0),
+        "margin": grade(r.operating_income / r.revenue * 100, 15, 5),
+        "debt": {**grade(-debt, -0.5, -1.5), "value": debt},
+    }
 
 
 # ---------------------------------------------------------------- the whole market

@@ -7,7 +7,7 @@ import {
   valueCheck,
   type BigPicture,
   type Check,
-  type Fundamentals,
+  type CompanyReport,
   type MoveKind,
   type MoveScope,
 } from "@/lib/analysis";
@@ -29,6 +29,14 @@ interface EventSeed {
   market: number; // whole-market move that day, %
   news: boolean;
   volMult?: number; // override the volume spike
+}
+
+interface Fundamentals {
+  pe: number;
+  peAvg5y: number;
+  revenueGrowthPct: number;
+  profitMarginPct: number;
+  debtToEquity: number;
 }
 
 interface StockSeed {
@@ -291,6 +299,25 @@ function sampleFilings(b: Built): Filing[] {
   });
 }
 
+/** Made-up reports: every company sells exactly $100 billion, so nobody takes them for real. */
+function sampleReport({ seed }: Built): CompanyReport {
+  const f = seed.fundamentals;
+  const revenue = 100e9;
+  const equity = 50e9;
+  return {
+    periodEnd: "2026-09-30",
+    filedAt: "2026-10-29",
+    form: "10-Q",
+    url: `https://www.sec.gov/edgar/browse/?CIK=${seed.ticker}`,
+    revenue,
+    revenueBefore: Math.round(revenue / (1 + f.revenueGrowthPct / 100)),
+    operatingIncome: Math.round((revenue * f.profitMarginPct) / 100),
+    owed: Math.round(equity * f.debtToEquity),
+    owedIsEverything: seed.ticker === "PLTR",
+    equity,
+  };
+}
+
 /** Daily closes of an S&P 500 stand-in, scaled so the last value is `lastClose`. */
 export function sampleMarketHistory(lastClose: number): Content["marketHistory"] {
   const rand = mulberry32(seedOf("SPX"));
@@ -313,5 +340,6 @@ export const sampleStocks = {
   stockFilings: byTicker(sampleFilings),
   stockHeadlines: byTicker(sampleHeadlines),
   stockWeather: byTicker((b) => b.big),
-  stockHealth: byTicker((b) => ({ valueCheck: valueCheck(b.candles, b.seed.fundamentals), health: health(b.seed.fundamentals) })),
+  stockHealth: byTicker((b) => ({ ...sampleReport(b), ...health(sampleReport(b)) })),
+  stockValue: byTicker((b) => valueCheck(b.candles, b.seed.fundamentals)),
 } satisfies Partial<Content>;

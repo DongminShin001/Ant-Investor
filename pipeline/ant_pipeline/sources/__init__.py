@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Protocol
 
-from ..content_models import Filing
+from ..content_models import CompanyReport, Filing
 
 
 class SourceError(Exception):
@@ -88,3 +88,8 @@ class News(Protocol):
 class Filings(Protocol):
     def latest(self, ticker: str, cik: int) -> list[Filing]:
         """The company's own official reports, newest first."""
+
+
+class Reports(Protocol):
+    def report(self, ticker: str, cik: int, today: date) -> CompanyReport:
+        """The numbers of the company's newest quarterly or yearly report."""

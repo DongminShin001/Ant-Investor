@@ -938,5 +938,1885 @@
    "ko": "가게를 이해하려면 손님의 지갑을 보세요."
   },
   "source": "https://fortune.com/2024/08/29/inflation-dollar-general-stock-shoppers-earnings/"
+ },
+ {
+  "id": "amd-openai",
+  "date": "2025-10-06",
+  "ticker": "AMD",
+  "what": {
+   "en": "Chip maker AMD's stock",
+   "ko": "반도체 회사 AMD 주가"
+  },
+  "pct": 24,
+  "answer": {
+   "en": "OpenAI agreed to buy its AI chips",
+   "ko": "오픈AI가 AI 칩을 사기로 했다"
+  },
+  "wrong": [
+   {
+    "en": "It bought its rival Intel",
+    "ko": "경쟁사 인텔을 인수했다"
+   },
+   {
+    "en": "Nvidia stopped making graphics cards",
+    "ko": "엔비디아가 그래픽카드를 그만 만들기로 했다"
+   },
+   {
+    "en": "It moved all its factories to the US",
+    "ko": "모든 공장을 미국으로 옮겼다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "One customer made the difference.",
+    "ko": "고객 하나가 차이를 만들었어요."
+   },
+   {
+    "en": "That customer makes ChatGPT.",
+    "ko": "그 고객은 챗GPT를 만드는 회사예요."
+   }
+  ],
+  "why": {
+   "en": "AMD will supply AI chips to OpenAI for several years, a deal it expects to bring in tens of billions of dollars a year. OpenAI also got the option to buy up to about 10% of AMD.",
+   "ko": "AMD가 여러 해 동안 오픈AI에 AI 칩을 공급하기로 했어요. 해마다 수백억 달러의 매출이 기대되는 계약이에요. 오픈AI는 AMD 지분을 약 10%까지 살 수 있는 권리도 받았어요."
+  },
+  "lesson": {
+   "en": "One very big customer can change how people see a whole company.",
+   "ko": "아주 큰 고객 하나가 회사를 보는 눈을 바꿀 수 있어요."
+  },
+  "source": "https://www.scmp.com/tech/big-tech/article/3328066/amd-shares-surge-24-after-signing-ai-chip-supply-deal-openai"
+ },
+ {
+  "id": "dis-iger",
+  "date": "2022-11-21",
+  "ticker": "DIS",
+  "what": {
+   "en": "Disney stock",
+   "ko": "디즈니 주가"
+  },
+  "pct": 6,
+  "answer": {
+   "en": "Its former boss came back as CEO",
+   "ko": "예전 CEO가 다시 돌아왔다"
+  },
+  "wrong": [
+   {
+    "en": "It cut Disney World ticket prices in half",
+    "ko": "디즈니월드 입장권 값을 절반으로 내렸다"
+   },
+   {
+    "en": "It sold its streaming service",
+    "ko": "스트리밍 서비스를 팔았다"
+   },
+   {
+    "en": "It announced a plan to buy its rival Netflix",
+    "ko": "경쟁사 넷플릭스를 사겠다고 발표했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The news came out on a Sunday night.",
+    "ko": "일요일 밤에 나온 소식이에요."
+   },
+   {
+    "en": "A familiar face agreed to stay for two more years.",
+    "ko": "익숙한 얼굴이 2년 더 일하기로 했어요."
+   }
+  ],
+  "why": {
+   "en": "Disney's stock had fallen more than 40% that year. The company replaced Bob Chapek with Bob Iger, who had once picked Chapek as his own successor.",
+   "ko": "그해 디즈니 주가는 40% 넘게 떨어져 있었어요. 회사는 밥 체이펙을 내보내고, 그를 후임으로 뽑았던 밥 아이거를 다시 불렀어요."
+  },
+  "lesson": {
+   "en": "A trusted name can move a price before anything in the business changes.",
+   "ko": "믿음을 주는 이름 하나로, 사업이 바뀌기도 전에 주가가 움직여요."
+  },
+  "source": "https://www.chinadaily.com.cn/a/202211/22/WS637c3bdaa31049175432b338.html"
+ },
+ {
+  "id": "chgg-chatgpt",
+  "date": "2023-05-02",
+  "ticker": "CHGG",
+  "what": {
+   "en": "Homework-help site Chegg's stock",
+   "ko": "숙제 도우미 사이트 체그 주가"
+  },
+  "pct": -48,
+  "answer": {
+   "en": "It said students were turning to ChatGPT",
+   "ko": "학생들이 챗GPT로 옮겨 간다고 밝혔다"
+  },
+  "wrong": [
+   {
+    "en": "Schools banned its website",
+    "ko": "학교들이 이 사이트를 금지했다"
+   },
+   {
+    "en": "It doubled its monthly price",
+    "ko": "월 이용료를 두 배로 올렸다"
+   },
+   {
+    "en": "Hackers shut its website down for a whole week",
+    "ko": "해킹으로 웹사이트가 일주일 내내 멈췄다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The CEO said it himself, on a call with investors.",
+    "ko": "CEO가 투자자들과의 통화에서 직접 말했어요."
+   },
+   {
+    "en": "Why pay when a chatbot is free?",
+    "ko": "챗봇이 공짜인데 왜 돈을 낼까요?"
+   }
+  ],
+  "why": {
+   "en": "The CEO said interest in ChatGPT had jumped since March and was slowing the number of new customers. Later he called the stock's fall \"extraordinarily overblown\".",
+   "ko": "CEO는 3월부터 챗GPT에 대한 관심이 크게 늘어 새 고객이 느는 속도가 줄고 있다고 했어요. 나중에는 주가 하락이 '지나치게 과하다'고 말했어요."
+  },
+  "lesson": {
+   "en": "New technology lifts some companies and shakes others.",
+   "ko": "새 기술은 어떤 회사는 띄우고, 어떤 회사는 흔들어요."
+  },
+  "source": "https://ktla.com/news/technology/ap-technology/cheggs-stock-plunges-on-fears-of-competition-from-chatgpt/amp/"
+ },
+ {
+  "id": "wmt-warning",
+  "date": "2022-07-26",
+  "ticker": "WMT",
+  "what": {
+   "en": "Walmart stock",
+   "ko": "월마트 주가"
+  },
+  "pct": -7.6,
+  "answer": {
+   "en": "It warned that rising prices would cut its profit",
+   "ko": "물가가 올라 이익이 줄 거라고 경고했다"
+  },
+  "wrong": [
+   {
+    "en": "It stopped selling groceries",
+    "ko": "식료품 판매를 그만뒀다"
+   },
+   {
+    "en": "It closed all its Sam's Club stores",
+    "ko": "샘스클럽 매장을 모두 닫았다"
+   },
+   {
+    "en": "Its website and apps stopped working for a week",
+    "ko": "웹사이트와 앱이 일주일 동안 멈췄다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Target and Dollar Tree fell with it.",
+    "ko": "타겟과 달러트리도 함께 떨어졌어요."
+   },
+   {
+    "en": "Shoppers spent more on food and less on other things.",
+    "ko": "손님들이 먹거리에 더 쓰고 다른 데는 덜 썼어요."
+   }
+  ],
+  "why": {
+   "en": "Walmart said its quarterly profit per share would fall 8% to 9%, after telling investors in May that it would be about flat. The CEO said food and fuel prices were changing how people shop.",
+   "ko": "월마트가 분기 주당 이익이 8~9% 줄 거라고 했어요. 5월에는 비슷할 거라고 했었죠. CEO는 먹거리와 기름값이 사람들의 소비를 바꾸고 있다고 했어요."
+  },
+  "lesson": {
+   "en": "One big store's warning can say something about every store.",
+   "ko": "큰 가게 하나의 경고가 모든 가게의 사정을 보여 주기도 해요."
+  },
+  "source": "https://www.kiplinger.com/investing/stocks/604978/stock-market-today-072622-walmart-inflation-woes-give-stocks-a-scare"
+ },
+ {
+  "id": "lyft-typo",
+  "date": "2024-02-14",
+  "ticker": "LYFT",
+  "what": {
+   "en": "Ride app Lyft's stock",
+   "ko": "차량 호출 앱 리프트 주가"
+  },
+  "pct": 35,
+  "answer": {
+   "en": "Good results, and a typo that made them look better",
+   "ko": "실적이 좋았고, 오타 때문에 더 좋아 보였다"
+  },
+  "wrong": [
+   {
+    "en": "It started a robot taxi service in all 50 US states",
+    "ko": "미국 50개 주 모두에서 로봇 택시를 시작했다"
+   },
+   {
+    "en": "Uber agreed to buy it",
+    "ko": "우버가 인수하기로 했다"
+   },
+   {
+    "en": "It made all rides free for a day",
+    "ko": "하루 동안 모든 탑승을 무료로 했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The night before, it had jumped as much as 67%.",
+    "ko": "전날 밤에는 한때 67%까지 뛰었어요."
+   },
+   {
+    "en": "Someone typed one zero too many.",
+    "ko": "누군가 0을 하나 더 썼어요."
+   }
+  ],
+  "why": {
+   "en": "Lyft's release said a profit margin would grow by 5 percentage points. The real number was 0.5. The stock cooled after the fix, but strong bookings still left it up 35%.",
+   "ko": "발표 자료에 이익률이 5%포인트 오를 거라고 적혔는데, 진짜는 0.5%포인트였어요. 고친 뒤 상승 폭은 줄었지만, 예약 실적이 좋아서 35% 오른 채 마감했어요."
+  },
+  "lesson": {
+   "en": "The first number you see can be wrong, even in an official release.",
+   "ko": "공식 발표라도 처음 본 숫자가 틀릴 수 있어요."
+  },
+  "source": "https://www.cbsnews.com/news/lyft-shares-profit-margins-typo-regulatory-filing"
+ },
+ {
+  "id": "fdx-warning",
+  "date": "2022-09-16",
+  "ticker": "FDX",
+  "what": {
+   "en": "FedEx stock",
+   "ko": "페덱스 주가"
+  },
+  "pct": -21,
+  "answer": {
+   "en": "It dropped its forecast as business weakened abroad",
+   "ko": "해외 사업이 나빠져 실적 전망을 거둬들였다"
+  },
+  "wrong": [
+   {
+    "en": "Its delivery drivers around the world went on strike",
+    "ko": "전 세계 배송 기사들이 한꺼번에 파업에 들어갔다"
+   },
+   {
+    "en": "It lost all its planes to a rival",
+    "ko": "경쟁사에 비행기를 모두 넘겼다"
+   },
+   {
+    "en": "It stopped delivering to homes",
+    "ko": "집으로 가는 배송을 그만뒀다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The company took something back.",
+    "ko": "회사가 했던 말을 거둬들였어요."
+   },
+   {
+    "en": "Think about Asia and Europe.",
+    "ko": "아시아와 유럽을 떠올려 보세요."
+   }
+  ],
+  "why": {
+   "en": "FedEx pulled its yearly forecast, pointing to weakness in Asia and trouble in Europe. It expected to earn $3.44 a share for the quarter, when analysts expected $5.10.",
+   "ko": "페덱스가 아시아의 부진과 유럽의 어려움을 이유로 연간 전망을 거둬들였어요. 분기 주당 이익은 3.44달러로 예상했는데, 전문가 예상은 5.10달러였어요."
+  },
+  "lesson": {
+   "en": "Companies that carry everyone's goods can feel a slowdown early.",
+   "ko": "모두의 물건을 나르는 회사는 경기가 식는 걸 먼저 느끼기도 해요."
+  },
+  "source": "https://www.aviationpros.com/ground-support-worldwide/gse/baggage-cargo/news/21281202/fedex-has-biggest-drop-in-over-40-years-after-pulling-forecast"
+ },
+ {
+  "id": "meta-dividend",
+  "date": "2024-02-02",
+  "ticker": "META",
+  "what": {
+   "en": "Facebook owner Meta's stock",
+   "ko": "페이스북을 운영하는 메타 주가"
+  },
+  "pct": 20,
+  "answer": {
+   "en": "Strong results and its first-ever dividend",
+   "ko": "좋은 실적에 사상 첫 배당까지 발표했다"
+  },
+  "wrong": [
+   {
+    "en": "It split into three companies",
+    "ko": "회사를 셋으로 나눴다"
+   },
+   {
+    "en": "It bought TikTok",
+    "ko": "틱톡을 인수했다"
+   },
+   {
+    "en": "It ended its metaverse project",
+    "ko": "메타버스 사업을 끝냈다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Shareholders got something they had never had before.",
+    "ko": "주주들이 처음으로 받는 게 생겼어요."
+   },
+   {
+    "en": "It comes in cash, 50 cents a share each quarter.",
+    "ko": "분기마다 한 주에 50센트씩 현금으로 줘요."
+   }
+  ],
+  "why": {
+   "en": "Quarterly sales grew 25% and profit tripled. Meta also said it would start paying a dividend and buy back another $50 billion of its shares. It added $196 billion in value in one day.",
+   "ko": "분기 매출이 25% 늘고 이익은 세 배가 됐어요. 배당을 시작하고 자사주도 500억 달러어치 더 사겠다고 했어요. 하루 만에 회사 가치가 1,960억 달러 늘었어요."
+  },
+  "lesson": {
+   "en": "A first dividend is often read as a sign of confidence.",
+   "ko": "첫 배당은 흔히 회사가 자신 있다는 신호로 읽혀요."
+  },
+  "source": "https://www.thedailystar.net/business/news/meta-surges-record-196-billion-gain-stock-market-value-3535126"
+ },
+ {
+  "id": "ba-panel",
+  "date": "2024-01-08",
+  "ticker": "BA",
+  "what": {
+   "en": "Boeing stock",
+   "ko": "보잉 주가"
+  },
+  "pct": -8,
+  "answer": {
+   "en": "A panel blew off one of its planes in the air",
+   "ko": "비행 중이던 보잉 여객기에서 벽 일부가 떨어져 나갔다"
+  },
+  "wrong": [
+   {
+    "en": "Its workers all went on strike",
+    "ko": "직원들이 모두 파업에 들어갔다"
+   },
+   {
+    "en": "It stopped making passenger planes",
+    "ko": "여객기 생산을 그만뒀다"
+   },
+   {
+    "en": "Every big airline canceled its orders for new planes",
+    "ko": "대형 항공사들이 새 비행기 주문을 한꺼번에 모두 취소했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "It happened on a Friday night, after the market had closed.",
+    "ko": "시장이 끝난 금요일 밤에 일어난 일이에요."
+   },
+   {
+    "en": "Hundreds of flights were canceled that Monday.",
+    "ko": "그 월요일에 비행기 수백 편이 취소됐어요."
+   }
+  ],
+  "why": {
+   "en": "A door plug came off an Alaska Airlines 737 Max 9 soon after a Friday flight left Portland. Nobody was seriously hurt, but more than 350 flights were canceled on Monday.",
+   "ko": "포틀랜드에서 출발한 알래스카항공 737 맥스 9에서 문 자리를 막은 덮개가 떨어져 나갔어요. 크게 다친 사람은 없었지만, 월요일에 350편 넘게 취소됐어요."
+  },
+  "lesson": {
+   "en": "Weekend news reaches the price all at once on Monday.",
+   "ko": "주말에 나온 소식은 월요일에 한꺼번에 주가에 담겨요."
+  },
+  "source": "https://www.spokesman.com/stories/2024/jan/08/boeings-stock-drops-as-investors-assess-fallout-fr"
+ },
+ {
+  "id": "ww-drug",
+  "date": "2023-03-07",
+  "ticker": "WW",
+  "what": {
+   "en": "WeightWatchers stock",
+   "ko": "다이어트 회사 웨이트워처스 주가"
+  },
+  "pct": 79,
+  "answer": {
+   "en": "It was moving into prescription weight-loss drugs",
+   "ko": "처방 받는 살 빼는 약 사업에 뛰어들었다"
+  },
+  "wrong": [
+   {
+    "en": "A new diet book became a bestseller",
+    "ko": "새 다이어트 책이 베스트셀러가 됐다"
+   },
+   {
+    "en": "It opened its own chain of gyms",
+    "ko": "직접 헬스장 체인을 열었다"
+   },
+   {
+    "en": "It was bought by one of the biggest snack companies",
+    "ko": "세계에서 손꼽히는 큰 과자 회사에 팔렸다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "It agreed to buy a small company called Sequence.",
+    "ko": "시퀀스라는 작은 회사를 사기로 했어요."
+   },
+   {
+    "en": "Sequence connects patients with doctors online.",
+    "ko": "시퀀스는 환자와 의사를 온라인으로 이어 줘요."
+   }
+  ],
+  "why": {
+   "en": "WeightWatchers agreed to pay $106 million for Sequence, an online health service with about 24,000 members, to get into the prescription weight-loss business.",
+   "ko": "웨이트워처스가 회원 약 2만 4천 명의 온라인 진료 서비스 시퀀스를 1억 600만 달러에 사기로 했어요. 처방약으로 살을 빼는 시장에 들어가려는 거였어요."
+  },
+  "lesson": {
+   "en": "An old brand can jump when it steps into a hot new market.",
+   "ko": "오래된 브랜드도 뜨거운 새 시장에 발을 들이면 크게 뛸 수 있어요."
+  },
+  "source": "https://www.inquirer.com/business/weightwatchers-prescription-weight-loss-20230307.html"
+ },
+ {
+  "id": "googl-chrome",
+  "date": "2025-09-03",
+  "ticker": "GOOGL",
+  "what": {
+   "en": "Google owner Alphabet's stock",
+   "ko": "구글을 운영하는 알파벳 주가"
+  },
+  "pct": 9,
+  "answer": {
+   "en": "A judge let it keep its Chrome browser",
+   "ko": "판사가 크롬 브라우저를 팔지 않아도 된다고 했다"
+  },
+  "wrong": [
+   {
+    "en": "It started charging for search",
+    "ko": "검색에 돈을 받기 시작했다"
+   },
+   {
+    "en": "It bought the maker of ChatGPT",
+    "ko": "챗GPT를 만든 회사를 인수했다"
+   },
+   {
+    "en": "It removed all ads from YouTube",
+    "ko": "유튜브 광고를 모두 없앴다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The news came from a courtroom.",
+    "ko": "법원에서 나온 소식이에요."
+   },
+   {
+    "en": "Investors had feared a forced sale.",
+    "ko": "투자자들은 강제로 팔게 될까 걱정했어요."
+   }
+  ],
+  "why": {
+   "en": "The government wanted Google to sell Chrome after a court found it had abused its power in search. The judge said no, but banned exclusive search deals.",
+   "ko": "구글이 검색 시장에서 힘을 함부로 썼다는 판결 뒤, 정부는 크롬을 팔게 하려고 했어요. 판사는 받아들이지 않았지만, 검색 독점 계약은 금지했어요."
+  },
+  "lesson": {
+   "en": "Sometimes a stock rises because something bad did not happen.",
+   "ko": "걱정하던 일이 안 일어난 것만으로 주가가 오르기도 해요."
+  },
+  "source": "https://finviz.com/news/158124/alphabet-goog-jumps-9-as-firm-spared-from-forced-google-chrome-sale"
+ },
+ {
+  "id": "mcd-burger",
+  "date": "2024-10-23",
+  "ticker": "MCD",
+  "what": {
+   "en": "McDonald's stock",
+   "ko": "맥도날드 주가"
+  },
+  "pct": -5,
+  "answer": {
+   "en": "Its burgers were linked to an E. coli outbreak",
+   "ko": "햄버거가 대장균 식중독과 관련 있다고 발표됐다"
+  },
+  "wrong": [
+   {
+    "en": "It closed all of its restaurants in China at once",
+    "ko": "중국에 있는 매장을 한꺼번에 모두 닫았다"
+   },
+   {
+    "en": "It stopped selling breakfast",
+    "ko": "아침 메뉴를 없앴다"
+   },
+   {
+    "en": "It doubled the price of fries",
+    "ko": "감자튀김 값을 두 배로 올렸다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The news came from health officials.",
+    "ko": "보건 당국에서 나온 소식이에요."
+   },
+   {
+    "en": "It was about one item on the menu.",
+    "ko": "메뉴 하나에 대한 이야기였어요."
+   }
+  ],
+  "why": {
+   "en": "US health officials linked Quarter Pounder burgers to an outbreak that had made at least 49 people in 10 states sick. They were still looking for the exact ingredient.",
+   "ko": "미국 보건 당국이 10개 주에서 49명 넘게 걸린 식중독이 쿼터파운더 버거와 관련 있다고 발표했어요. 정확히 어떤 재료 때문인지는 아직 찾는 중이었어요."
+  },
+  "lesson": {
+   "en": "For a food company, trust is part of the product.",
+   "ko": "먹거리를 파는 회사에는 믿음도 상품의 일부예요."
+  },
+  "source": "https://www.newser.com/story/358295/mcdonalds-drops-52-amid-e-coli-outbreak.html"
+ },
+ {
+  "id": "tsla-list",
+  "date": "2020-09-08",
+  "ticker": "TSLA",
+  "what": {
+   "en": "Tesla stock",
+   "ko": "테슬라 주가"
+  },
+  "pct": -21,
+  "answer": {
+   "en": "It was not picked for the S&P 500",
+   "ko": "S&P 500에 뽑히지 못했다"
+  },
+  "wrong": [
+   {
+    "en": "It recalled every car it had sold",
+    "ko": "지금까지 판 차를 모두 리콜했다"
+   },
+   {
+    "en": "Elon Musk quit as CEO",
+    "ko": "일론 머스크가 CEO를 그만뒀다"
+   },
+   {
+    "en": "Its main factory burned down",
+    "ko": "가장 큰 공장이 불탔다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "It was about a list, not a car.",
+    "ko": "자동차가 아니라 명단 이야기예요."
+   },
+   {
+    "en": "Etsy, Teradyne and Catalent were chosen instead.",
+    "ko": "대신 엣시, 테라다인, 캐털런트가 뽑혔어요."
+   }
+  ],
+  "why": {
+   "en": "The stock had risen nearly 300% that year, and many buyers expected Tesla to join the index. The same day, GM also said it would take a stake in Nikola, a rival electric truck maker.",
+   "ko": "그해 주가가 300% 가까이 올랐고, 지수에 들어갈 거라 기대한 사람이 많았어요. 같은 날 GM이 경쟁 전기트럭 회사 니콜라의 지분을 사겠다고도 했어요."
+  },
+  "lesson": {
+   "en": "When good news is already in the price, not getting it can hurt.",
+   "ko": "좋은 소식이 이미 주가에 담겨 있으면, 그 소식이 안 올 때 아파요."
+  },
+  "source": "https://www.bnnbloomberg.ca/tesla-falls-most-ever-after-gm-s-nikola-stake-s-p-snub-1.1490805"
+ },
+ {
+  "id": "pltr-profit",
+  "date": "2024-02-06",
+  "ticker": "PLTR",
+  "what": {
+   "en": "Data company Palantir's stock",
+   "ko": "데이터 회사 팔란티어 주가"
+  },
+  "pct": 31,
+  "answer": {
+   "en": "Strong demand for its AI and its first yearly profit",
+   "ko": "AI 수요가 크게 늘고 처음으로 연간 이익을 냈다"
+  },
+  "wrong": [
+   {
+    "en": "It won a contract to run every US airport",
+    "ko": "미국 모든 공항을 운영하는 계약을 땄다"
+   },
+   {
+    "en": "It was bought by Microsoft",
+    "ko": "마이크로소프트에 팔렸다"
+   },
+   {
+    "en": "It launched its own smartphone",
+    "ko": "직접 만든 스마트폰을 내놨다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "It was in the yearly results.",
+    "ko": "연간 실적 발표에서 나온 소식이에요."
+   },
+   {
+    "en": "One number was above zero for a whole year, for the first time.",
+    "ko": "숫자 하나가 처음으로 1년 내내 합쳐 0보다 컸어요."
+   }
+  ],
+  "why": {
+   "en": "Palantir earned $210 million in 2023, its first profitable year. Sales to US businesses grew 70% in the last quarter, and its profit forecast for 2024 beat expectations.",
+   "ko": "팔란티어는 2023년에 2억 1천만 달러를 벌어 처음으로 연간 흑자를 냈어요. 마지막 분기 미국 기업 매출은 70% 늘었고, 2024년 이익 전망도 예상보다 높았어요."
+  },
+  "lesson": {
+   "en": "Going from losses to profit can change how a company is seen.",
+   "ko": "적자에서 흑자로 바뀌면 회사를 보는 눈도 달라져요."
+  },
+  "source": "https://www.biznews.com/global-investing/palantir-jumps-most-since-2020"
+ },
+ {
+  "id": "intc-nvda",
+  "date": "2025-09-18",
+  "ticker": "INTC",
+  "what": {
+   "en": "Intel stock",
+   "ko": "인텔 주가"
+  },
+  "pct": 23,
+  "answer": {
+   "en": "Nvidia said it would invest $5 billion in it",
+   "ko": "엔비디아가 50억 달러를 투자하겠다고 했다"
+  },
+  "wrong": [
+   {
+    "en": "It sold its computer chip business",
+    "ko": "컴퓨터 칩 사업을 팔았다"
+   },
+   {
+    "en": "It reported its best quarter ever",
+    "ko": "사상 최고 분기 실적을 냈다"
+   },
+   {
+    "en": "Apple agreed to buy the whole company",
+    "ko": "애플이 회사를 통째로 사기로 했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The good news came from another chip company.",
+    "ko": "좋은 소식은 다른 반도체 회사에서 왔어요."
+   },
+   {
+    "en": "The two will also design chips together.",
+    "ko": "두 회사는 칩도 함께 만들기로 했어요."
+   }
+  ],
+  "why": {
+   "en": "Nvidia said it would buy $5 billion of Intel's stock, and that the two would work together on chips for data centers and PCs. No other stock in the S&P 500 rose more that day.",
+   "ko": "엔비디아가 인텔 주식 50억 달러어치를 사고, 데이터센터와 PC용 제품을 함께 만들겠다고 했어요. 그날 S&P 500에서 가장 많이 오른 주식이었어요."
+  },
+  "lesson": {
+   "en": "When a strong rival puts money in, investors take a second look.",
+   "ko": "잘나가는 경쟁사가 돈을 넣으면 투자자들이 다시 보게 돼요."
+  },
+  "source": "https://finance.yahoo.com/news/p-500-gains-losses-today-205102749.html"
+ },
+ {
+  "id": "smci-auditor",
+  "date": "2024-10-30",
+  "ticker": "SMCI",
+  "what": {
+   "en": "Server maker Super Micro's stock",
+   "ko": "서버 회사 슈퍼마이크로 주가"
+  },
+  "pct": -33,
+  "answer": {
+   "en": "The firm checking its accounts quit",
+   "ko": "회계 장부를 확인하던 회사가 그만뒀다"
+  },
+  "wrong": [
+   {
+    "en": "Its biggest factory flooded",
+    "ko": "가장 큰 공장이 물에 잠겼다"
+   },
+   {
+    "en": "It stopped making AI servers",
+    "ko": "AI 서버를 그만 만들기로 했다"
+   },
+   {
+    "en": "Nvidia said it would build its own servers",
+    "ko": "엔비디아가 서버를 직접 만들겠다고 했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Sales were growing fast. That wasn't the problem.",
+    "ko": "매출은 빠르게 늘고 있었어요. 문제는 다른 데 있었어요."
+   },
+   {
+    "en": "Someone no longer wanted to sign off on the numbers.",
+    "ko": "누군가 더는 숫자를 확인해 주고 싶지 않았어요."
+   }
+  ],
+  "why": {
+   "en": "Ernst & Young resigned as Super Micro's auditor in the middle of its yearly check, saying it could no longer rely on what management told it.",
+   "ko": "회계법인 언스트앤영이 연간 감사 도중에 그만뒀어요. 경영진의 설명을 더는 믿고 일할 수 없다고 했어요."
+  },
+  "lesson": {
+   "en": "Fast growth means little if people doubt the numbers.",
+   "ko": "숫자를 믿을 수 없으면 빠른 성장도 의미가 작아져요."
+  },
+  "source": "https://abcnews.go.com/Business/wireStory/super-micro-computers-shares-plunge-after-accounting-firm-115309047"
+ },
+ {
+  "id": "wba-stores",
+  "date": "2024-06-27",
+  "ticker": "WBA",
+  "what": {
+   "en": "Drugstore chain Walgreens' stock",
+   "ko": "약국 체인 월그린스 주가"
+  },
+  "pct": -22,
+  "answer": {
+   "en": "It cut its forecast and planned to close more stores",
+   "ko": "전망을 낮추고 매장을 더 닫겠다고 했다"
+  },
+  "wrong": [
+   {
+    "en": "It stopped selling medicine",
+    "ko": "약 판매를 그만뒀다"
+   },
+   {
+    "en": "Amazon bought its biggest rival, the CVS drugstores",
+    "ko": "아마존이 가장 큰 경쟁사인 CVS 약국을 인수했다"
+   },
+   {
+    "en": "It gave every worker a big raise",
+    "ko": "모든 직원의 월급을 크게 올렸다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Its total sales were actually up a little.",
+    "ko": "전체 매출은 사실 조금 늘었어요."
+   },
+   {
+    "en": "Shoppers were careful with their money.",
+    "ko": "손님들이 지갑을 잘 열지 않았어요."
+   }
+  ],
+  "why": {
+   "en": "Walgreens said shoppers would not start spending again as soon as it had hoped. It lowered its profit forecast and looked at closing many weak stores.",
+   "ko": "월그린스는 소비가 기대만큼 빨리 살아나지 않을 거라고 했어요. 이익 전망을 낮추고, 실적이 나쁜 매장을 많이 닫는 방안을 살폈어요."
+  },
+  "lesson": {
+   "en": "Sales can go up while the profit outlook goes down.",
+   "ko": "매출은 늘어도 이익 전망은 나빠질 수 있어요."
+  },
+  "source": "https://view.asiae.co.kr/en/article/2024062809520552011"
+ },
+ {
+  "id": "coin-index",
+  "date": "2025-05-13",
+  "ticker": "COIN",
+  "what": {
+   "en": "Crypto exchange Coinbase's stock",
+   "ko": "코인 거래소 코인베이스 주가"
+  },
+  "pct": 24,
+  "answer": {
+   "en": "It was chosen to join the S&P 500",
+   "ko": "S&P 500에 들어가게 됐다"
+  },
+  "wrong": [
+   {
+    "en": "Bitcoin doubled overnight",
+    "ko": "비트코인이 하룻밤 새 두 배가 됐다"
+   },
+   {
+    "en": "It stopped charging trading fees",
+    "ko": "거래 수수료를 없앴다"
+   },
+   {
+    "en": "It merged with a big bank",
+    "ko": "대형 은행과 합병했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Some funds now had to buy it.",
+    "ko": "이제 꼭 사야 하는 펀드들이 생겼어요."
+   },
+   {
+    "en": "It was about a list of 500 companies.",
+    "ko": "500개 회사가 들어가는 명단 이야기예요."
+   }
+  ],
+  "why": {
+   "en": "Coinbase was picked to replace Discover Financial in the index. Funds that copy the S&P 500 have to own every company in it, so investors expected billions of dollars of buying.",
+   "ko": "코인베이스가 디스커버 파이낸셜 대신 지수에 들어가게 됐어요. S&P 500을 따라가는 펀드는 그 안의 회사를 모두 담아야 해서, 수십억 달러의 매수가 기대됐어요."
+  },
+  "lesson": {
+   "en": "Index funds buy what is on the list, whatever the price.",
+   "ko": "지수 펀드는 값과 상관없이 명단에 있는 주식을 사요."
+  },
+  "source": "https://www.sharecafe.com.au/2025/05/14/coinbase-stock-rockets-24-on-sp-500-inclusion/"
+ },
+ {
+  "id": "fl-dicks",
+  "date": "2025-05-15",
+  "ticker": "FL",
+  "what": {
+   "en": "Sneaker store Foot Locker's stock",
+   "ko": "운동화 매장 풋락커 주가"
+  },
+  "pct": 86,
+  "answer": {
+   "en": "Dick's Sporting Goods agreed to buy it",
+   "ko": "딕스 스포팅 굿즈가 회사를 사기로 했다"
+  },
+  "wrong": [
+   {
+    "en": "Nike gave it every new shoe first",
+    "ko": "나이키가 모든 새 신발을 먼저 주기로 했다"
+   },
+   {
+    "en": "It closed all its mall stores",
+    "ko": "쇼핑몰 매장을 모두 닫았다"
+   },
+   {
+    "en": "It started making its own sneakers",
+    "ko": "직접 운동화를 만들기 시작했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Another company's stock fell on the same news.",
+    "ko": "같은 소식에 다른 회사 주가는 떨어졌어요."
+   },
+   {
+    "en": "Someone put a price on the whole company.",
+    "ko": "누군가 회사 전체에 값을 매겼어요."
+   }
+  ],
+  "why": {
+   "en": "Dick's Sporting Goods said it would buy Foot Locker for $2.4 billion. Its stock had lost about 75% in the years before the news. Dick's own stock fell that day.",
+   "ko": "딕스 스포팅 굿즈가 풋락커를 24억 달러에 사겠다고 했어요. 풋락커 주가는 그 전 몇 년 동안 약 75% 떨어져 있었어요. 딕스 주가는 그날 떨어졌어요."
+  },
+  "lesson": {
+   "en": "In a takeover, the company being bought often jumps and the buyer often doesn't.",
+   "ko": "인수 소식에는 팔리는 회사가 뛰고, 사는 회사는 안 오르는 일이 많아요."
+  },
+  "source": "https://finviz.com/news/59378/strength-seen-in-foot-locker-fl-can-its-857-jump-turn-into-more-strength"
+ },
+ {
+  "id": "unh-costs",
+  "date": "2025-04-17",
+  "ticker": "UNH",
+  "what": {
+   "en": "Health insurer UnitedHealth's stock",
+   "ko": "건강보험사 유나이티드헬스 주가"
+  },
+  "pct": -22,
+  "answer": {
+   "en": "It cut its profit forecast as medical costs jumped",
+   "ko": "의료비가 크게 늘어 이익 전망을 낮췄다"
+  },
+  "wrong": [
+   {
+    "en": "It lost its license to sell insurance",
+    "ko": "보험을 팔 수 있는 허가를 잃었다"
+   },
+   {
+    "en": "It stopped covering hospital stays",
+    "ko": "입원비 보장을 없앴다"
+   },
+   {
+    "en": "It lost half of its customers in a single quarter",
+    "ko": "한 분기 만에 전체 고객의 절반을 잃었다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "It still made billions in profit that quarter.",
+    "ko": "그 분기에도 수십억 달러를 벌었어요."
+   },
+   {
+    "en": "Its members went to the doctor more than expected.",
+    "ko": "가입자들이 예상보다 병원에 많이 갔어요."
+   }
+  ],
+  "why": {
+   "en": "Older members used more care than expected, so UnitedHealth said this year's profit per share would be about 12% lower than it had forecast. About $120 billion in value was gone in a day.",
+   "ko": "고령 가입자들이 예상보다 병원을 많이 이용해서, 올해 주당 이익이 원래 전망보다 약 12% 적을 거라고 했어요. 하루 만에 회사 가치 약 1,200억 달러가 사라졌어요."
+  },
+  "lesson": {
+   "en": "An insurer's profit depends on guessing future costs right.",
+   "ko": "보험사의 이익은 앞으로 나갈 돈을 잘 맞히는 데 달려 있어요."
+  },
+  "source": "https://www.startribune.com/unitedhealth-rare-miss-earnings-expectations-target-higher-medical-costs/601330965"
+ },
+ {
+  "id": "gme-kitty",
+  "date": "2024-05-13",
+  "ticker": "GME",
+  "what": {
+   "en": "GameStop stock",
+   "ko": "게임스톱 주가"
+  },
+  "pct": 74,
+  "answer": {
+   "en": "An investor known as Roaring Kitty posted online again",
+   "ko": "'로어링 키티'라는 투자자가 다시 글을 올렸다"
+  },
+  "wrong": [
+   {
+    "en": "A new Nintendo console went on sale",
+    "ko": "새 닌텐도 게임기가 나왔다"
+   },
+   {
+    "en": "Microsoft offered to buy the company and all its stores",
+    "ko": "마이크로소프트가 회사와 매장을 모두 사겠다고 했다"
+   },
+   {
+    "en": "It opened 1,000 new stores",
+    "ko": "매장 1,000개를 새로 열었다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "It started with a picture and no words.",
+    "ko": "글자 없는 그림 한 장에서 시작됐어요."
+   },
+   {
+    "en": "It had nothing to do with sales in the stores.",
+    "ko": "매장 매출과는 상관없는 일이었어요."
+   }
+  ],
+  "why": {
+   "en": "Keith Gill, a hero of the 2021 rally, posted a picture of a gamer on X on Sunday evening. Everyday traders rushed back in, and trading was paused several times.",
+   "ko": "2021년 급등의 주인공 키스 길이 일요일 저녁 X에 게이머 그림을 올렸어요. 개인 투자자들이 다시 몰려들었고, 거래가 여러 번 멈췄어요."
+  },
+  "lesson": {
+   "en": "Some moves are about attention, not about the business.",
+   "ko": "사업이 아니라 관심 때문에 움직이는 날도 있어요."
+  },
+  "source": "https://ca.finance.yahoo.com/news/gamestop-stocks-soars-meme-stock-164939886.html"
+ },
+ {
+  "id": "nflx-back",
+  "date": "2022-10-19",
+  "ticker": "NFLX",
+  "what": {
+   "en": "Netflix stock",
+   "ko": "넷플릭스 주가"
+  },
+  "pct": 13,
+  "answer": {
+   "en": "It started gaining subscribers again",
+   "ko": "가입자가 다시 늘기 시작했다"
+  },
+  "wrong": [
+   {
+    "en": "Disney offered to buy it",
+    "ko": "디즈니가 인수를 제안했다"
+   },
+   {
+    "en": "It became free for everyone",
+    "ko": "모두에게 무료가 됐다"
+   },
+   {
+    "en": "It opened its own movie theaters",
+    "ko": "직접 영화관을 열었다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The CEO said: \"Thank God, we're done with shrinking quarters.\"",
+    "ko": "CEO가 '줄어드는 분기가 끝나서 정말 다행'이라고 했어요."
+   },
+   {
+    "en": "The number was more than double what was expected.",
+    "ko": "예상보다 두 배 넘게 큰 숫자가 나왔어요."
+   }
+  ],
+  "why": {
+   "en": "After losing subscribers for two quarters, Netflix added 2.4 million. It had forecast about 1 million.",
+   "ko": "두 분기 연속 가입자가 줄었던 넷플릭스에 240만 명이 새로 들어왔어요. 회사가 예상한 건 약 100만 명이었어요."
+  },
+  "lesson": {
+   "en": "After bad news, simply getting better can be enough.",
+   "ko": "나쁜 소식 뒤에는 나아지기만 해도 주가가 오를 수 있어요."
+  },
+  "source": "https://www.fool.com.au/2022/10/20/why-netflix-stock-rocketed-higher-wednesday-usfeed/"
+ },
+ {
+  "id": "nikkei-yen",
+  "date": "2024-08-05",
+  "ticker": "Nikkei 225",
+  "what": {
+   "en": "Japan's Nikkei 225 index",
+   "ko": "일본 닛케이 225 지수"
+  },
+  "pct": -12.4,
+  "answer": {
+   "en": "A stronger yen and fear of a US recession",
+   "ko": "엔화가 비싸지고 미국 경기 침체 걱정이 커졌다"
+  },
+  "wrong": [
+   {
+    "en": "Tokyo's stock exchange was hacked",
+    "ko": "도쿄 증권거래소가 해킹당했다"
+   },
+   {
+    "en": "Japan banned foreign investors",
+    "ko": "일본이 외국인 투자를 금지했다"
+   },
+   {
+    "en": "Toyota closed all of its factories in Japan",
+    "ko": "도요타가 일본에 있는 모든 공장을 닫았다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Japan had just raised interest rates, which is rare there.",
+    "ko": "일본이 드물게 금리를 막 올린 때였어요."
+   },
+   {
+    "en": "Many investors had borrowed cheap yen to buy other things.",
+    "ko": "싼 엔화를 빌려 다른 자산을 산 투자자가 많았어요."
+   }
+  ],
+  "why": {
+   "en": "Weak US job numbers raised fears of a recession. At the same time the yen was rising, so investors who had borrowed yen rushed to undo their bets. Korea's market fell almost 9%.",
+   "ko": "미국 고용 지표가 약하게 나와 경기 침체 걱정이 커졌어요. 엔화 값도 올라서, 엔화를 빌려 투자한 사람들이 서둘러 정리했어요. 한국 시장도 9% 가까이 떨어졌어요."
+  },
+  "lesson": {
+   "en": "When many people borrow to make the same bet, they all head for the door together.",
+   "ko": "많은 사람이 빚을 내 같은 곳에 투자하면, 나갈 때도 한꺼번에 몰려요."
+  },
+  "source": "https://www.voanews.com/a/japan-stocks-plunge-leading-global-market-sell-off/7730060.html"
+ },
+ {
+  "id": "khc-brands",
+  "date": "2019-02-22",
+  "ticker": "KHC",
+  "what": {
+   "en": "Ketchup maker Kraft Heinz's stock",
+   "ko": "케첩 회사 크래프트하인츠 주가"
+  },
+  "pct": -27,
+  "answer": {
+   "en": "It said its brands were worth less and cut its dividend",
+   "ko": "브랜드 가치를 크게 낮추고 배당을 줄였다"
+  },
+  "wrong": [
+   {
+    "en": "It changed its ketchup recipe",
+    "ko": "케첩 만드는 법을 바꿨다"
+   },
+   {
+    "en": "A tomato shortage stopped all its ketchup factories",
+    "ko": "토마토가 모자라 케첩 공장이 모두 멈췄다"
+   },
+   {
+    "en": "It stopped selling food in the US",
+    "ko": "미국에서 식품 판매를 그만뒀다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "There was more than one piece of bad news.",
+    "ko": "나쁜 소식이 하나가 아니었어요."
+   },
+   {
+    "en": "It was about names like Kraft and Oscar Mayer.",
+    "ko": "크래프트, 오스카마이어 같은 이름에 대한 이야기예요."
+   }
+  ],
+  "why": {
+   "en": "Kraft Heinz lowered the value of its Kraft and Oscar Mayer brands by $15.4 billion, cut its dividend by about a third, and said regulators were looking into its accounting.",
+   "ko": "크래프트와 오스카마이어 브랜드의 가치를 154억 달러 낮추고, 배당을 약 3분의 1 줄였어요. 당국이 회계를 조사하고 있다는 사실도 밝혔어요."
+  },
+  "lesson": {
+   "en": "A brand everyone knows can still lose value.",
+   "ko": "모두가 아는 브랜드도 가치가 떨어질 수 있어요."
+  },
+  "source": "https://www.yahoo.com/news/kraft-heinz-problems-shine-light-201024456.html"
+ },
+ {
+  "id": "fig-debut",
+  "date": "2025-07-31",
+  "ticker": "FIG",
+  "what": {
+   "en": "Figma stock, on its first day",
+   "ko": "상장 첫날 피그마 주가"
+  },
+  "pct": 250,
+  "answer": {
+   "en": "Buyers wanted it far above its starting price",
+   "ko": "공모가보다 훨씬 비싸게라도 사려는 사람이 몰렸다"
+  },
+  "wrong": [
+   {
+    "en": "Adobe offered to buy it again",
+    "ko": "어도비가 다시 인수를 제안했다"
+   },
+   {
+    "en": "It made its design tool free",
+    "ko": "디자인 도구를 무료로 바꿨다"
+   },
+   {
+    "en": "It said it would pay a huge dividend every month",
+    "ko": "매달 아주 큰 배당을 주겠다고 했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The company had sold its shares at $33.",
+    "ko": "회사는 주식을 33달러에 팔았어요."
+   },
+   {
+    "en": "Trading opened at $85, not $33.",
+    "ko": "거래는 33달러가 아니라 85달러에서 시작됐어요."
+   }
+  ],
+  "why": {
+   "en": "Figma's shares were first sold at $33, more than planned, and ended the day above $117. Its sales were growing 46% a year.",
+   "ko": "피그마는 계획보다 높은 33달러에 주식을 처음 팔았고, 첫날 117달러를 넘겨 마감했어요. 매출은 1년 새 46% 늘고 있었어요."
+  },
+  "lesson": {
+   "en": "A first-day gain is counted from a price most people never got.",
+   "ko": "상장 첫날 상승률은 대부분의 사람이 살 수 없었던 값에서부터 계산돼요."
+  },
+  "source": "https://finance.yahoo.com/news/figma-stock-soars-250-in-first-day-of-trading-valuing-company-north-of-45-billion-132215621.html"
+ },
+ {
+  "id": "dnut-mcd",
+  "date": "2024-03-26",
+  "ticker": "DNUT",
+  "what": {
+   "en": "Krispy Kreme stock",
+   "ko": "크리스피크림 도넛 주가"
+  },
+  "pct": 39,
+  "answer": {
+   "en": "McDonald's said it would sell its doughnuts across the US",
+   "ko": "맥도날드가 미국 전역에서 이 도넛을 팔기로 했다"
+  },
+  "wrong": [
+   {
+    "en": "Sugar prices fell by half in one day",
+    "ko": "설탕값이 하루 만에 반으로 떨어졌다"
+   },
+   {
+    "en": "It bought Dunkin'",
+    "ko": "던킨을 인수했다"
+   },
+   {
+    "en": "It invented a doughnut with no sugar and no calories",
+    "ko": "설탕도 칼로리도 전혀 없는 도넛을 만들어 냈다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "It was about where you can buy them.",
+    "ko": "어디서 살 수 있는지에 대한 소식이에요."
+   },
+   {
+    "en": "The partner already had 13,500 US restaurants.",
+    "ko": "함께할 회사는 미국에 매장이 1만 3,500개 있었어요."
+   }
+  ],
+  "why": {
+   "en": "McDonald's planned to offer Krispy Kreme doughnuts in all its US restaurants by the end of 2026. McDonald's own stock hardly moved that day.",
+   "ko": "맥도날드가 2026년 말까지 미국 모든 매장에서 크리스피크림 도넛을 팔 계획을 내놨어요. 맥도날드 주가는 그날 거의 그대로였어요."
+  },
+  "lesson": {
+   "en": "The same deal can be huge for a small company and tiny for a big one.",
+   "ko": "같은 계약도 작은 회사에는 크고, 큰 회사에는 작을 수 있어요."
+  },
+  "source": "https://view.asiae.co.kr/en/article/2024032707532811864"
+ },
+ {
+  "id": "spx-covid",
+  "date": "2020-03-16",
+  "ticker": "S&P 500",
+  "what": {
+   "en": "The S&P 500",
+   "ko": "S&P 500 지수"
+  },
+  "pct": -12,
+  "answer": {
+   "en": "Fear that the coronavirus would cause a recession",
+   "ko": "코로나19로 경기 침체가 올 거라는 걱정이 커졌다"
+  },
+  "wrong": [
+   {
+    "en": "The Fed raised interest rates",
+    "ko": "연준이 금리를 올렸다"
+   },
+   {
+    "en": "The US and China stopped all trade with each other",
+    "ko": "미국과 중국이 서로 모든 무역을 끊었다"
+   },
+   {
+    "en": "A big US bank closed its doors",
+    "ko": "미국의 대형 은행이 문을 닫았다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The Fed had just cut interest rates to almost zero.",
+    "ko": "연준이 막 금리를 거의 0으로 내린 때였어요."
+   },
+   {
+    "en": "People were asked not to meet in groups of more than 10.",
+    "ko": "10명 넘게 모이지 말라는 말이 나온 날이에요."
+   }
+  ],
+  "why": {
+   "en": "Wall Street and the White House both said the virus might be pushing the economy into a recession. Even the Fed's emergency rate cut did not calm investors.",
+   "ko": "월가와 백악관 모두 바이러스 때문에 경제가 침체에 빠질 수 있다고 했어요. 연준이 급하게 금리를 내렸지만 투자자들은 안심하지 못했어요."
+  },
+  "lesson": {
+   "en": "Even big help can't always calm a frightened market right away.",
+   "ko": "아무리 큰 지원도 겁먹은 시장을 바로 달래지 못할 때가 있어요."
+  },
+  "source": "https://www.timesofisrael.com/us-stock-market-tumbles-to-worst-finish-since-1987/"
+ },
+ {
+  "id": "tsla-hertz",
+  "date": "2021-10-25",
+  "ticker": "TSLA",
+  "what": {
+   "en": "Tesla stock",
+   "ko": "테슬라 주가"
+  },
+  "pct": 13,
+  "answer": {
+   "en": "Hertz said it would buy 100,000 of its cars",
+   "ko": "렌터카 회사 허츠가 10만 대를 사겠다고 했다"
+  },
+  "wrong": [
+   {
+    "en": "It launched a car that costs $10,000",
+    "ko": "1만 달러짜리 차를 내놨다"
+   },
+   {
+    "en": "It joined the S&P 500",
+    "ko": "S&P 500에 들어갔다"
+   },
+   {
+    "en": "It bought Ford",
+    "ko": "포드를 인수했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "One buyer wanted a lot of cars.",
+    "ko": "한 곳에서 차를 아주 많이 원했어요."
+   },
+   {
+    "en": "You might drive one on vacation.",
+    "ko": "휴가 가서 타게 될 수도 있는 차예요."
+   }
+  ],
+  "why": {
+   "en": "The rental company Hertz announced it would buy 100,000 electric cars from Tesla. The jump took Tesla's total value above $1 trillion for the first time.",
+   "ko": "렌터카 회사 허츠가 테슬라 전기차 10만 대를 사겠다고 발표했어요. 이날 테슬라의 회사 가치는 처음으로 1조 달러를 넘었어요."
+  },
+  "lesson": {
+   "en": "One order can add far more to a stock's value than the order itself is worth.",
+   "ko": "주문 하나가 그 주문 금액보다 훨씬 크게 회사 가치를 올리기도 해요."
+  },
+  "source": "https://www.boston.com/cars/business/2021/10/25/teslas-market-value-tops-1t-after-hertz-orders-100k-cars/"
+ },
+ {
+  "id": "save-judge",
+  "date": "2024-01-16",
+  "ticker": "SAVE",
+  "what": {
+   "en": "Spirit Airlines stock",
+   "ko": "스피릿항공 주가"
+  },
+  "pct": -47,
+  "answer": {
+   "en": "A judge blocked its sale to JetBlue",
+   "ko": "제트블루에 팔리는 걸 판사가 막았다"
+  },
+  "wrong": [
+   {
+    "en": "Its pilots went on strike",
+    "ko": "조종사들이 파업했다"
+   },
+   {
+    "en": "It doubled its ticket prices",
+    "ko": "항공권 값을 두 배로 올렸다"
+   },
+   {
+    "en": "It gave up flying to Florida",
+    "ko": "플로리다 노선을 모두 없앴다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The news came from a courtroom.",
+    "ko": "법원에서 나온 소식이에요."
+   },
+   {
+    "en": "Another airline's stock rose 5%.",
+    "ko": "다른 항공사 주가는 5% 올랐어요."
+   }
+  ],
+  "why": {
+   "en": "JetBlue had agreed to buy Spirit for $3.8 billion. A judge said the deal would hurt competition, because Spirit is known for low fares.",
+   "ko": "제트블루가 스피릿을 38억 달러에 사기로 했었어요. 판사는 싼 항공권으로 유명한 스피릿이 사라지면 경쟁이 줄어든다며 막았어요."
+  },
+  "lesson": {
+   "en": "When a deal falls apart, the price that came with it can go too.",
+   "ko": "계약이 깨지면 그 계약 덕분에 올랐던 값도 함께 사라질 수 있어요."
+  },
+  "source": "https://www.clickorlando.com/business/2024/01/16/jetblues-38-billion-buyout-of-spirit-airlines-is-blocked-by-judge-citing-threat-to-competition/"
+ },
+ {
+  "id": "z-flipping",
+  "date": "2021-11-03",
+  "ticker": "Z",
+  "what": {
+   "en": "Home website Zillow's stock",
+   "ko": "부동산 사이트 질로우 주가"
+  },
+  "pct": -25,
+  "answer": {
+   "en": "It gave up on buying and reselling homes",
+   "ko": "집을 사서 되파는 사업을 접었다"
+  },
+  "wrong": [
+   {
+    "en": "It started charging to look at homes",
+    "ko": "집 구경에 돈을 받기 시작했다"
+   },
+   {
+    "en": "US home prices fell by half",
+    "ko": "미국 집값이 반으로 떨어졌다"
+   },
+   {
+    "en": "It was removed from Google search",
+    "ko": "구글 검색에서 사라졌다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Its computers were supposed to guess prices.",
+    "ko": "컴퓨터가 가격을 맞혀야 하는 일이었어요."
+   },
+   {
+    "en": "It had paid too much for thousands of houses.",
+    "ko": "집 수천 채를 너무 비싸게 샀어요."
+   }
+  ],
+  "why": {
+   "en": "The home-buying unit lost more than $420 million in three months. The CEO said home prices were far harder to predict than the company had thought.",
+   "ko": "집을 사고파는 사업이 석 달 동안 4억 2천만 달러 넘게 손해를 봤어요. CEO는 집값 예측이 생각보다 훨씬 어려웠다고 했어요."
+  },
+  "lesson": {
+   "en": "Even a company full of price data can guess prices wrong.",
+   "ko": "가격 정보가 넘치는 회사도 가격을 틀리게 맞힐 수 있어요."
+  },
+  "source": "https://www.pressreader.com/usa/las-vegas-review-journal/20211104/282342568068684"
+ },
+ {
+  "id": "twtr-musk",
+  "date": "2022-04-04",
+  "ticker": "TWTR",
+  "what": {
+   "en": "Twitter stock",
+   "ko": "트위터 주가"
+  },
+  "pct": 27,
+  "answer": {
+   "en": "Elon Musk turned out to own 9.2% of it",
+   "ko": "일론 머스크가 지분 9.2%를 가진 게 알려졌다"
+  },
+  "wrong": [
+   {
+    "en": "It merged with Snapchat",
+    "ko": "스냅챗과 합병했다"
+   },
+   {
+    "en": "It banned all advertising",
+    "ko": "모든 광고를 금지했다"
+   },
+   {
+    "en": "It began charging for every tweet",
+    "ko": "글을 쓸 때마다 돈을 받기 시작했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "An official filing showed who had been buying.",
+    "ko": "누가 사고 있었는지 공시로 드러났어요."
+   },
+   {
+    "en": "The buyer was one of the richest people in the world.",
+    "ko": "산 사람은 세계에서 손꼽히는 부자예요."
+   }
+  ],
+  "why": {
+   "en": "A filing showed that Elon Musk had bought 9.2% of Twitter. It was the stock's best day since it first started trading in 2013.",
+   "ko": "일론 머스크가 트위터 지분 9.2%를 샀다는 공시가 나왔어요. 2013년 상장 이후 주가가 가장 크게 오른 날이었어요."
+  },
+  "lesson": {
+   "en": "Who owns a company can matter as much as what it sells.",
+   "ko": "무엇을 파는지만큼 누가 주인인지도 중요할 때가 있어요."
+  },
+  "source": "https://www.cnbc.com/amp/2022/04/04/twitter-stock-on-track-for-best-day-since-ipo-after-musk-buys-in.html"
+ },
+ {
+  "id": "wbd-bid",
+  "date": "2025-09-11",
+  "ticker": "WBD",
+  "what": {
+   "en": "Warner Bros. Discovery stock",
+   "ko": "워너브러더스 디스커버리 주가"
+  },
+  "pct": 29,
+  "answer": {
+   "en": "A report said Paramount wanted to buy it",
+   "ko": "파라마운트가 인수를 준비한다는 보도가 나왔다"
+  },
+  "wrong": [
+   {
+    "en": "Its new movie broke every record",
+    "ko": "새 영화가 모든 기록을 깼다"
+   },
+   {
+    "en": "It ended its streaming service",
+    "ko": "스트리밍 서비스를 끝냈다"
+   },
+   {
+    "en": "It sold Batman to Disney",
+    "ko": "배트맨을 디즈니에 팔았다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Nothing was official yet.",
+    "ko": "아직 공식 발표는 없었어요."
+   },
+   {
+    "en": "Another movie studio was involved.",
+    "ko": "다른 영화사가 관련된 소식이에요."
+   }
+  ],
+  "why": {
+   "en": "The Wall Street Journal reported that Paramount Skydance was preparing a bid. No offer had been made yet. Paramount's own stock rose about 16% too.",
+   "ko": "파라마운트 스카이댄스가 인수 제안을 준비한다고 월스트리트저널이 보도했어요. 아직 제안이 나온 건 아니었어요. 파라마운트 주가도 약 16% 올랐어요."
+  },
+  "lesson": {
+   "en": "A report of a deal can move a price long before there is a deal.",
+   "ko": "계약이 없어도, 계약 이야기만으로 주가가 움직여요."
+  },
+  "source": "https://www.nasdaq.com/articles/stock-market-today-warner-bros-discovery-soars-paramount-skydance-bid-reports"
+ },
+ {
+  "id": "shop-layoffs",
+  "date": "2022-07-26",
+  "ticker": "SHOP",
+  "what": {
+   "en": "Online store builder Shopify's stock",
+   "ko": "온라인 쇼핑몰 회사 쇼피파이 주가"
+  },
+  "pct": -14,
+  "answer": {
+   "en": "It cut 10% of its staff as online shopping cooled",
+   "ko": "온라인 쇼핑이 식자 직원 10%를 줄였다"
+  },
+  "wrong": [
+   {
+    "en": "Amazon copied its whole website",
+    "ko": "아마존이 웹사이트를 통째로 베꼈다"
+   },
+   {
+    "en": "It banned small shops",
+    "ko": "작은 가게들의 이용을 막았다"
+   },
+   {
+    "en": "It moved its head office and all its staff to Europe",
+    "ko": "본사와 모든 직원을 유럽으로 옮겼다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The CEO wrote: \"I got this wrong.\"",
+    "ko": "CEO가 '제가 틀렸습니다'라고 썼어요."
+   },
+   {
+    "en": "It had hired for a boom that didn't last.",
+    "ko": "오래가지 않은 특수에 맞춰 사람을 뽑았어요."
+   }
+  ],
+  "why": {
+   "en": "Shopify grew fast during the pandemic, betting that the jump in online shopping would last. The CEO said that bet didn't pay off, and about 1,000 people lost their jobs.",
+   "ko": "쇼피파이는 온라인 쇼핑 붐이 계속될 거라 보고 팬데믹 때 빠르게 커졌어요. CEO는 그 판단이 빗나갔다고 했고, 약 1,000명이 일자리를 잃었어요."
+  },
+  "lesson": {
+   "en": "Cutting costs can lift one stock and sink another. The reason matters.",
+   "ko": "비용을 줄여도 오르는 주식이 있고 내리는 주식이 있어요. 이유가 중요해요."
+  },
+  "source": "https://ca.finance.yahoo.com/news/i-got-this-wrong-shopify-lays-off-10-of-staff-amid-e-commerce-slowdown-143102050.html"
+ },
+ {
+  "id": "ccl-vaccine",
+  "date": "2020-11-09",
+  "ticker": "CCL",
+  "what": {
+   "en": "Cruise company Carnival's stock",
+   "ko": "크루즈 회사 카니발 주가"
+  },
+  "pct": 39,
+  "answer": {
+   "en": "A COVID-19 vaccine worked well in a trial",
+   "ko": "코로나19 백신이 임상시험에서 효과를 보였다"
+  },
+  "wrong": [
+   {
+    "en": "It merged with its biggest rival",
+    "ko": "가장 큰 경쟁사와 합병했다"
+   },
+   {
+    "en": "The government paid off all its debts",
+    "ko": "정부가 빚을 모두 갚아 줬다"
+   },
+   {
+    "en": "It announced its best summer ever",
+    "ko": "사상 최고의 여름 실적을 발표했다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Zoom's stock fell 17% on the same day.",
+    "ko": "같은 날 줌 주가는 17% 떨어졌어요."
+   },
+   {
+    "en": "People could picture going on trips again.",
+    "ko": "사람들이 다시 여행 가는 모습을 떠올렸어요."
+   }
+  ],
+  "why": {
+   "en": "Pfizer shared good early results for its vaccine, and beaten-down travel stocks jumped. Even so, Carnival was still down by more than half for the year.",
+   "ko": "화이자가 백신의 좋은 중간 결과를 내놓자 크게 떨어졌던 여행 주식이 뛰었어요. 그래도 카니발은 그해 들어 여전히 절반 넘게 떨어진 상태였어요."
+  },
+  "lesson": {
+   "en": "A stock can jump 39% and still be far below where it started.",
+   "ko": "39%가 올라도 처음 자리보다 한참 낮을 수 있어요."
+  },
+  "source": "https://www.cheddar.com/media/stocks-stock-markets-nov-9-2020"
+ },
+ {
+  "id": "ttd-miss",
+  "date": "2025-02-13",
+  "ticker": "TTD",
+  "what": {
+   "en": "Ad tech company The Trade Desk's stock",
+   "ko": "광고 기술 회사 트레이드데스크 주가"
+  },
+  "pct": -33,
+  "answer": {
+   "en": "It missed its own sales target",
+   "ko": "스스로 정한 매출 목표를 못 채웠다"
+  },
+  "wrong": [
+   {
+    "en": "Online ads were banned in Europe",
+    "ko": "유럽에서 온라인 광고가 금지됐다"
+   },
+   {
+    "en": "Its founder left for a rival",
+    "ko": "창업자가 경쟁사로 떠났다"
+   },
+   {
+    "en": "It lost Google as a customer",
+    "ko": "구글을 고객으로 잃었다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Its sales had grown 22%.",
+    "ko": "매출은 22% 늘었어요."
+   },
+   {
+    "en": "It had promised \"at least\" a certain number.",
+    "ko": "'적어도' 이만큼은 하겠다고 약속한 숫자가 있었어요."
+   }
+  ],
+  "why": {
+   "en": "The Trade Desk had said quarterly sales would be at least $756 million. They came in at $741 million, and its next forecast also pointed to slower growth.",
+   "ko": "분기 매출이 적어도 7억 5,600만 달러는 될 거라고 했는데, 실제로는 7억 4,100만 달러였어요. 다음 분기 전망도 성장이 느려지는 모습이었어요."
+  },
+  "lesson": {
+   "en": "Growing isn't always enough. Investors also check it against the promise.",
+   "ko": "성장만으로는 부족할 때가 있어요. 투자자는 약속과도 비교해요."
+  },
+  "source": "https://www.fool.com/investing/2025/03/05/why-the-trade-desk-stock-crashed-40-in-february"
+ },
+ {
+  "id": "spx-tariffs",
+  "date": "2025-04-03",
+  "ticker": "S&P 500",
+  "what": {
+   "en": "The S&P 500",
+   "ko": "S&P 500 지수"
+  },
+  "pct": -4.8,
+  "answer": {
+   "en": "The US had announced big new tariffs",
+   "ko": "미국이 큰 폭의 새 관세를 발표했다"
+  },
+  "wrong": [
+   {
+    "en": "The US government shut down",
+    "ko": "미국 정부가 문을 닫았다"
+   },
+   {
+    "en": "The Fed raised interest rates",
+    "ko": "연준이 금리를 올렸다"
+   },
+   {
+    "en": "Several big banks failed",
+    "ko": "대형 은행 여러 곳이 무너졌다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The announcement had come the day before.",
+    "ko": "발표는 하루 전에 나왔어요."
+   },
+   {
+    "en": "Best Buy fell 17.8%. Its gadgets are made all over the world.",
+    "ko": "베스트바이는 17.8% 떨어졌어요. 파는 물건이 전 세계에서 만들어지거든요."
+   }
+  ],
+  "why": {
+   "en": "President Trump announced a tax of at least 10% on imports, and much more for some places, including China and the European Union. Investors feared slower growth and higher prices.",
+   "ko": "트럼프 대통령이 모든 수입품에 최소 10%, 중국과 유럽연합 등에는 훨씬 높은 관세를 매기겠다고 했어요. 투자자들은 성장이 느려지고 물가가 오를까 걱정했어요."
+  },
+  "lesson": {
+   "en": "A tax on trade touches almost every company, so most of them fell together.",
+   "ko": "무역에 붙는 세금은 거의 모든 회사에 닿아서, 대부분 함께 떨어졌어요."
+  },
+  "source": "https://www.bnnbloomberg.ca/tariffs/2025/04/03/dow-drops-nearly-1680-in-biggest-wipeout-since-2020-as-fears-of-fallout-from-tariffs-shake-markets/"
+ },
+ {
+  "id": "frc-trust",
+  "date": "2023-03-13",
+  "ticker": "FRC",
+  "what": {
+   "en": "First Republic Bank stock",
+   "ko": "퍼스트리퍼블릭 은행 주가"
+  },
+  "pct": -62,
+  "answer": {
+   "en": "People feared trouble would spread after another bank failed",
+   "ko": "다른 은행이 무너지자 불안이 번졌다"
+  },
+  "wrong": [
+   {
+    "en": "It was hit by a huge robbery",
+    "ko": "큰 강도 사건이 일어났다"
+   },
+   {
+    "en": "It stopped giving home loans",
+    "ko": "주택 대출을 그만뒀다"
+   },
+   {
+    "en": "A computer failure wiped out all of its customers' records",
+    "ko": "컴퓨터 고장으로 고객 기록이 모두 사라졌다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Silicon Valley Bank had closed the Friday before.",
+    "ko": "바로 전 금요일에 실리콘밸리은행이 문을 닫았어요."
+   },
+   {
+    "en": "About two thirds of its deposits were not insured.",
+    "ko": "예금의 약 3분의 2는 보험으로 보호되지 않았어요."
+   }
+  ],
+  "why": {
+   "en": "After Silicon Valley Bank closed, investors worried that customers of similar banks would pull out their money too. First Republic said it had $70 billion ready, but the stock still sank.",
+   "ko": "실리콘밸리은행이 문을 닫자, 비슷한 은행에서도 고객들이 돈을 뺄까 걱정이 커졌어요. 퍼스트리퍼블릭은 700억 달러를 준비해 뒀다고 했지만 주가는 크게 떨어졌어요."
+  },
+  "lesson": {
+   "en": "A bank needs more than money. It needs people to believe the money is there.",
+   "ko": "은행에는 돈만큼 '돈이 있다'는 믿음이 필요해요."
+  },
+  "source": "https://money.yahoo.com/first-republic-stock-falls-62-amid-fears-of-regional-bank-contagion-131701778.html"
+ },
+ {
+  "id": "crox-forecast",
+  "date": "2025-08-07",
+  "ticker": "CROX",
+  "what": {
+   "en": "Shoe maker Crocs' stock",
+   "ko": "신발 회사 크록스 주가"
+  },
+  "pct": -29,
+  "answer": {
+   "en": "It warned that its sales were about to shrink",
+   "ko": "매출이 곧 줄어들 거라고 경고했다"
+  },
+  "wrong": [
+   {
+    "en": "It stopped making its famous clogs",
+    "ko": "유명한 구멍 신발을 그만 만들기로 했다"
+   },
+   {
+    "en": "Hospitals banned its shoes",
+    "ko": "병원들이 이 신발을 금지했다"
+   },
+   {
+    "en": "It moved its head office from the US to China",
+    "ko": "본사를 미국에서 중국으로 옮겼다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Analysts had expected a little growth.",
+    "ko": "전문가들은 조금 늘어날 거라고 봤어요."
+   },
+   {
+    "en": "Tastes were changing, and tariffs were adding costs.",
+    "ko": "유행은 바뀌고, 관세로 비용은 늘고 있었어요."
+   }
+  ],
+  "why": {
+   "en": "Crocs said sales would fall 9% to 11% in the third quarter. It also expected tariffs to cost it about $40 million in the second half of the year.",
+   "ko": "크록스가 3분기 매출이 9~11% 줄 거라고 했어요. 하반기에 관세로 약 4천만 달러가 더 들 거라고도 했어요."
+  },
+  "lesson": {
+   "en": "When a company sells a trend, the trend matters as much as the company.",
+   "ko": "유행을 파는 회사는 유행이 바뀌면 함께 흔들려요."
+  },
+  "source": "https://view.asiae.co.kr/en/article/2025080818520543708"
+ },
+ {
+  "id": "tsla-feud",
+  "date": "2025-06-05",
+  "ticker": "TSLA",
+  "what": {
+   "en": "Tesla stock",
+   "ko": "테슬라 주가"
+  },
+  "pct": -14,
+  "answer": {
+   "en": "Elon Musk and President Trump argued in public",
+   "ko": "머스크와 트럼프 대통령이 공개적으로 다퉜다"
+  },
+  "wrong": [
+   {
+    "en": "It stopped selling cars in Europe",
+    "ko": "유럽에서 차 판매를 그만뒀다"
+   },
+   {
+    "en": "Its self-driving software was banned",
+    "ko": "자율주행 소프트웨어가 금지됐다"
+   },
+   {
+    "en": "It lost its biggest battery factory in a fire",
+    "ko": "불이 나서 가장 큰 배터리 공장을 잃었다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "It had nothing to do with a new car.",
+    "ko": "새 차와는 상관없는 일이었어요."
+   },
+   {
+    "en": "It began with criticism of a spending bill.",
+    "ko": "정부 예산 법안을 비판하면서 시작됐어요."
+   }
+  ],
+  "why": {
+   "en": "Musk had criticized a spending bill the president backed. One analyst said investors worried that the government would now be harder on Tesla.",
+   "ko": "머스크가 대통령이 미는 예산 법안을 비판했어요. 한 전문가는 정부가 테슬라에 더 까다로워질까 투자자들이 걱정했다고 설명했어요."
+  },
+  "lesson": {
+   "en": "When one person stands for a company, their quarrels can move the stock.",
+   "ko": "한 사람이 회사를 대표하면, 그 사람의 다툼도 주가를 움직여요."
+  },
+  "source": "https://www.nbcnews.com/business/business-news/tesla-shares-sink-musk-trump-ridicule-rcna211244"
+ },
+ {
+  "id": "bbby-exit",
+  "date": "2022-08-19",
+  "ticker": "BBBY",
+  "what": {
+   "en": "Home store Bed Bath & Beyond's stock",
+   "ko": "생활용품점 베드배스앤비욘드 주가"
+  },
+  "pct": -41,
+  "answer": {
+   "en": "A well-known investor sold all his shares",
+   "ko": "유명 투자자가 주식을 모두 팔았다"
+  },
+  "wrong": [
+   {
+    "en": "It stopped taking its famous coupons",
+    "ko": "유명한 할인 쿠폰을 없앴다"
+   },
+   {
+    "en": "A rival store cut all prices in half",
+    "ko": "경쟁 매장이 모든 값을 반으로 내렸다"
+   },
+   {
+    "en": "It changed its name",
+    "ko": "회사 이름을 바꿨다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "Earlier that week, the price had been as high as $28.",
+    "ko": "그 주 초에는 28달러까지 올랐었어요."
+   },
+   {
+    "en": "Many everyday traders had followed one person in.",
+    "ko": "한 사람을 보고 따라 산 개인 투자자가 많았어요."
+   }
+  ],
+  "why": {
+   "en": "Ryan Cohen sold his entire stake and made about $178 million. When the news came out, the stock dropped to about $11.",
+   "ko": "라이언 코언이 가진 주식을 모두 팔아 약 1억 7,800만 달러를 벌었어요. 이 소식이 알려지자 주가는 약 11달러로 떨어졌어요."
+  },
+  "lesson": {
+   "en": "When a price rests on one person, it can fall when that person leaves.",
+   "ko": "한 사람에게 기댄 주가는 그 사람이 떠나면 떨어질 수 있어요."
+  },
+  "source": "https://www.cbsnews.com/news/bed-bath-beyond-meme-stock-ryan-cohen-jake-freeman"
+ },
+ {
+  "id": "baba-probe",
+  "date": "2020-12-24",
+  "ticker": "BABA",
+  "what": {
+   "en": "Chinese shopping giant Alibaba's stock",
+   "ko": "중국 쇼핑 기업 알리바바 주가"
+  },
+  "pct": -13,
+  "answer": {
+   "en": "China opened a monopoly investigation into it",
+   "ko": "중국 정부가 독점 조사를 시작했다"
+  },
+  "wrong": [
+   {
+    "en": "Its big shopping festival was canceled",
+    "ko": "대형 쇼핑 축제가 취소됐다"
+   },
+   {
+    "en": "Its delivery workers went on strike",
+    "ko": "배송 직원들이 파업했다"
+   },
+   {
+    "en": "It was bought by a rival",
+    "ko": "경쟁사에 팔렸다"
+   }
+  ],
+  "clues": [
+   {
+    "en": "The company itself said business was normal.",
+    "ko": "회사는 사업에 문제가 없다고 했어요."
+   },
+   {
+    "en": "The news came from the government.",
+    "ko": "정부에서 나온 소식이에요."
+   }
+  ],
+  "why": {
+   "en": "China's market regulator told Alibaba it was looking into whether it acted as a monopoly. It was the biggest one-day fall since the stock began trading in 2014.",
+   "ko": "중국 시장 감독 당국이 알리바바의 독점 여부를 조사한다고 알렸어요. 2014년 상장 이후 하루에 가장 크게 떨어진 날이었어요."
+  },
+  "lesson": {
+   "en": "Rules can change a company's value even when its sales don't change.",
+   "ko": "매출이 그대로여도 규제가 회사의 가치를 바꿀 수 있어요."
+  },
+  "source": "https://pandaily.com/alibaba-shares-plunge-most-ever-after-monopoly-investigation-announced/"
  }
 ]

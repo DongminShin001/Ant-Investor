@@ -8,8 +8,9 @@ import { AddToIndexButton } from "@/components/stock/AddToIndexButton";
 import { Checkup } from "@/components/stock/Checkup";
 import { Evidence } from "@/components/stock/Evidence";
 import { FilingsCard } from "@/components/stock/FilingsCard";
-import { BigPictureCard, HealthCard, ValueCard } from "@/components/stock/LongTermCards";
+import { BigPictureCard, ValueCard } from "@/components/stock/LongTermCards";
 import { stockNewsMetadata, StockNewsPage } from "@/components/news/StockNewsPage";
+import { HealthCard } from "@/components/stock/HealthCard";
 import { StockTopBar } from "@/components/stock/StockTopBar";
 import { StockView } from "@/components/StockView";
 import { DataAge, NotReady } from "@/components/ContentStatus";
@@ -154,14 +155,8 @@ async function StockContent({ ticker }: { ticker: string }) {
       {/* Long-term view */}
       <h2 className="pt-2 text-xl font-black tracking-tight sm:text-2xl">{dict.stock.longTerm}</h2>
       <div className="grid gap-4 md:grid-cols-2">
-        {s.health ? (
-          <>
-            <ValueCard v={s.health.valueCheck} dict={dict} intl={intl} />
-            <HealthCard h={s.health.health} dict={dict} intl={intl} />
-          </>
-        ) : (
-          <NotReady dict={dict} />
-        )}
+        {s.valueCheck ? <ValueCard v={s.valueCheck} dict={dict} intl={intl} /> : <NotReady dict={dict} />}
+        <HealthCard h={s.health} dict={dict} intl={intl} />
       </div>
 
       <FilingsCard filings={s.filings} dict={dict} intl={intl} />
