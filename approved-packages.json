@@ -1,0 +1,37 @@
+{
+  "about": "Every package the project installs directly. scripts/check_packages.py fails when one is used but not listed here. Read docs/PACKAGES.md before adding a line.",
+  "npm": {
+    "@fontsource-variable/noto-sans-kr": "Korean font, served from our own site",
+    "@fontsource-variable/space-grotesk": "English font, served from our own site",
+    "@supabase/supabase-js": "Database and sign-in, by Supabase",
+    "@tailwindcss/turbopack": "Connects Tailwind to the Next.js build, by the Tailwind team",
+    "@types/node": "Type information only",
+    "@types/react": "Type information only",
+    "@types/react-dom": "Type information only",
+    "eslint": "Code checker",
+    "eslint-config-next": "Next.js rules for the code checker, by Vercel",
+    "lightweight-charts": "Price charts, by TradingView",
+    "lucide-react": "Icons",
+    "next": "The web framework, by Vercel",
+    "playwright": "Draws the frames of the shorts, by Microsoft",
+    "react": "Page building, by Meta",
+    "react-dom": "Page building, by Meta",
+    "tailwindcss": "Styling",
+    "typescript": "Type checker, by Microsoft"
+  },
+  "pypi": {
+    "httpx": "Reads news, filings and prices over the internet",
+    "mypy": "Type checker",
+    "pydantic": "Checks that data has the right shape before it is saved",
+    "pytest": "Runs the tests",
+    "ruff": "Code checker and formatter"
+  },
+  "actions": {
+    "actions/checkout": "By GitHub",
+    "actions/setup-node": "By GitHub",
+    "actions/setup-python": "By GitHub",
+    "actions/upload-artifact": "By GitHub",
+    "astral-sh/setup-uv": "Installs uv, the Python package installer, by its makers"
+  },
+  "exceptions": []
+}

@@ -1,0 +1,22 @@
+# Once a month, one pull request per group with newer versions, never younger than 7 days.
+# Nothing merges by itself. Rules: docs/PACKAGES.md
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/apps/web, /shorts]
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { npm: { patterns: ["*"], update-types: [minor, patch] } }
+    open-pull-requests-limit: 3
+  - package-ecosystem: uv
+    directory: /pipeline
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { python: { patterns: ["*"] } }
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { actions: { patterns: ["*"] } }
+    open-pull-requests-limit: 3
