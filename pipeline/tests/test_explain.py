@@ -26,8 +26,10 @@ class FakeLLM:
         write: Callable[[dict[str, Any]], str] = lambda _: TRUE_EN,
         evidence: Callable[[str], list[str]] = lambda t: [] if "Apple" in t else ["h1"],
         fail: tuple[type[BaseModel], ...] = (),
+        batch_size: int = 20,
     ) -> None:
         self.name = name
+        self.batch_size = batch_size
         self._write = write
         self._evidence = evidence
         self._fail = fail
@@ -171,3 +173,11 @@ def test_neither_language_is_saved_when_one_fails() -> None:
 def test_words_need_every_language() -> None:
     with pytest.raises(ValueError, match="needs words in"):
         make_word_rows("numberNotes", {"en": {"cpi": "x"}})
+
+
+def test_an_ai_with_a_small_limit_gets_one_item_per_call() -> None:
+    writer, checker = FakeLLM("gemini/a"), FakeLLM("groq/b", batch_size=1)
+    _, result = run(writer, checker)
+    assert len(result.published) == 2
+    assert writer.asked == [DraftBatch]
+    assert checker.asked == [CheckAnswer] * 2

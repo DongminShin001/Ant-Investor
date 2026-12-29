@@ -14,6 +14,7 @@ import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
+from itertools import batched
 from typing import Any
 
 from .batching import DEFAULT_BATCH_SIZE
@@ -102,8 +103,11 @@ def _write(writer: LLM, requests: Sequence[Request], problems: dict[str, list[st
         }
         for r in requests
     ]
-    user = json.dumps(items, ensure_ascii=False)
-    return writer.ask(requests[0].prompt, user, DraftBatch).drafts
+    drafts: list[Draft] = []
+    for part in batched(items, writer.batch_size, strict=False):
+        user = json.dumps(part, ensure_ascii=False)
+        drafts += writer.ask(requests[0].prompt, user, DraftBatch).drafts
+    return drafts
 
 
 def _rows(store: Store, request: Request, draft: Draft) -> list[Row]:
@@ -174,11 +178,13 @@ def _explain_batch(
 
         company = writer.name.partition("/")[0]
         checker = next(p for p in providers if p.name.partition("/")[0] != company)
-        try:
-            verdicts = ai_problems(checker, to_check)
-        except LLMError as e:
-            # Not checked means not published.
-            verdicts = {d.id: [f"could not be checked: {e}"] for d, _ in to_check}
+        verdicts: dict[str, list[str]] = {}
+        for part in batched(to_check, checker.batch_size, strict=False):
+            try:
+                verdicts |= ai_problems(checker, part)
+            except LLMError as e:
+                # Not checked means not published.
+                verdicts |= {d.id: [f"could not be checked: {e}"] for d, _ in part}
 
         for draft, _ in to_check:
             request = todo[draft.id]

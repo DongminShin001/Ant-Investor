@@ -472,6 +472,9 @@ def main() -> int:
         log.error("Missing keys: %s. Add them to the repo's GitHub Secrets.", ", ".join(missing))
         return 1
     store = SupabaseStore(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
+    if problem := store.problem():
+        log.error(problem)
+        return 1
     allow = [t.strip().upper() for t in args.allow.split(",") if t.strip()]
     status = run(store, sources_from_env(), datetime.now(UTC), everything=args.all, allow=allow)
 
