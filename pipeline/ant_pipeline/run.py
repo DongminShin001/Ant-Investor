@@ -185,6 +185,8 @@ class _Run:
                 for h in self.headlines(stock, for_move=False) or []
             ]
             key, item = ("stockHeadlines", stock.ticker) if stock else ("marketHeadlines", "")
+            first = items[0]["title"] if items else "none"
+            log.info("Headlines %s: %d, first: %s", item or MARKET_NEWS, len(items), first)
             rows.append(make_row(key, {"day": self.day, "items": items}, item=item))
         self.store.save(rows)
 
@@ -478,6 +480,8 @@ def main() -> int:
     allow = [t.strip().upper() for t in args.allow.split(",") if t.strip()]
     status = run(store, sources_from_env(), datetime.now(UTC), everything=args.all, allow=allow)
 
+    for j in status["jobs"]:
+        log.info("Job %s: %s", j["key"], j["state"])
     bad = [j for j in status["jobs"] if j["state"] in ("partial", "failed")]
     for j in bad:
         log.error("%s: %s (%s)", j["key"], j["state"], ", ".join(j["failed"]))
