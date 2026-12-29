@@ -9,7 +9,6 @@ import { getNewsCards } from "@/content/news";
 import { getIndexData, getStockCards } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
-import type { MoveKind } from "@/lib/analysis";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -18,7 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MyIndexPage() {
   const { locale, dict } = await getI18n();
-  const kinds = Object.fromEntries(Object.entries(dict.diag.kinds).map(([k, v]) => [k, v.label])) as Record<MoveKind, string>;
   if (!SHOW_PRICES) {
     const cards = await getNewsCards(locale);
     const t = dict.news;
@@ -58,7 +56,7 @@ export default async function MyIndexPage() {
           labels={{
             t: dict.myIndex,
             valueLabels: dict.value.labels,
-            kinds,
+            kinds: dict.diag.kinds,
             ms: dict.myStocks,
             journal: dict.journal,
             weather: dict.weather,

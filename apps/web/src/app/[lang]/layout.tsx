@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { CloudSync } from "@/components/account/CloudSync";
 import { BottomTabs } from "@/components/shell/NavLinks";
 import { Footer, Header, navItems } from "@/components/shell/Header";
+import { KeepChoices } from "@/components/shell/KeepChoices";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import { LOCALES } from "@/i18n/config";
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col font-sans">
+        <KeepChoices />
         <Header locale={locale} dict={dict} />
         <main className="flex-1">{children}</main>
         <Footer locale={locale} dict={dict} />

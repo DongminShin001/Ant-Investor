@@ -10,6 +10,7 @@ import { toggleInIndex, useMyIndex } from "@/lib/my-index";
 import { BasisBadge } from "../Badges";
 import { TickerAvatar } from "../home/MoverList";
 import { JournalNote, type JournalLabels } from "../journal/JournalNotes";
+import { Swap } from "../ui";
 import { StockPicker, type PickerLabels } from "../my-index/StockPicker";
 
 export interface MyStocksNewsLabels {
@@ -49,7 +50,7 @@ export function MyStocksNews({ cards, locale, intl, labels }: { cards: NewsCard[
                 <div className="space-y-2 pl-14">
                   {c.text || c.headline ? (
                     <>
-                      <p className="text-[15px] leading-snug">{c.text?.easy ?? c.headline?.title}</p>
+                      <p className="text-[15px] leading-snug">{c.text ? <Swap easy={c.text.easy} adv={c.text.advanced} /> : c.headline?.title}</p>
                       <p className="flex flex-wrap items-center gap-x-2 text-xs text-faint">
                         {c.text ? <BasisBadge basis={c.text.basis} label={labels.basis[c.text.basis]} /> : <span>{c.headline?.source}</span>}
                         {c.day && <span>{fmtDay(c.day, intl)}</span>}

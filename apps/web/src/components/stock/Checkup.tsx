@@ -50,10 +50,10 @@ const CHECK_TERM: Record<Check["key"], keyof Dictionary["learn"]["terms"]> = {
   short: "shortCovering",
 };
 
-/** The six signals behind today's move, each with a one-tap explanation. */
+/** The six signals behind today's move, each with a one-tap explanation. Advanced only: Easy would need too many new words. */
 export function Checkup({ checks, dict, intl }: { checks: Check[]; dict: Dictionary; intl: string }) {
   return (
-    <section className="rounded-3xl border border-border bg-panel p-6">
+    <section className="rounded-3xl border border-border bg-panel p-6 easy:hidden">
       <h2 className="text-lg font-black">{dict.stock.checkupTitle}</h2>
       <p className="text-xs text-faint">{dict.stock.checkupHint}</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">

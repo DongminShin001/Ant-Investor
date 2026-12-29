@@ -5,19 +5,8 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { NotReady } from "./ContentStatus";
 import { KeyNumbersHome } from "./numbers/KeyNumbersHome";
 import { LocalDay, LocalTime } from "./LocalTime";
+import { Panel } from "./Panel";
 import { Chip, MoreLink } from "./ui";
-
-export function Panel({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section className="space-y-4 rounded-3xl border border-border bg-panel p-6">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[17px] font-bold">{title}</h3>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 /** Pinned "big numbers to know" (up to 4, chosen on /numbers). */
 export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string }) {
@@ -74,9 +63,9 @@ export async function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; 
 export function TodaysWord({ dict, locale }: { dict: Dictionary; locale: string }) {
   const term = dict.learn.terms.shortCovering;
   return (
-    <section className="space-y-2.5 rounded-3xl border border-border bg-panel p-6">
+    <section className="space-y-1.5 rounded-3xl border border-border bg-panel p-5 md:space-y-2.5 md:p-6">
       <span className="text-sm font-bold text-accent">{dict.home.todaysWord}</span>
-      <h3 className="text-2xl font-black">{term.term}</h3>
+      <h3 className="text-xl font-black md:text-2xl">{term.term}</h3>
       <p className="text-[15px] leading-relaxed text-muted">{term.short}</p>
       <Link href={`/${locale}/learn#shortCovering`} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold">
         {dict.home.learnMore} <ArrowRight className="h-4 w-4" aria-hidden />
@@ -87,17 +76,18 @@ export function TodaysWord({ dict, locale }: { dict: Dictionary; locale: string 
 
 export function ProCard({ dict, locale }: { dict: Dictionary; locale: string }) {
   return (
-    <Link href={`/${locale}/pro`} className="block space-y-4 rounded-3xl bg-ink p-7 text-on-ink">
+    <Link href={`/${locale}/pro`} className="block rounded-3xl bg-ink p-5 md:space-y-4 md:p-7 text-on-ink">
       <span className="flex items-center gap-2.5 text-sm font-bold text-accent-bg">
         <span className="h-3 w-3 rounded-full bg-accent-bg" aria-hidden />
         {dict.pro.title}
+        <ArrowRight className="ml-auto h-4 w-4 md:hidden" aria-hidden />
       </span>
-      <ul className="space-y-2.5 text-[15px] leading-snug">
+      <ul className="space-y-2.5 text-[15px] leading-snug max-md:hidden">
         {dict.pro.items.map((it) => (
           <li key={it}>{it}</li>
         ))}
       </ul>
-      <span className="inline-flex items-center gap-1 text-sm font-bold text-accent-bg">
+      <span className="inline-flex items-center gap-1 text-sm font-bold text-accent-bg max-md:hidden">
         {dict.home2.proCta} <ArrowRight className="h-4 w-4" aria-hidden />
       </span>
     </Link>

@@ -8,6 +8,16 @@ export function Card({ className = "", children }: { className?: string; childre
   return <section className={`rounded-3xl border border-border bg-panel ${className}`}>{children}</section>;
 }
 
+/** Easy and Advanced wording of the same thing. Both are in the page; the reader's choice shows one. */
+export function Swap({ easy, adv }: { easy: React.ReactNode; adv: React.ReactNode }) {
+  return (
+    <>
+      <span className="adv:hidden">{easy}</span>
+      <span className="easy:hidden">{adv}</span>
+    </>
+  );
+}
+
 /** Page width and side padding used by every page. */
 export function Page({ children, narrow = false }: { children: React.ReactNode; narrow?: boolean }) {
   return (
@@ -17,7 +27,7 @@ export function Page({ children, narrow = false }: { children: React.ReactNode; 
   );
 }
 
-export function PageTitle({ title, intro, children }: { title: string; intro?: string; children?: React.ReactNode }) {
+export function PageTitle({ title, intro, children }: { title: string; intro?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-6">
       <div className="max-w-3xl space-y-2.5">

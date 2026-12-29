@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Card, MoreLink, Page, PageTitle, WeatherGlyph } from "@/components/ui";
+import { Card, MoreLink, Page, PageTitle, Swap, WeatherGlyph } from "@/components/ui";
+import { ModeToggle } from "@/components/ModeToggle";
 import { getContent } from "@/content";
 import { PricesLater } from "@/components/news/PricesLater";
 import { SHOW_PRICES } from "@/content/mode";
@@ -21,7 +22,9 @@ export default async function WeatherRulesPage() {
   const market = await getContent("marketWeather");
   return (
     <Page>
-      <PageTitle title={r.title} intro={r.intro} />
+      <PageTitle title={r.title} intro={<Swap easy={r.easyIntro} adv={r.intro} />}>
+        <ModeToggle labels={{ easy: dict.common.easy, advanced: dict.common.advanced, viewMode: dict.common.viewMode }} />
+      </PageTitle>
 
       <div className="grid gap-3 md:grid-cols-3">
         {LEVELS.map((t) => {
@@ -36,8 +39,12 @@ export default async function WeatherRulesPage() {
                 <h2 className="text-2xl font-black">{dict.weather[t]}</h2>
                 {now && <span className="rounded-md bg-ink px-2 py-0.5 text-xs font-bold text-on-ink">{r.current}</span>}
               </div>
-              <p className="text-sm font-bold text-muted">{{ up: dict.weather.upLong, side: dict.weather.sideLong, down: dict.weather.downLong }[t]}</p>
-              <p className="text-[15px] leading-relaxed text-muted">{r.rules[t]}</p>
+              <p className="text-sm font-bold text-muted">
+                <Swap easy={dict.weather.easyLong[t]} adv={{ up: dict.weather.upLong, side: dict.weather.sideLong, down: dict.weather.downLong }[t]} />
+              </p>
+              <p className="text-[15px] leading-relaxed text-muted">
+                <Swap easy={r.easyRules[t]} adv={r.rules[t]} />
+              </p>
             </section>
           );
         })}
@@ -51,7 +58,9 @@ export default async function WeatherRulesPage() {
         </Card>
         <Card className="space-y-3 p-7">
           <h2 className="text-xl font-black">{r.faqMoodTitle}</h2>
-          <p className="text-[15px] leading-relaxed text-muted">{r.faqMoodBody}</p>
+          <p className="text-[15px] leading-relaxed text-muted">
+            <Swap easy={r.easyMoodBody} adv={r.faqMoodBody} />
+          </p>
         </Card>
       </div>
 

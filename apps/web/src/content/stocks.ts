@@ -27,6 +27,7 @@ export async function getStockCards(dict: Dictionary, only?: string) {
         sector: dict.sectors[sector],
         ...price,
         easy: today?.easy ?? dict.stock.whyPending,
+        advanced: today?.advanced ?? dict.stock.whyPending,
         kind: move.kind,
         /** Where today's reason comes from, or null while there is no explanation yet. */
         basis: today?.basis ?? null,

@@ -10,7 +10,7 @@ import { fmtSignedPct, fmtUsd } from "@/lib/format";
 import { toggleInIndex, useMyIndex } from "@/lib/my-index";
 import type { CardData, IndexData } from "@/content/stocks";
 import type { Trend } from "@/lib/analysis";
-import { KindBadge, ValueBadge, WeatherIcon } from "../Badges";
+import { KindBadge, type KindText, ValueBadge, WeatherIcon } from "../Badges";
 import { JournalNote, type JournalLabels } from "../journal/JournalNotes";
 import { Change } from "../Change";
 import { TickerAvatar } from "../home/MoverList";
@@ -24,7 +24,7 @@ const AMOUNTS = [100, 300, 500, 1000];
 export interface MyIndexLabels {
   t: Dictionary["myIndex"];
   valueLabels: Dictionary["value"]["labels"];
-  kinds: Record<MoveKind, string>;
+  kinds: Record<MoveKind, KindText>;
   ms: Dictionary["myStocks"];
   journal: JournalLabels;
   weather: Record<Trend, string>;
@@ -126,7 +126,7 @@ export function MyIndexApp({
                     </div>
                     <div className="flex flex-wrap gap-1.5 pl-14">
                       {c.value && <ValueBadge level={c.value} label={labels.valueLabels[c.value]} />}
-                      <KindBadge kind={c.kind} label={labels.kinds[c.kind]} />
+                      <KindBadge kind={c.kind} text={labels.kinds[c.kind]} />
                     </div>
                     <div className="pl-14">
                       <JournalNote ticker={c.ticker} labels={labels.journal} />

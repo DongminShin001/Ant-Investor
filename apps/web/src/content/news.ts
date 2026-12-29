@@ -19,7 +19,7 @@ export async function getNewsCards(locale: Locale) {
         name: stockName(t, locale),
         /** The market day this is about, or null when we have never read the news. */
         day: text?.time ?? latest?.day ?? null,
-        text: text && { easy: text.easy, basis: text.basis },
+        text: text && { easy: text.easy, advanced: text.advanced, basis: text.basis },
         headline: latest?.items[0] ?? null,
       };
     })
