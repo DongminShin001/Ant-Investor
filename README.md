@@ -30,8 +30,8 @@ source .venv/bin/activate
 ruff check . && mypy ant_pipeline tests && pytest
 ```
 
-Database: apply `supabase/migrations/*.sql` in order with the Supabase CLI
-(`supabase db push`) or paste them into the Supabase SQL editor.
+Database: once Supabase is connected to GitHub, new files in `supabase/migrations/` run by
+themselves after a merge to `main`. See "Database changes" in `docs/ARCHITECTURE.md`.
 
 Adding a package? Read [docs/PACKAGES.md](docs/PACKAGES.md) first.
 

@@ -66,7 +66,7 @@ class BatchResult(_Strict):
 
 
 class MacroIndicator(_Strict):
-    """A macro series point, e.g. CPI or the 10Y yield from FRED."""
+    """A macro series point, e.g. CPI or the 10Y yield."""
 
     series_id: str = Field(min_length=1, max_length=40)
     value: float

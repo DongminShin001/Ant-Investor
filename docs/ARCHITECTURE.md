@@ -24,7 +24,7 @@ flowchart LR
     subgraph Fetch["1. Fetch (Python)"]
         TD[Twelve Data<br/>daily prices, volume]
         GD[GDELT<br/>news headlines]
-        FRED[FRED<br/>CPI, rates, jobs]
+        GOV[Official agencies<br/>CPI, rates, jobs, stress index]
     end
 
     CD{"2. Check + calculate<br/>right day? believable?<br/>weather, move type"}
@@ -49,7 +49,7 @@ flowchart LR
 
     USERS([Visitors])
 
-    CRON --> TD & GD & FRED --> CD
+    CRON --> TD & GD & GOV --> CD
     CD -- bad or missing --> REUSE
     CD -- good --> SB
     CD -- numbers + headlines --> GEM
@@ -66,7 +66,7 @@ flowchart LR
 | Step | What happens | Why this way |
 |---|---|---|
 | **Schedule** | `.github/workflows/update-data.yml` runs once after the US close and twice more to redo only what failed. Off until the repo variable `LIVE_JOBS` is `on`. | We show closing prices, so running more often would change nothing. No server to run. |
-| **1. Fetch** | `ant_pipeline/run.py` gets daily prices (Twelve Data), headlines (GDELT) and economic numbers (FRED) for the stocks in `coverage.py`. Each provider sits behind an interface in `sources/`, so it can be swapped by writing one class. | See [Data sources](#data-sources-and-licences) for what each may be used for. |
+| **1. Fetch** | `ant_pipeline/run.py` gets daily prices (Twelve Data), headlines (GDELT) and economic numbers (the agencies that make them) for the stocks in `coverage.py`. Each provider sits behind an interface in `sources/`, so it can be swapped by writing one class. | See [Data sources](#data-sources-and-licences) for what each may be used for. |
 | **2. Check and calculate** | Prices of the wrong day, impossible prices and moves above 35% (usually a split error) are refused. `signals.py` then calculates weather and move type, and one stock's pieces are saved together. | A stock never shows a price from one day beside a reason from another. `change_detection.py` is for running several times a day and is not used yet. |
 | **3. Summarize** | Tickers that need work are split into batches of ~20 (`batching.py`). Each batch goes to **Gemini Flash in one call**, with that ticker's fetched headlines in the prompt, asking for strict JSON. On error or rate limit it falls back to **Groq**. Groq gets one stock per call, because its free plan takes only 8,000 tokens a minute; the job waits when that minute is full. The JSON is checked against `schemas.py` (Pydantic): wrong tickers, missing fields, made-up sentiment values, over-long text, or drivers that don't cite a fetched headline are rejected and retried. A ticker with no relevant news gets "no clear news" rather than a guess. A batch that still fails is logged and alerted; the last good summary stays up. | 20 stocks per call means ~20x fewer AI calls. ~25 batches fit easily in one cron run, so no separate queue is needed. Grounding keeps the AI from inventing reasons. |
 | **4. Store** | Valid summaries go to **Supabase Postgres**, which holds both the full history (charts, "why it moved" timeline) and the latest rows the site shows. | One source of truth, one set of keys. |
@@ -173,12 +173,31 @@ Checked on 2026-12-28. "Public" means shown on a website anyone can open.
 | Source | Used for | Public use | We must show |
 |---|---|---|---|
 | [Twelve Data](https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data) | Prices, funds that follow the indexes | Only from the Venture plan (from $149/month). The free plan is for private testing. This also covers signals calculated from the prices. | "Data provided by Twelve Data" near the data |
-| [FRED](https://fred.stlouisfed.org/docs/api/terms_of_use.html) | US inflation, jobs, rates, USD/KRW (published by the Fed every Monday) | Yes, for series made by the government or the Fed. Not S&P 500, VIX or consumer sentiment, which have other owners. | Their notice and terms link |
+| [Bureau of Labor Statistics](https://www.bls.gov/developers/termsOfService.htm) | US inflation and jobs | Yes | Their sentence (`dict.footer.official`) and the day we fetched it |
+| [New York Fed](https://www.newyorkfed.org/privacy/termsofuse) | The Fed's rate range | Yes, also for business | Their notice (`dict.footer.official`) |
+| US Treasury, [Fed H.10](https://www.federalreserve.gov/releases/h10/) | 10-year rate; won per dollar (every Monday) | Yes, US government work | Nothing |
+| [Office of Financial Research](https://www.financialresearch.gov/financial-stress-index/) | Financial Stress Index, for the Ant Mood Meter | Yes, US government work. Only the finished index: its ingredients (VIX and others) belong to companies. | Credit and link |
 | [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Company filings, and sales, profit and debt for company health | Yes, free and official | Nothing, but every request must name a contact email (`SEC_USER_AGENT`) |
 | [GDELT](https://gdeltproject.org/about) | Finding headlines and press releases (title and link), from its [public files](https://blog.gdeltproject.org/?p=14974): one download covers every stock, without the search API's limit | Yes, any use | Credit and link |
 
 Not usable for a public site: yfinance (personal use only), Finnhub (personal use unless they
-approve in writing), FMP (separate display agreement).
+approve in writing), FMP (separate display agreement), and **FRED**: its
+[full terms](https://fred.stlouisfed.org/legal/terms/) forbid saving its content in a database and
+commercial use without written consent, even for numbers the government makes. `sources/fred.py`
+is unused for that reason.
+
+`python -m ant_pipeline.check_sources` asks the official sources for real, without keys.
+
+## Calendar and mood meter
+
+- **Dates** are copied by hand from each agency's yearly schedule into `release_calendar.py`. The log
+  warns 60 days before a list ends, and `/status` reports the calendar once it has.
+- **Results** show only for the release they belong to: a month's number is matched to the report
+  that published it, so last month's number never passes for a new result. We show no "market
+  expects" number, because no free source may be shown publicly.
+- **Ant Mood Meter** (`mood.py`): the share of days in the past five years that were more nervous than
+  the latest one, by the OFR Financial Stress Index. It is about two working days late, so the page
+  always shows its date. It measures stress, not greed, so the top step is "very calm".
 
 **While testing prices on the free plan, keep that site and its database private.**
 
@@ -306,7 +325,7 @@ Rough monthly picture. **Prices change; check each provider's pricing page befor
 |---|---|---|---|
 | GitHub Actions cron | Free | Free | No |
 | Gemini Flash / Groq | Free tier | Free tier or a few dollars | **No** (runs on a schedule) |
-| FRED, GDELT | Free | Free | No |
+| Official agencies, GDELT | Free | Free | No |
 | Twelve Data (prices) | Free for private testing | $0 while we launch without prices; then **from $149/month** (Venture; $124 paid yearly) | No |
 | Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (pages are cached, so it is read once per refresh, not per visitor) |
 | Vercel | Hobby (free) | **Pro (~$20)**, required for anything commercial such as ads | **Yes, slowly:** bandwidth. Pro includes a large monthly transfer allowance; beyond it you pay per GB. |
@@ -341,13 +360,46 @@ Trust is the product, so every number and every "why" must be checkable. The rul
 - Packages are locked to exact versions and checked for fakes and malware on every pull request and every day; see [PACKAGES.md](PACKAGES.md).
 - The web app reads with the publishable key, on the server, and row-level security makes market tables read-only and user tables visible only to their owner (`supabase/migrations/`).
 
+## Database changes
+
+Supabase's GitHub integration (free plan) runs every new file in `supabase/migrations/` on the real
+database after a merge to `main`. It needs no key in GitHub. Its history of finished files is the
+table `supabase_migrations.schema_migrations`.
+
+Rules for a new file:
+
+- Name it `YYYYMMDDHHMMSS_short_name.sql`, newer than the last one. Never edit, rename or delete a
+  file that is on `main`; fix it with a new file. `supabase/ci/check_migrations.sh` checks this.
+- One file is one transaction, so a failed file changes nothing. No `begin`/`commit`, and nothing
+  that cannot run in a transaction, such as `create index concurrently`.
+- The website deploys at the same time, not after. Add first; remove a column or table only in a
+  later PR, when no code uses it.
+- The free plan has no backups. A PR whose SQL deletes or rewrites data must say so at the top.
+- Do not change tables by hand in the dashboard: the files would no longer match the database.
+
+If a file fails after a merge, the database stays as it was. A file that never finished may be
+fixed, but CI refuses edits to files on `main`, so agree on that PR with the owner first.
+
+Setup, once (the first five files were pasted by hand, so Supabase does not know they ran):
+
+1. Run `supabase/setup/mark_first_five.sql` in the SQL Editor. It changes nothing and names the
+   file if one of the five is missing; otherwise it lists all five as `done`.
+2. GitHub, ruleset "Protect Main": require a pull request (0 approvals), the three CI checks
+   and "Package safety".
+   Without this, any push to `main` could change the real database.
+3. Supabase, Project Settings > Integrations > GitHub: this repository, working directory `.`,
+   production branch `main`, "Deploy to production" on, branching off (it costs money).
+
+There is no `supabase/config.toml` on purpose: sign-in and email settings stay in the dashboard.
+
 ## Repo layout
 
 ```
 apps/web/            Next.js + TypeScript + Tailwind (web app)
 pipeline/            Python package: sources, jobs (run.py), rules, AI writer and fact check
 supabase/migrations/ SQL schema, applied in filename order
-supabase/ci/         CI-only stub so migrations can be tested on plain Postgres
+supabase/ci/         CI-only stub so migrations can be tested on plain Postgres, and checks
+supabase/setup/      One-time script to run by hand before connecting GitHub
 docs/                This file
 ROADMAP.md           The agreed scope checklist + change log
 ```

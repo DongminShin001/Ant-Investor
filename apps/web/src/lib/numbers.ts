@@ -6,8 +6,18 @@ export type NumberKey = (typeof NUMBER_KEYS)[number];
 export const NUMBER_CATEGORIES = ["prices", "rates", "jobs", "economy", "market"] as const;
 export type NumberCategory = (typeof NUMBER_CATEGORIES)[number];
 
-export const CALENDAR_KEYS = ["cpi", "fed", "claims", "sentiment"] as const;
+export const CALENDAR_KEYS = ["cpi", "jobs", "fed", "retail", "gdp", "spending"] as const;
 export type CalendarKey = (typeof CALENDAR_KEYS)[number];
+
+/** The agency's own page with the latest result, and its schedule. */
+export const OFFICIAL_PAGES: Record<CalendarKey, { result: string; schedule: string }> = {
+  cpi: { result: "https://www.bls.gov/news.release/cpi.nr0.htm", schedule: "https://www.bls.gov/schedule/news_release/cpi.htm" },
+  jobs: { result: "https://www.bls.gov/news.release/empsit.nr0.htm", schedule: "https://www.bls.gov/schedule/news_release/empsit.htm" },
+  fed: { result: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", schedule: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" },
+  retail: { result: "https://www.census.gov/retail/sales.html", schedule: "https://www.census.gov/retail/release_schedule.html" },
+  gdp: { result: "https://www.bea.gov/data/gdp/gross-domestic-product", schedule: "https://www.bea.gov/news/schedule" },
+  spending: { result: "https://www.bea.gov/data/income-saving/personal-income", schedule: "https://www.bea.gov/news/schedule" },
+};
 
 export const DEFAULT_PINS: NumberKey[] = ["cpi", "fed", "jobs", "t10"];
 export const MAX_PINS = 4;

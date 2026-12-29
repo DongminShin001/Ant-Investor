@@ -37,8 +37,8 @@ def test_sample_content_passes_and_is_unchanged(row: dict[str, Any]) -> None:
         ("stockPrices", {"price": -1, "changePct": 2}, "TSLA"),
         ("stockPrices", {"price": 1, "changePct": float("nan")}, "TSLA"),
         ("stockPrices", {"price": 1, "changePct": 2}, ""),
-        ("moodScore", 140, ""),
-        ("moodScore", 40, "TSLA"),
+        ("mood", {"score": 140}, ""),
+        ("mood", 40, "TSLA"),
         ("notInTheMap", 1, ""),
     ],
 )

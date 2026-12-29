@@ -1,18 +1,20 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Change } from "@/components/Change";
-import { LocalTime } from "@/components/LocalTime";
+import { DueTime } from "@/components/LocalTime";
 import { NotReady } from "@/components/ContentStatus";
-import { Chip, MoreLink, Page, PageTitle } from "@/components/ui";
-import { getContent } from "@/content";
+import { Chip, MoreLink, Page, PageTitle, Swap } from "@/components/ui";
+import { getPiece } from "@/content";
 import { IS_SAMPLE } from "@/content/mode";
-import { LOCALE_META } from "@/i18n/config";
+import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { CALENDAR_KEYS } from "@/lib/numbers";
+import { CALENDAR_KEYS, OFFICIAL_PAGES, type CalendarKey } from "@/lib/numbers";
+
+/** Reports whose numbers are on our site; the others link to the official result. */
+const WITH_NUMBERS: readonly CalendarKey[] = ["cpi", "jobs", "fed"];
 
 export function generateStaticParams() {
   return CALENDAR_KEYS.map((event) => ({ event }));
@@ -35,12 +37,20 @@ export default function EventPage({ params }: PageProps<"/[lang]/calendar/[event
   );
 }
 
-/** Result vs expectation, from the numbers alone (no guessing). */
-function verdict(actual: string, expected: string, ev: Dictionary["events"]) {
-  const a = parseFloat(actual.replace(/[^\d.-]/g, ""));
-  const x = parseFloat(expected.replace(/[^\d.-]/g, ""));
-  if (actual === expected || Number.isNaN(a) || Number.isNaN(x) || a === x) return ev.inline;
-  return a > x ? ev.hotter : ev.cooler;
+/** Result against the value before it, from the numbers alone. Null when there is nothing to compare. */
+function comparison(value: string, before: string, ev: Dictionary["events"]) {
+  const [now, then] = [value, before].map((text) => parseFloat(text.replace(/,/g, "")));
+  if (Number.isNaN(now) || Number.isNaN(then)) return null;
+  if (now === then) return ev.same;
+  return now > then ? ev.higher : ev.lower;
+}
+
+function OfficialLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold underline underline-offset-2" target="_blank" rel="noopener noreferrer">
+      {children} <ExternalLink className="h-4 w-4" aria-hidden />
+    </a>
+  );
 }
 
 function Stat({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
@@ -52,26 +62,24 @@ function Stat({ label, value, strong = false }: { label: string; value: string; 
   );
 }
 
-const STATUS_TONE = { upcoming: "neutral", released: "good", delayed: "soft" } as const;
-
 async function EventContent({ eventKey }: { eventKey: string }) {
   const { locale, dict } = await getI18n();
-  const [events, recaps] = await Promise.all([getContent("calendar"), getContent("calendarRecaps")]);
   const key = CALENDAR_KEYS.find((k) => k === eventKey);
   if (!key) notFound();
-  const e = events?.find((c) => c.key === key);
-  if (!e)
+  const calendar = await getPiece("calendar");
+  const e = calendar?.value.find((c) => c.key === key);
+  const label = dict.labels.calendar[key];
+  if (!calendar || !e)
     return (
       <Page>
-        <PageTitle title={dict.labels.calendar[key].name} />
+        <PageTitle title={label.name} />
         <NotReady dict={dict} />
       </Page>
     );
-  const recap = recaps?.[key];
   const intl = LOCALE_META[locale].intl;
   const ev = dict.events;
-  const label = dict.labels.calendar[e.key];
-  const lastDate = new Date(e.last.date).toLocaleDateString(intl, { month: "long", day: "numeric", timeZone: "America/New_York" });
+  const pages = OFFICIAL_PAGES[key];
+  const day = (iso: string) => new Date(iso).toLocaleDateString(intl, { month: "long", day: "numeric", timeZone: "America/New_York" });
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-7 px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
@@ -81,87 +89,65 @@ async function EventContent({ eventKey }: { eventKey: string }) {
 
       <section className="space-y-7 rounded-3xl border border-border bg-panel p-6 sm:p-9">
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Chip tone={STATUS_TONE[e.status]}>{ev.status[e.status]}</Chip>
-            <Chip tone={e.impact === "high" ? "alert" : e.impact === "medium" ? "soft" : "neutral"}>{dict.calendar.impact[e.impact]}</Chip>
-            <span className="text-sm text-faint">
-              <LocalTime iso={e.date} intl={intl} nyLabel={dict.time.ny} />
-            </span>
-          </div>
-          <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">{label.name}</h1>
+          <Chip tone={e.impact === "high" ? "alert" : e.impact === "medium" ? "soft" : "neutral"}>{dict.calendar.impact[e.impact]}</Chip>
+          <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+            <Swap easy={label.easy} adv={label.name} />
+          </h1>
+          <p className="text-sm text-faint adv:hidden">{label.name}</p>
         </div>
 
-        {e.status === "released" && e.actual ? (
-          <>
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-              <Stat label={ev.actual} value={e.actual} strong />
-              <Stat label={ev.expected} value={e.expected} />
-              <Stat label={ev.previous} value={e.previous} />
-            </div>
-            <p className="text-xl font-bold">{verdict(e.actual, e.expected, ev)}</p>
-          </>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              <Stat label={ev.expected} value={e.expected} />
-              <Stat label={ev.previous} value={e.previous} />
-            </div>
-            <p className="rounded-2xl bg-panel-2 px-5 py-4 text-[15px] leading-relaxed text-muted">
-              {e.status === "delayed" ? ev.delayedNote : ev.noGuess}
-            </p>
-          </>
-        )}
+        <div className="space-y-2 rounded-2xl bg-panel-2 p-5">
+          <h2 className="text-sm text-faint">{ev.nextRelease}</h2>
+          <p className="text-2xl font-bold sm:text-3xl">{day(e.next)}</p>
+          <p className="text-sm text-muted">
+            <DueTime iso={e.next} intl={intl} nyLabel={dict.time.ny} due={IS_SAMPLE ? undefined : dict.calendar.due} />
+          </p>
+          <p className="text-[15px] leading-relaxed text-muted">
+            {ev.dates} {WITH_NUMBERS.includes(key) && ev.noGuess}
+          </p>
+          <OfficialLink href={pages.schedule}>{ev.schedule}</OfficialLink>
+        </div>
 
         <div className="space-y-2">
           <h2 className="text-lg font-bold">{ev.whyMatters}</h2>
           <p className="text-[17px] leading-relaxed">{label.why}</p>
         </div>
-      </section>
-
-      {/* The last release, so readers see what a result looks like and how the market reacted. */}
-      <section className="space-y-6 rounded-3xl border border-border bg-panel p-6 sm:p-9">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-black">{ev.lastRelease}</h2>
-          <span className="text-sm text-faint">{lastDate}</span>
-        </div>
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-          <Stat label={ev.actual} value={e.last.actual} strong />
-          <Stat label={ev.expected} value={e.last.expected} />
-          <Stat label={ev.previous} value={e.last.previous} />
-        </div>
-        <p className="text-lg leading-relaxed">
-          <span className="font-bold">{verdict(e.last.actual, e.last.expected, ev)}.</span> {recap?.date === e.last.date.slice(0, 10) && recap.text}
-        </p>
-        <div className="space-y-3">
-          <h3 className="text-[15px] font-bold">{ev.reaction}</h3>
-          <dl className="flex flex-wrap gap-8">
-            <div>
-              <dt className="text-sm text-faint">{ev.sp500}</dt>
-              <dd className="text-xl">
-                <Change pct={e.last.sp500Pct} />
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-faint">{ev.t10}</dt>
-              <dd className="num text-xl font-semibold">{e.last.t10}</dd>
-            </div>
-          </dl>
+        <div className="space-y-2 easy:hidden">
+          <h2 className="text-lg font-bold">{ev.details}</h2>
+          <p className="text-[17px] leading-relaxed">{label.details}</p>
         </div>
       </section>
 
-      {e.number && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-cream p-6 sm:px-8">
-          <div className="space-y-1">
-            <span className="text-sm font-bold text-on-soft">{ev.linked}</span>
-            <p className="text-lg font-bold">{dict.labels.numbers[e.number]}</p>
+      {e.last && (
+        <section className="space-y-6 rounded-3xl border border-border bg-panel p-6 sm:p-9">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-black">{ev.lastRelease}</h2>
+            <span className="text-sm text-faint">{day(e.last.date)}</span>
           </div>
-          <MoreLink href={`/${locale}/numbers`}>{dict.numbers.title}</MoreLink>
+          {e.last.results.map((r) => (
+            <div key={r.number} className="space-y-2.5">
+              <h3 className="text-[15px] font-bold">{dict.labels.numbers[r.number]}</h3>
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                <Stat label={ev.now} value={r.value} strong />
+                <Stat label={ev.before} value={r.before} />
+              </div>
+              <p className="text-[17px]">{comparison(r.value, r.before, ev)}</p>
+            </div>
+          ))}
+          {e.last.results.length === 0 && <p className="leading-relaxed text-muted">{WITH_NUMBERS.includes(key) ? ev.waiting : ev.elsewhere}</p>}
+          <OfficialLink href={pages.result}>{ev.official}</OfficialLink>
+        </section>
+      )}
+
+      {WITH_NUMBERS.includes(key) && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-cream p-6 sm:px-8">
+          <p className="text-lg font-bold">{dict.numbers.title}</p>
+          <MoreLink href={`/${locale}/numbers`}>{dict.home2.indicesMore}</MoreLink>
         </section>
       )}
 
       <p className="text-xs text-faint">
-        {IS_SAMPLE && `${dict.common.sample} · `}
-        {dict.time.note} {dict.common.notAdvice}
+        {IS_SAMPLE ? dict.common.sample : fmt(ev.retrieved, { date: day(calendar.updatedAt) })} · {dict.time.note} {dict.common.notAdvice}
       </p>
     </div>
   );

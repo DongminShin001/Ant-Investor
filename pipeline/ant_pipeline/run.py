@@ -35,7 +35,9 @@ from .fact_check import LANGS, VOLUME_FACT, Facts, Headline
 from .headlines import choose, news_score, window
 from .llm import LLM, providers_from_env
 from .market_calendar import last_finished_day
+from .mood import mood
 from .numbers import ORDER, fetch_numbers
+from .release_calendar import build_calendar, next_time
 from .signals import (
     KEEP_MOVE_PCT,
     Context,
@@ -48,6 +50,7 @@ from .signals import (
 )
 from .sources import Article, Bar, Economy, Filings, News, Prices, Reports, SourceError
 from .sources.gdelt import Gdelt
+from .sources.official import Official
 from .sources.sec import Sec, filing_headlines
 from .sources.twelve_data import FREE_CALLS_PER_MINUTE, TwelveData
 from .status import Outcome, job_in, update_status
@@ -61,6 +64,7 @@ SUSPICIOUS_PCT = 35.0
 """A move this large is more often a badly adjusted split than real. A person must allow it."""
 SUSPICIOUS_DAYS = 10
 MARKET_NEWS = "market"
+CALENDAR, MOOD = "calendar", "mood"
 PROBLEMS = (SourceError, ValueError, ArithmeticError)
 """What bad data can cause. Anything else (e.g. the database is down) stops the job."""
 
@@ -74,7 +78,7 @@ class Sources:
     ai: Sequence[LLM] | None
     """None = no AI keys yet: everything else still works."""
     economy: Economy | None = None
-    """None = no source whose terms let us save its numbers."""
+    """None = leave the economic numbers, the calendar and the mood meter out."""
     filings: Filings | None = None
     """None = no contact address for the SEC yet."""
     reports: Reports | None = None
@@ -210,24 +214,39 @@ class _Run:
         self.store.save(rows)
 
     def numbers(self) -> None:
-        """Economic numbers, every run."""
+        """Economic numbers, the calendar and the mood meter, every run."""
         if self.sources.economy is None:
             self.outcomes["numbers"] = Outcome("off")
             return
-        numbers, notes, failed = fetch_numbers(self.sources.economy, self.now)
+        got = fetch_numbers(self.sources.economy, self.now)
+        failed = list(got.failed)
         # A number that failed keeps its last good value.
         old = {n["key"]: n for n in self.store.get("numbers", "", "all") or []}
-        merged = [m for k in ORDER if (m := numbers.get(k) or old.get(k))]
+        for n in old.values():
+            if n.get("event"):
+                n["next"] = next_time(n["event"], self.now)
+        merged = [m for k in ORDER if (m := got.numbers.get(k) or old.get(k))]
         rows: list[Row] = []
-        if numbers:
+        if got.numbers:
             rows.append(make_row("numbers", merged))
-        if notes["en"]:
+        if got.notes["en"]:
             kept = {lang: self.store.get("numberNotes", "", lang) or {} for lang in LANGS}
-            words = {lang: {**kept[lang], **notes[lang]} for lang in LANGS}
+            words = {lang: {**kept[lang], **got.notes[lang]} for lang in LANGS}
             rows += make_word_rows("numberNotes", words)
-        if rows:
-            self.store.save(rows)
-        self.outcomes["numbers"] = Outcome.of(list(ORDER), failed)
+
+        events, complete = build_calendar(
+            self.now, got.latest, self.store.get("calendar", "", "all") or []
+        )
+        rows.append(make_row("calendar", events))
+        if not complete:
+            failed.append(CALENDAR)
+        try:
+            rows.append(make_row("mood", mood(self.sources.economy.stress(), self.now.date())))
+        except PROBLEMS as e:
+            log.error("Mood: %s", e)
+            failed.append(MOOD)
+        self.store.save(rows)
+        self.outcomes["numbers"] = Outcome.of([*ORDER, CALENDAR, MOOD], failed)
 
     def market(self) -> dict[str, float]:
         """The four funds and everything calculated from them. Returns each fund's move in %."""
@@ -437,7 +456,7 @@ def run(
         r.numbers()
     except Exception:
         log.exception("The numbers job stopped")
-        r.outcomes["numbers"] = Outcome("failed", list(ORDER))
+        r.outcomes["numbers"] = Outcome("failed", [*ORDER, CALENDAR, MOOD])
     try:
         r.filings()
     except Exception:
@@ -478,8 +497,7 @@ def sources_from_env() -> Sources:
     has_ai = os.environ.get("GEMINI_API_KEY") and os.environ.get("GROQ_API_KEY")
     return Sources(
         prices=TwelveData(price_key, per_minute) if price_key else None,
-        # Not FRED: its terms forbid saving its numbers in a database.
-        economy=None,
+        economy=Official(os.environ.get("BLS_API_KEY")),
         news=Gdelt(NEWS_SITES),
         ai=providers_from_env() if has_ai else None,
         filings=sec,

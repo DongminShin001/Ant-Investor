@@ -77,7 +77,14 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/ci/auth_stub.sql
           for f in $(ls supabase/migrations/*.sql | sort); do
             echo "Applying $f"
-            psql -v ON_ERROR_STOP=1 -f "$f"
+            # -1 = one transaction per file, like Supabase after a merge.
+            psql -1 -v ON_ERROR_STOP=1 -f "$f"
           done
       - name: Check that people can only reach their own data
         run: psql -v ON_ERROR_STOP=1 -f supabase/ci/privacy_test.sql
+      # HEAD is the pull request merged into main, and HEAD^1 is main itself.
+      - name: Check that finished migrations did not change and new ones come last
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=2 origin "$GITHUB_SHA"
+          supabase/ci/check_migrations.sh HEAD^1

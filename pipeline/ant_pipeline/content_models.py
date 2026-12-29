@@ -19,7 +19,7 @@ Month = Annotated[str, Field(pattern=r"^\d{4}-\d{2}$")]
 NumberKey = Literal[
     "cpi", "coreCpi", "fed", "t10", "jobs", "payrolls", "sentiment", "vix", "usdkrw"
 ]
-CalendarKey = Literal["cpi", "fed", "claims", "sentiment"]
+CalendarKey = Literal["cpi", "jobs", "fed", "retail", "gdp", "spending"]
 JobKey = Literal["prices", "market", "numbers", "news", "filings", "health", "why"]
 
 
@@ -219,25 +219,36 @@ class MacroNumber(_Piece):
     event: CalendarKey | None = None
 
 
+class ReleaseResult(_Piece):
+    number: NumberKey
+    value: str = Field(min_length=1)
+    before: str = Field(min_length=1)
+
+
 class LastRelease(_Piece):
     date: datetime
-    actual: str
-    expected: str
-    previous: str
-    sp500_pct: float = Field(alias="sp500Pct")
-    t10: str
+    results: list[ReleaseResult]
+    """Empty when the agency's numbers are not on our site, or not out yet."""
 
 
 class CalendarEvent(_Piece):
     key: CalendarKey
-    date: datetime
     impact: Literal["high", "medium", "low"]
-    status: Literal["upcoming", "released", "delayed"]
-    expected: str
-    previous: str
-    actual: str | None
-    number: NumberKey | None = None
-    last: LastRelease
+    next: datetime
+    last: LastRelease | None
+
+
+class MoodPart(_Piece):
+    key: Literal["credit", "stocks", "safeAssets", "funding", "swings"]
+    value: float
+
+
+class Mood(_Piece):
+    date: date
+    score: int = Field(ge=0, le=100)
+    week_ago: int = Field(ge=0, le=100)
+    stress: float
+    parts: list[MoodPart]
 
 
 class DayMove(_Piece):
@@ -335,11 +346,10 @@ WHOLE: dict[str, TypeAdapter[Any]] = {
     "marketNews": TypeAdapter(DayText),
     "marketHeadlines": TypeAdapter(DayHeadlines),
     "weekTakeaways": TypeAdapter(Annotated[list[Text], Field(min_length=1, max_length=3)]),
-    "moodScore": TypeAdapter(Annotated[int, Field(ge=0, le=100)]),
+    "mood": TypeAdapter(Mood),
     "numbers": TypeAdapter(list[MacroNumber]),
     "numberNotes": TypeAdapter(dict[NumberKey, Text]),
     "calendar": TypeAdapter(list[CalendarEvent]),
-    "calendarRecaps": TypeAdapter(dict[CalendarKey, DayText]),
     "weekMoves": TypeAdapter(WeekMoves),
     "weekLines": TypeAdapter(WeekLines),
     "monthMoves": TypeAdapter(list[MonthMove]),

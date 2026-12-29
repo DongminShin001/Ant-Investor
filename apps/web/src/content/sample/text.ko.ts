@@ -14,12 +14,6 @@ export const textKo: SampleText = {
     fed: "지난 회의에서 동결",
     jobs: "고용 시장은 아직 꽤 탄탄함",
   },
-  calendarRecaps: {
-    cpi: { date: "2026-11-12", text: "물가가 예상보다 조금 높게 나와 주가는 살짝 내리고 금리는 올랐어요." },
-    fed: { date: "2026-10-28", text: "연준은 예상대로 금리를 동결했어요." },
-    claims: { date: "2026-12-10", text: "청구 건수가 낮게 유지됐어요. 고용 시장은 아직 탄탄해요." },
-    sentiment: { date: "2026-11-20", text: "소비 심리가 조금 좋아졌어요." },
-  },
   weekLines: {
     days: {
       "2026-12-07": "다음 주 큰 발표를 앞두고 조용히 시작했어요.",
