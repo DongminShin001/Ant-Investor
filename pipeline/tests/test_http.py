@@ -6,7 +6,14 @@ import httpx
 import pytest
 from pydantic import BaseModel, ConfigDict
 
-from ant_pipeline.llm import FirstThatAnswers, Gateway, Gemini, LLMError, providers_from_env
+from ant_pipeline.llm import (
+    FirstThatAnswers,
+    Gateway,
+    Gemini,
+    LLMError,
+    Refused,
+    providers_from_env,
+)
 from ant_pipeline.store import Row, SupabaseStore
 
 
@@ -47,7 +54,7 @@ def test_gateway() -> None:
 
 def test_a_refusal_says_why() -> None:
     refused = httpx.Response(403, json={"error": {"type": "customer_verification_required"}})
-    with pytest.raises(LLMError, match=r"HTTP 403 \(customer_verification_required\)"):
+    with pytest.raises(Refused, match=r"HTTP 403 \(customer_verification_required\)"):
         Gateway("k", "openai/m", client(refused, [])).ask("sys", "user", Answer)
 
 
@@ -103,7 +110,7 @@ def test_an_overloaded_model_hands_over_to_the_next() -> None:
     assert llm.ask("sys", "user", Answer).ok
     assert llm.name == "google/good"
     assert llm.ask("sys", "user", Answer).ok
-    assert asked == ["busy", "busy", "slow", "good", "good"]  # the good one stays in use
+    assert asked == ["busy", "slow", "good", "good"]  # the good one stays in use
 
 
 def test_when_no_model_answers_every_reason_is_given() -> None:

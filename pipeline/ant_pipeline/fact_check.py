@@ -11,6 +11,7 @@ Neither proves a text true. They make sure it says nothing our facts don't.
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections.abc import Sequence
 from datetime import datetime
@@ -151,6 +152,38 @@ _SHARES_MOVED = re.compile(
 VOLUME_FACT = "volume vs 20-day average (times)"
 
 
+# Amounts are compared by value, because "20" is right in "$20 billion" but wrong in "20억" (2
+# billion). A single letter counts only right after the digits, as in "$20B".
+_EN_AMOUNT = re.compile(
+    r"(\d[\d,]*(?:\.\d+)?)(?:[ -]?(thousand|million|billion|trillion|bn|mn|tn)|([KMBT]))\b",
+    re.IGNORECASE,
+)
+_EN_UNIT = {"th": 1e3, "k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12}
+# "14억 4천만" is one amount. No space before a unit: "500 조정" is not 500 trillion.
+_KO_PART = r"\d[\d,]*(?:\.\d+)?(?:[천백십][조억만]?|[조억만])"
+_KO_AMOUNT = re.compile(rf"{_KO_PART}(?: ?{_KO_PART})*")
+_KO_UNIT = {"조": 1e12, "억": 1e8, "만": 1e4, "천": 1e3, "백": 1e2, "십": 10.0}
+
+
+def _amounts_in(text: str) -> list[tuple[str, float]]:
+    """Amounts written with a unit, in either language: the words and their value."""
+    found = []
+    for m in _EN_AMOUNT.finditer(text):
+        unit = (m[2] or m[3]).lower()
+        found.append((m[0], _number(m[1]) * _EN_UNIT["th" if unit == "thousand" else unit[0]]))
+    for m in _KO_AMOUNT.finditer(text):
+        value = 0.0
+        for part in re.findall(_KO_PART, m[0]):
+            digits = part.rstrip("조억만천백십")
+            value += _number(digits) * math.prod(_KO_UNIT[u] for u in part[len(digits) :])
+        found.append((m[0], value))
+    return found
+
+
+def _number(digits: str) -> float:
+    return float(digits.replace(",", ""))
+
+
 def _numbers_in(text: str) -> list[str]:
     return [m.replace(",", "") for m in _NUMBER.findall(text)]
 
@@ -189,13 +222,19 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
     # Numbers that are part of names we supplied, such as "S&P 500" or "200-day average".
     named = [facts.subject, *facts.numbers, *(h.title for h in facts.headlines), "S&P 500"]
     words = {n for text in named for n in _numbers_in(text)}
+    values = [v for text in named for _, v in _amounts_in(text)] + [float(w) for w in words]
     for t in draft.texts:
         where = f"{t.lang}.{t.field}"
         if not t.text.strip():
             problems.append(f"{where} is empty")
         if len(t.text) > max_length[t.field]:
             problems.append(f"{where} is longer than {max_length[t.field]} characters")
-        for n in _numbers_in(t.text):
+        rest = t.text
+        for amount, value in _amounts_in(t.text):
+            rest = rest.replace(amount, " ", 1)
+            if not any(math.isclose(value, v) for v in values):
+                problems.append(f"{where} uses the amount {amount}, which is not in the facts")
+        for n in _numbers_in(rest):
             if not _is_known(n, facts, words):
                 problems.append(f"{where} uses the number {n}, which is not in the facts")
         if said := advice_in(t.text):

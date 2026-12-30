@@ -7,9 +7,17 @@ import pytest
 from pydantic import BaseModel
 
 from ant_pipeline.check_eval import FACTS
-from ant_pipeline.explain import MAX_ATTEMPTS, DraftBatch, Request, day_sentence, explain, stock_why
+from ant_pipeline.explain import (
+    MAX_ATTEMPTS,
+    TIME_LIMIT,
+    DraftBatch,
+    Request,
+    day_sentence,
+    explain,
+    stock_why,
+)
 from ant_pipeline.fact_check import CheckAnswer
-from ant_pipeline.llm import LLM, LLMError
+from ant_pipeline.llm import LLM, LLMError, Refused
 from ant_pipeline.store import MemoryStore, make_word_rows, publish
 
 DAY = date(2026, 12, 22)
@@ -27,18 +35,20 @@ class FakeLLM:
         evidence: Callable[[str], list[str]] = lambda t: [] if "Apple" in t else ["h1"],
         fail: tuple[type[BaseModel], ...] = (),
         batch_size: int = 20,
+        error: LLMError | None = None,
     ) -> None:
         self.name = name
         self.batch_size = batch_size
         self._write = write
         self._evidence = evidence
         self._fail = fail
+        self._error = error or LLMError("down")
         self.asked: list[type[BaseModel]] = []
 
     def ask[T: BaseModel](self, system: str, user: str, answer: type[T]) -> T:
         self.asked.append(answer)
         if answer in self._fail:
-            raise LLMError("down")
+            raise self._error
         items = json.loads(user)
         if answer is DraftBatch:
             drafts = [
@@ -127,6 +137,24 @@ def test_nothing_is_published_when_the_checker_is_down() -> None:
     store, result = run(FakeLLM("google/a"), FakeLLM("openai/b", fail=(CheckAnswer,)))
     assert store.rows == {}
     assert "could not be checked" in result.held["marketSentence:"][0]
+
+
+def test_a_checker_that_refuses_us_is_not_asked_for_a_new_version() -> None:
+    writer = FakeLLM("google/a")
+    checker = FakeLLM("openai/b", fail=(CheckAnswer,), error=Refused("no card"))
+    store, result = run(writer, checker)
+    assert store.rows == {}
+    assert result.held["stockWhy:TSLA"] == ["could not be checked: no card"]
+    assert writer.asked == [DraftBatch]
+
+
+def test_no_new_text_is_started_when_the_time_is_up() -> None:
+    writer = FakeLLM("google/a", evidence=lambda _: [])
+    checker = FakeLLM("openai/b", evidence=lambda _: [])
+    clock = iter([0.0, 1.0, TIME_LIMIT])
+    result = explain(MemoryStore(), [writer, checker], requests(), clock=lambda: next(clock))
+    assert writer.asked == [DraftBatch]
+    assert "no time left" in result.held["stockWhy:TSLA"][-1]
 
 
 def test_when_the_writer_is_down_the_other_writes_and_they_swap() -> None:
