@@ -2,11 +2,14 @@
 
 import { AlertTriangle } from "lucide-react";
 import { useParams } from "next/navigation";
+import { useEffect } from "react";
 import { errorText } from "@/i18n/dictionaries/error";
+import { reportCrash } from "@/lib/report-crash";
 
 // Error boundaries are client components, so they pick the strings by URL language.
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   const { lang } = useParams<{ lang: string }>();
+  useEffect(() => reportCrash(error, true), [error]);
   const c = errorText[lang === "ko" ? "ko" : "en"];
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-24 text-center">
