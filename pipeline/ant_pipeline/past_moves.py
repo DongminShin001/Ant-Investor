@@ -15,6 +15,7 @@ large moves are easier than ordinary days, so the weekly check by a person still
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections import Counter
 from collections.abc import Sequence
@@ -149,6 +150,7 @@ def verdicts(
 
 
 def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     moves, providers = load(), providers_from_env()
     texts = explain_all(providers, moves, unrelated=False)
     results = verdicts(providers[1], moves, texts)

@@ -8,6 +8,7 @@ was caught. Nothing is saved. Run it before changing a prompt or a model.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from itertools import batched
@@ -111,18 +112,19 @@ def draft_of(case: Case) -> Draft:
 
 
 def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     wrong = 0
     drafts = [(c, draft_of(c)) for c in CASES]
     for checker in providers_from_env():
-        print(f"\nChecker: {checker.name}")
         try:
             by_ai: dict[str, list[str]] = {}
             for part in batched(drafts, checker.batch_size):
                 by_ai |= ai_problems(checker, [(d, c.facts) for c, d in part])
         except LLMError as e:
-            print(f"  FAILED TO RUN: {e}")
+            print(f"\nFAILED TO RUN: {e}")
             wrong += 1
             continue
+        print(f"\nChecker: {checker.name}")
         for case, draft in drafts:
             rules = rule_problems(draft, case.facts, {"text": 200})
             problems = rules + by_ai[draft.id]
