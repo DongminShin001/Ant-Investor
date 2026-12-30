@@ -1,7 +1,9 @@
 """Whole runs with made-up providers: what is published, and what happens when parts fail."""
 
+import json
 from collections.abc import Iterable, Sequence
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -19,7 +21,7 @@ from ant_pipeline.numbers import CORE_CPI, CPI, PAYROLLS, UNEMPLOYMENT
 from ant_pipeline.run import Sources, run
 from ant_pipeline.sources import Article, Bar, RateRange, Series, SourceError, StressDay
 from ant_pipeline.status import job_in
-from ant_pipeline.store import Locale, MemoryStore
+from ant_pipeline.store import Locale, MemoryStore, make_row
 
 NIGHT = datetime(2026, 12, 28, 22, 17, tzinfo=UTC)
 RETRY = datetime(2026, 12, 29, 1, 17, tzinfo=UTC)
@@ -297,6 +299,52 @@ def test_company_health_needs_no_prices_and_keeps_the_last_good_report() -> None
     assert got(store, "stockHealth", "TSLA") == tesla
     assert got(store, "stockHealth", "AMD")
     assert job(status, "why")["state"] == "off"
+
+
+def test_new_and_finance_stocks_have_no_health_and_are_not_a_failure() -> None:
+    store = MemoryStore()
+    world = World(down={"report:SPCX", "report:ANT"})
+    status = run(store, free(world), NIGHT)
+    assert job(status, "health")["state"] == "ok"
+    assert not {"report:JPM", "report:XOM"} & set(world.asked)
+    why = {t["ticker"]: t["noHealth"] for t in got(store, "tickers")}
+    assert (why["TSLA"], why["JPM"], why["SPCX"]) == (None, "finance", "new")
+    # As soon as its reports are enough, it is shown.
+    run(store, free(World()), RETRY)
+    assert got(store, "stockHealth", "SPCX")
+
+
+def test_a_short_price_history_is_normal_only_for_a_new_stock() -> None:
+    class Short(World):
+        def daily(self, symbol: str, days: int) -> list[Bar]:
+            bars = super().daily(symbol, days)
+            return bars[-30:] if symbol in ("SPCX", "AMD") else bars
+
+    store = MemoryStore()
+    status = run(store, sources(Short(), writers()), NIGHT)
+    assert job(status, "prices")["failed"] == ["AMD"]
+    assert "SPCX" not in job(status, "why")["failed"]
+    assert got(store, "stockPrices", "SPCX") is None
+    assert got(store, "stockHeadlines", "SPCX") is not None
+
+
+def test_a_stock_added_after_a_good_run_is_fetched_at_the_next_one() -> None:
+    store = MemoryStore()
+    run(store, free(World()), NIGHT)
+    kept = [t for t in got(store, "tickers") if t["ticker"] != "IONQ"]
+    store.save([make_row("tickers", kept)])
+    del store.rows["stockHeadlines", "IONQ", "all"]
+    run(store, free(World()), RETRY)
+    assert got(store, "stockHeadlines", "IONQ") is not None
+
+
+def test_the_sample_shows_the_stocks_we_follow() -> None:
+    fixture = Path(__file__).parent / "fixtures/sample_content.json"
+    rows = json.loads(fixture.read_text("utf-8"))
+    sample = next(r["value"] for r in rows if r["key"] == "tickers")
+    assert {(t["ticker"], t["sector"], t["noHealth"]) for t in sample} == {
+        (s.ticker, s.sector, s.no_health) for s in STOCKS
+    }
 
 
 def test_a_split_error_is_held_until_a_person_allows_it() -> None:

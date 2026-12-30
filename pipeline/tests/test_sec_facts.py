@@ -201,3 +201,23 @@ def test_limits(changes: dict[str, int], grades: str) -> None:
     base = {"revenue_before": 100, "owed": 50, "equity": 100}
     r = read().model_copy(update={**base, **changes})
     assert " ".join(health(r)[k]["status"] for k in ("growth", "margin", "debt")) == grades
+
+
+def test_an_old_difference_between_two_names_for_sales_does_not_matter() -> None:
+    old = fact(9, "2018-12-31", "10-K", "2019-02-01") | {"start": "2018-01-01"}
+    r = read(
+        Revenues=[old],
+        RevenueFromContractWithCustomerExcludingAssessedTax=[old | {"val": 5}, *SALES],
+    )
+    assert (r.revenue, r.revenue_before) == (120, 90)
+
+
+def test_debt_reported_as_notes() -> None:
+    r = read(
+        LongTermDebtNoncurrent=None,
+        LongTermDebtCurrent=None,
+        CommercialPaper=None,
+        LongTermNotesAndLoans=[fact(30)],
+        NotesPayableCurrent=[fact(3)],
+    )
+    assert (r.owed, r.owed_is_everything) == (33, False)

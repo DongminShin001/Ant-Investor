@@ -11,6 +11,8 @@ export interface Ticker {
   ticker: string;
   name: string;
   sector: keyof Dictionary["sectors"];
+  /** Why this company has no `stockHealth`, or nothing when it should have one. */
+  noHealth?: keyof Dictionary["health"]["noHealth"] | null;
 }
 
 /** Why a stock moved on one day. Words only: the move type and its evidence are `stockMoveType`. */

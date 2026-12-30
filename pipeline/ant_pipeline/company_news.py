@@ -51,6 +51,8 @@ _SERIOUS = re.compile(
     r"|penalt(y|ies)|probes?|investigat\w+|subpoenas?|antitrust|monopoly|regulators?|sec|ftc|doj"
     r"|trial|credit rating|capex|compliance|recalls?|ban(s|ned)?|export|tariffs?|charge[sd]"
     r"|indict\w*"
+    r"|fda|approv(es|ed|al)|authorizes|clinical|privacy|record sales|invests"
+    r"|(deal|contract|partnership) with"
     r"|smuggling|congress|lawmakers|outage|breach|hack(ed|ers)?|strike|shortage|glut|fraud)\b",
     re.IGNORECASE,
 )
@@ -59,7 +61,8 @@ _BUSINESS = re.compile(
     r"|stake|\w*billion|spending|growth|deliver(s|ies|ed)|(ends?|starts?|halts?) production"
     r"|factory|factories|plants?|data cent(er|re)s?|prices?|raises?|cuts?|expands?|expansion"
     r"|hir(es|ing)|shuts? down|demand|suppl(y|ies|iers?)|interim|appoints?|names|rent(s|al)?"
-    r"|leas(e|es|ing)|robotaxis?|cybercabs?|approv(al|es|ed)|permit|licens(e|ing))\b",
+    r"|leas(e|es|ing)|robotaxis?|cybercabs?|approv(al|es|ed)|permit|licens(e|ing)"
+    r"|launch(es|ed)|unveils|recover(s|ed)|removes|restrict(s|ed)|renews)\b",
     re.IGNORECASE,
 )
 _BEFORE = re.compile(

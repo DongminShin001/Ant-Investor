@@ -287,6 +287,10 @@ has no line for debt, everything the company owes is shown instead, and says so,
 that is 0.5 of equity or less. Otherwise the stock is listed as failed on `/status`.
 When adding a stock, compare its first result with the company's own results by hand.
 
+Some stocks have no grade on purpose (`no_health` in `coverage.py`), and the page says why: banks,
+insurers and brokers, companies that report no operating profit, and new listings. A new listing is
+tried on every run, and gets its grade and its prices as soon as there is enough history.
+
 **Reader reports** are the one thing a visitor can write: `POST /api/reports` adds one row to
 `explanation_reports`. The public key can insert there but not read, one device counts once per
 explanation, and a daily limit stops floods. It never calls an AI.

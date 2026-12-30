@@ -106,7 +106,7 @@ def parse_filings(ticker: str, cik: int, body: Any) -> list[Filing]:
     except ValueError as e:
         raise SourceError(f"{ticker}: unexpected answer from the SEC") from e
     # A wrong CIK would show another company's news under this stock.
-    if ticker not in data.tickers:
+    if ticker.replace(".", "-") not in data.tickers:  # the SEC writes BRK-B
         raise SourceError(f"{ticker}: CIK {cik} belongs to {data.tickers}")
 
     found: list[Filing] = []

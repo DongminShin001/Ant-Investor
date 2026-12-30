@@ -158,6 +158,11 @@ export const ko: Dictionary = {
     rules: "튼튼함 / 보통 기준: 성장률 {growthGood}% / {growthOk}% 이상, 이익률 {marginGood}% / {marginOk}% 이상. 빚은 {debtGood}배까지 튼튼함, {debtOk}배까지 보통.",
     sameRules: "모든 회사에 같은 기준을 써요. 다만 업종마다 보통 수준은 달라요. 지난 실적일 뿐 주가에 관한 이야기가 아니고, 사거나 팔라는 뜻도 아니에요.",
     asOf: "{date}까지의 숫자",
+    noHealth: {
+      finance: "은행, 보험사, 증권사는 점수를 매기지 않아요. 남의 돈을 맡아 굴리는 게 본업이라, 이익과 빚을 보는 우리의 간단한 기준으로는 잘못 보일 수 있어요.",
+      noProfitLine: "이 회사 보고서에는 우리가 회사들을 비교할 때 쓰는 이익 숫자가 따로 없어요. 그래서 짐작하지 않고 점수를 매기지 않아요.",
+      new: "주식시장에 들어온 지 얼마 안 된 회사예요. 2년 치 보고서가 쌓여야 점수를 매길 수 있어요.",
+    },
   },
   diag: {
     scope: {
@@ -594,7 +599,7 @@ export const ko: Dictionary = {
     steps: ["관심 종목 고르기", "산 이유 적기", "완료"],
     title: "어떤 종목이 궁금하세요?",
     intro: "인기 있는 미국 주식과 ETF예요. 5개까지 골라주세요.",
-    groups: { bigTech: "빅테크", ai: "AI · 반도체 · 테마", index: "지수 · 배당 ETF", leveraged: "레버리지 ETF" },
+    groups: { bigTech: "빅테크", ai: "AI · 반도체 · 우주 · 양자", everyday: "생활 브랜드 · 제약 · 에너지", money: "은행 · 결제 · 코인", index: "지수 · 배당 ETF", leveraged: "레버리지 ETF" },
     leveragedWarn: "하루 움직임의 2~3배를 따라가는 상품이에요. 오래 들고 있으면 지수가 제자리여도 값이 줄어들 수 있어요.",
     soon: "곧",
     soonHint: "실제 데이터와 함께 추가돼요",
@@ -799,10 +804,11 @@ export const ko: Dictionary = {
     stocksTitle: "어떤 회사가 뉴스에 나왔나요?",
     stocksSub: "사람들이 가장 많이 보는 미국 회사들이에요. 무슨 일이 있었는지 쉽게 알려드려요.",
     none: "{date}에는 뉴스에 나오지 않았어요.",
+    quiet: "뚜렷한 소식이 없는 회사",
     checked: "뉴스 확인",
     headlines: "뉴스 제목",
     headlinesFor: "{date} 뉴스 제목",
-    noHeadlines: "잘 알려진 언론사를 확인했지만, 이날 이 회사에 관한 뉴스는 없었어요.",
+    noHeadlines: "잘 알려진 언론사를 확인했지만, 이날 이 회사에 관한 뚜렷한 뉴스는 없었어요.",
     pending: "쉬운 설명은 아직 준비 중이에요. 먼저 뉴스 제목을 보여드려요.",
     earlier: "지난 소식",
     stockTitle: "{name}, 어떤 소식이 있나요?",
@@ -846,6 +852,13 @@ export const ko: Dictionary = {
     ecommerce: "전자상거래·클라우드",
     internet: "인터넷 서비스",
     social: "소셜 미디어",
+    space: "우주",
+    quantum: "양자컴퓨터",
+    finance: "금융·결제",
+    health: "제약·건강",
+    retail: "마트·유통",
+    energy: "석유·가스",
+    media: "영화·방송",
   },
   // Fixed names and explanations for live content. What changes from day to day lives in src/content.
   labels: {

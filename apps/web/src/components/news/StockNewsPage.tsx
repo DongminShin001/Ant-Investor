@@ -90,7 +90,7 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
         {today && <ReportButton ticker={s.ticker} day={today.time} locale={locale} labels={dict.trust.report} open={!IS_SAMPLE} />}
       </Card>
 
-      <HealthCard h={s.health} dict={dict} intl={intl} level="h2" />
+      <HealthCard h={s.health} noHealth={s.noHealth} dict={dict} intl={intl} level="h2" />
 
       <FilingsCard filings={s.filings} dict={dict} intl={intl} />
 

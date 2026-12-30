@@ -66,6 +66,12 @@ SUSPICIOUS_PCT = 35.0
 SUSPICIOUS_DAYS = 10
 MARKET_NEWS = "market"
 CALENDAR, MOOD = "calendar", "mood"
+
+
+class TooNew(SourceError):
+    """Listed too recently for the 200-day average."""
+
+
 PROBLEMS = (SourceError, ValueError, ArithmeticError)
 """What bad data can cause. Anything else (e.g. the database is down) stops the job."""
 
@@ -118,7 +124,7 @@ class _Run:
         if not bars or bars[-1].time != self.day:
             raise SourceError(f"{symbol}: no closing price for {self.day} yet")
         if len(bars) < 260:
-            raise SourceError(f"{symbol}: only {len(bars)} days of history")
+            raise TooNew(f"{symbol}: only {len(bars)} days of history")
         for b in bars:
             if not 0 < b.low <= min(b.open, b.close) <= max(b.open, b.close) <= b.high:
                 raise SourceError(f"{symbol}: impossible prices on {b.time}")
@@ -189,15 +195,21 @@ class _Run:
             self.outcomes["health"] = Outcome("off")
             return
         failed: list[str] = []
+        expected = [s.ticker for s in STOCKS if s.no_health is None]
         for s in STOCKS:
+            if s.no_health in ("finance", "noProfitLine"):
+                continue
             try:
                 report = self.sources.reports.report(s.ticker, s.cik, self.day)
                 value = {**report.model_dump(), **health(report)}
                 publish(self.store, "stockHealth", value, item=s.ticker)
             except PROBLEMS as e:
+                if s.no_health == "new":
+                    log.info("Company health, too new: %s", e)
+                    continue
                 log.error("Company health: %s", e)
                 failed.append(s.ticker)
-        self.outcomes["health"] = Outcome.of([s.ticker for s in STOCKS], failed)
+        self.outcomes["health"] = Outcome.of(expected, failed)
 
     def save_headlines(self, todo: Sequence[Stock], *, market: bool) -> None:
         """The day's headlines with their links. News that could not be read changes nothing."""
@@ -327,6 +339,7 @@ class _Run:
         market_pct = moves.get(MARKET)
         no_news: list[str] = []
         no_price: list[str] = []
+        too_new: set[str] = set()
         requests: list[Request] = []
         if market_pct is not None:
             self.read_news()
@@ -341,6 +354,10 @@ class _Run:
             try:
                 facts = self.stock(stock, market_pct, news, complete)
             except PROBLEMS as e:
+                if isinstance(e, TooNew) and stock.no_health == "new":
+                    log.info("Prices: %s", e)
+                    too_new.add(stock.ticker)
+                    continue
                 log.error("Prices: %s", e)
                 no_price.append(stock.ticker)
                 continue
@@ -361,7 +378,9 @@ class _Run:
         done = {rid.partition(":")[2] or MARKET_NEWS for rid in published}
         if market_pct is not None:
             self.correct_move_types(done & self.traded.keys(), market_pct)
-        self.outcomes["why"] = Outcome.of([*tickers, MARKET_NEWS], sorted(set(wanted) - done))
+        self.outcomes["why"] = Outcome.of(
+            [*tickers, MARKET_NEWS], sorted(set(wanted) - done - too_new)
+        )
 
     def news(self, todo: Sequence[Stock], *, market: bool) -> None:
         """Without prices: what the news and filings say about each stock, and about the market if
@@ -448,12 +467,14 @@ def run(
             fresh = fresh or connected[key] is not None
         else:
             again |= set(job["failed"])
+    # A stock added since the last run has nothing yet.
+    covered = {t["ticker"] for t in store.get("tickers", "", "all") or []}
+    again |= {s.ticker for s in STOCKS} - covered
     todo = [s for s in STOCKS if fresh or s.ticker in again]
     log.info("Trading day %s: %s", r.day, "all" if fresh else sorted(again) or "nothing to redo")
 
-    publish(
-        store, "tickers", [{k: getattr(s, k) for k in ("ticker", "name", "sector")} for s in STOCKS]
-    )
+    fields = ("ticker", "name", "sector", "no_health")
+    publish(store, "tickers", [{k: getattr(s, k) for k in fields} for s in STOCKS])
     try:
         r.numbers()
     except Exception:

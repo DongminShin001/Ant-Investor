@@ -13,7 +13,7 @@ export async function getStockCards(dict: Dictionary, only?: string) {
     getContent("stockWeather", only),
     getContent("stockValue", only),
   ]);
-  return (tickers ?? []).flatMap(({ ticker, name, sector }) => {
+  return (tickers ?? []).flatMap(({ ticker, name, sector, noHealth }) => {
     const price = prices?.value[ticker];
     const move = moveType?.[ticker]?.[0];
     const big = weather?.[ticker];
@@ -25,6 +25,7 @@ export async function getStockCards(dict: Dictionary, only?: string) {
         ticker,
         name,
         sector: dict.sectors[sector],
+        noHealth: noHealth ?? null,
         ...price,
         easy: today?.easy ?? dict.stock.whyPending,
         advanced: today?.advanced ?? dict.stock.whyPending,
@@ -41,7 +42,7 @@ export async function getStockCards(dict: Dictionary, only?: string) {
 
 export type CardData = Awaited<ReturnType<typeof getStockCards>>[number];
 
-/** Everything the stock page shows, or undefined for a ticker we don't cover (yet). */
+/** Everything the stock page shows, or undefined for a ticker without prices (yet). */
 export async function getStock(tickerInUrl: string, dict: Dictionary) {
   const ticker = tickerInUrl.toUpperCase();
   const [[card], history, why, moveType, weather, valueCheck, health, filings, corrections] = await Promise.all([

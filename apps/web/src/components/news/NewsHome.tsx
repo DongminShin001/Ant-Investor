@@ -54,21 +54,33 @@ function StockRow({ card: c, locale, intl, dict }: { card: NewsCard; locale: str
             <span className="num text-sm text-faint">{c.ticker}</span>
           </span>
           <span className="block space-y-1.5">
-            {c.text || c.headline ? (
-              <>
-                <span className="block text-[15px] leading-snug">{c.text ? <Swap easy={c.text.easy} adv={c.text.advanced} /> : c.headline?.title}</span>
-                <span className="flex flex-wrap items-center gap-x-2 text-xs text-faint">
-                  {c.text ? <BasisBadge basis={c.text.basis} label={dict.news.basis[c.text.basis]} /> : <span>{c.headline?.source}</span>}
-                  {c.day && <span>{fmtDay(c.day, intl)}</span>}
-                </span>
-              </>
-            ) : (
-              <span className="block text-sm text-faint">{c.day ? fmt(dict.news.none, { date: fmtDay(c.day, intl) }) : dict.common.notReady}</span>
-            )}
+            <span className="block text-[15px] leading-snug">{c.text ? <Swap easy={c.text.easy} adv={c.text.advanced} /> : c.headline?.title}</span>
+            <span className="flex flex-wrap items-center gap-x-2 text-xs text-faint">
+              {c.text ? <BasisBadge basis={c.text.basis} label={dict.news.basis[c.text.basis]} /> : <span>{c.headline?.source}</span>}
+              {c.day && <span>{fmtDay(c.day, intl)}</span>}
+            </span>
           </span>
         </span>
         <ChevronRight className="hidden h-4 w-4 shrink-0 text-faint group-hover:text-foreground md:block" aria-hidden />
       </Link>
+  );
+}
+
+/** Companies without a clear story today, kept short so they don't bury the ones with news. */
+function QuietStocks({ cards, locale, title }: { cards: NewsCard[]; locale: string; title: string }) {
+  return (
+    <div className="space-y-2.5">
+      <h3 className="text-sm font-bold text-muted">{title}</h3>
+      <ul className="flex flex-wrap gap-2">
+        {cards.map((c) => (
+          <li key={c.ticker}>
+            <Link href={`/${locale}/stock/${c.ticker}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium hover:border-foreground">
+              {c.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -78,6 +90,9 @@ export async function NewsHome() {
   const intl = LOCALE_META[locale].intl;
   const t = dict.news;
   const cards = await getNewsCards(locale);
+  const inNews = cards.filter((c) => c.text || c.headline);
+  const quiet = cards.filter((c) => c.day && !c.text && !c.headline);
+  const unread = cards.filter((c) => !c.day);
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12">
       <HomeTitle dict={dict} />
@@ -90,9 +105,11 @@ export async function NewsHome() {
             {cards.length === 0 && <NotReady dict={dict} />}
             <MoreList
               phone={PHONE_ROWS}
-              labels={{ all: fmt(dict.common.showAll, { n: cards.length }), less: dict.common.less }}
-              items={cards.map((c) => ({ key: c.ticker, node: <StockRow card={c} locale={locale} intl={intl} dict={dict} /> }))}
+              labels={{ all: fmt(dict.common.showAll, { n: inNews.length }), less: dict.common.less }}
+              items={inNews.map((c) => ({ key: c.ticker, node: <StockRow card={c} locale={locale} intl={intl} dict={dict} /> }))}
             />
+            {quiet.length > 0 && <QuietStocks cards={quiet} locale={locale} title={t.quiet} />}
+            {unread.length > 0 && <QuietStocks cards={unread} locale={locale} title={dict.common.notReady} />}
             <p className="text-xs text-faint">{t.notAdvice}</p>
           </Card>
           <WhyCard compact locale={locale} t={dict.play.why} start={dict.play.start} />

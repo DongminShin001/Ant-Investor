@@ -41,6 +41,10 @@ def test_keeps_the_forms_we_can_explain() -> None:
     assert (quarter.form, quarter.items) == ("10-Q", [])
 
 
+def test_a_share_class_is_written_the_way_the_sec_does() -> None:
+    assert parse_filings("BRK.B", 1067983, body("BRK-B"))
+
+
 def test_another_companys_filings_are_refused() -> None:
     with pytest.raises(SourceError, match="belongs to"):
         parse_filings("TSLA", 1, body("AAPL"))

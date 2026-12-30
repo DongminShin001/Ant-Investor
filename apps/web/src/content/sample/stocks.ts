@@ -43,6 +43,7 @@ interface StockSeed {
   ticker: string;
   name: string;
   sector: Ticker["sector"];
+  noHealth?: Ticker["noHealth"];
   startPrice: number;
   drift: number; // average daily move, %
   vol: number; // typical daily move size, %
@@ -162,6 +163,163 @@ const SEEDS: StockSeed[] = [
       { daysAgo: 400, pct: -5.9, reason: "rateFears", market: -3.2, news: true },
     ],
   },
+  {
+    ticker: "SPCX", name: "SpaceX", sector: "space", noHealth: "new", startPrice: 50, drift: 0.05, vol: 1.5, baseVolume: 20e6, shortInterestPct: 1,
+    fundamentals: { pe: 30, peAvg5y: 30, revenueGrowthPct: 10, profitMarginPct: 10, debtToEquity: 0.2 },
+    events: [
+      { daysAgo: 0, pct: 1.7, reason: "demandStrong", market: 0.4, news: true },
+    ],
+  },
+  {
+    ticker: "ANT", name: "Anthropic", sector: "software", noHealth: "new", startPrice: 50, drift: 0.05, vol: 1.5, baseVolume: 20e6, shortInterestPct: 1,
+    fundamentals: { pe: 30, peAvg5y: 30, revenueGrowthPct: 10, profitMarginPct: 10, debtToEquity: 0.2 },
+    events: [
+      { daysAgo: 0, pct: -1.2, reason: "quietDay", market: 0.4, news: false },
+    ],
+  },
+  {
+    ticker: "BRK.B", name: "Berkshire Hathaway", sector: "finance", noHealth: "finance", startPrice: 420, drift: 0.05, vol: 0.9, baseVolume: 4e6, shortInterestPct: 0.8,
+    fundamentals: { pe: 16, peAvg5y: 15, revenueGrowthPct: 4, profitMarginPct: 12, debtToEquity: 0.2 },
+    events: [
+      { daysAgo: 0, pct: 0.2, reason: "quietDay", market: 0.4, news: false },
+    ],
+  },
+  {
+    ticker: "LLY", name: "Eli Lilly", sector: "health", noHealth: "noProfitLine", startPrice: 520, drift: 0.1, vol: 1.7, baseVolume: 3e6, shortInterestPct: 0.9,
+    fundamentals: { pe: 38, peAvg5y: 50, revenueGrowthPct: 30, profitMarginPct: 40, debtToEquity: 1.2 },
+    events: [
+      { daysAgo: 0, pct: 2.1, reason: "productLaunch", market: 0.4, news: true },
+      { daysAgo: 48, pct: 6.8, reason: "earningsBeat", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "WMT", name: "Walmart", sector: "retail", startPrice: 60, drift: 0.08, vol: 1.1, baseVolume: 18e6, shortInterestPct: 0.9,
+    fundamentals: { pe: 34, peAvg5y: 27, revenueGrowthPct: 5, profitMarginPct: 4, debtToEquity: 0.5 },
+    events: [
+      { daysAgo: 0, pct: -0.7, reason: "quietDay", market: 0.4, news: false },
+      { daysAgo: 26, pct: -4.6, reason: "earningsMiss", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "MU", name: "Micron", sector: "semis", startPrice: 90, drift: 0.2, vol: 2.7, baseVolume: 22e6, shortInterestPct: 2.6,
+    fundamentals: { pe: 20, peAvg5y: 18, revenueGrowthPct: 60, profitMarginPct: 45, debtToEquity: 0.2 },
+    events: [
+      { daysAgo: 0, pct: 3.4, reason: "demandStrong", market: 0.4, news: true },
+      { daysAgo: 60, pct: -7.1, reason: "spendingWorries", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "V", name: "Visa", sector: "finance", startPrice: 230, drift: 0.05, vol: 1, baseVolume: 6e6, shortInterestPct: 1.3,
+    fundamentals: { pe: 30, peAvg5y: 31, revenueGrowthPct: 12, profitMarginPct: 60, debtToEquity: 0.6 },
+    events: [
+      { daysAgo: 0, pct: 0.3, reason: "quietDay", market: 0.4, news: false },
+      { daysAgo: 44, pct: 4.2, reason: "earningsBeat", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "JPM", name: "JPMorgan Chase", sector: "finance", noHealth: "finance", startPrice: 150, drift: 0.08, vol: 1.2, baseVolume: 9e6, shortInterestPct: 0.9,
+    fundamentals: { pe: 14, peAvg5y: 12, revenueGrowthPct: 6, profitMarginPct: 35, debtToEquity: 1.2 },
+    events: [
+      { daysAgo: 0, pct: 0.8, reason: "quietDay", market: 0.4, news: false },
+      { daysAgo: 58, pct: 4.4, reason: "earningsBeat", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "XOM", name: "ExxonMobil", sector: "energy", noHealth: "noProfitLine", startPrice: 105, drift: 0.03, vol: 1.4, baseVolume: 15e6, shortInterestPct: 1,
+    fundamentals: { pe: 14, peAvg5y: 12, revenueGrowthPct: -3, profitMarginPct: 11, debtToEquity: 0.2 },
+    events: [
+      { daysAgo: 0, pct: -1.5, reason: "demandWorries", market: 0.4, news: true },
+      { daysAgo: 72, pct: 4.1, reason: "buyback", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "JNJ", name: "Johnson & Johnson", sector: "health", noHealth: "noProfitLine", startPrice: 155, drift: 0.04, vol: 0.9, baseVolume: 8e6, shortInterestPct: 0.8,
+    fundamentals: { pe: 17, peAvg5y: 16, revenueGrowthPct: 6, profitMarginPct: 25, debtToEquity: 0.5 },
+    events: [
+      { daysAgo: 0, pct: 0.1, reason: "quietDay", market: 0.4, news: false },
+      { daysAgo: 90, pct: -4.3, reason: "regulation", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "MA", name: "Mastercard", sector: "finance", startPrice: 390, drift: 0.05, vol: 1, baseVolume: 3e6, shortInterestPct: 0.8,
+    fundamentals: { pe: 35, peAvg5y: 36, revenueGrowthPct: 13, profitMarginPct: 57, debtToEquity: 2.4 },
+    events: [
+      { daysAgo: 0, pct: 0.5, reason: "quietDay", market: 0.4, news: false },
+      { daysAgo: 43, pct: 4.7, reason: "earningsBeat", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "IONQ", name: "IonQ", sector: "quantum", startPrice: 14, drift: 0.12, vol: 3, baseVolume: 20e6, shortInterestPct: 17.5,
+    fundamentals: { pe: 90, peAvg5y: 90, revenueGrowthPct: 80, profitMarginPct: -90, debtToEquity: 0.1 },
+    events: [
+      { daysAgo: 0, pct: -4.1, reason: "profitTaking", market: 0.4, news: false },
+      { daysAgo: 36, pct: 12.6, reason: "guidanceUp", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "INTC", name: "Intel", sector: "semis", startPrice: 32, drift: 0.02, vol: 2.4, baseVolume: 65e6, shortInterestPct: 2.8,
+    fundamentals: { pe: 45, peAvg5y: 25, revenueGrowthPct: 2, profitMarginPct: 3, debtToEquity: 0.5 },
+    events: [
+      { daysAgo: 0, pct: 1.3, reason: "productLaunch", market: 0.4, news: true },
+      { daysAgo: 50, pct: -8.2, reason: "earningsMiss", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "ORCL", name: "Oracle", sector: "software", startPrice: 110, drift: 0.1, vol: 1.8, baseVolume: 12e6, shortInterestPct: 1.6,
+    fundamentals: { pe: 32, peAvg5y: 24, revenueGrowthPct: 14, profitMarginPct: 30, debtToEquity: 1.7 },
+    events: [
+      { daysAgo: 0, pct: -2.2, reason: "spendingWorries", market: 0.4, news: true },
+      { daysAgo: 65, pct: 9.6, reason: "guidanceUp", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "NFLX", name: "Netflix", sector: "media", startPrice: 45, drift: 0.1, vol: 1.8, baseVolume: 30e6, shortInterestPct: 1.7,
+    fundamentals: { pe: 38, peAvg5y: 40, revenueGrowthPct: 14, profitMarginPct: 30, debtToEquity: 0.5 },
+    events: [
+      { daysAgo: 0, pct: 0.9, reason: "demandStrong", market: 0.4, news: true },
+      { daysAgo: 55, pct: -6.3, reason: "earningsMiss", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "COST", name: "Costco", sector: "retail", startPrice: 560, drift: 0.05, vol: 1.1, baseVolume: 2e6, shortInterestPct: 1.5,
+    fundamentals: { pe: 48, peAvg5y: 44, revenueGrowthPct: 8, profitMarginPct: 4, debtToEquity: 0.3 },
+    events: [
+      { daysAgo: 0, pct: 0.4, reason: "quietDay", market: 0.4, news: false },
+      { daysAgo: 70, pct: -4.2, reason: "demandWorries", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "RKLB", name: "Rocket Lab", sector: "space", startPrice: 8, drift: 0.22, vol: 3, baseVolume: 20e6, shortInterestPct: 9,
+    fundamentals: { pe: 150, peAvg5y: 150, revenueGrowthPct: 50, profitMarginPct: -25, debtToEquity: 0.1 },
+    events: [
+      { daysAgo: 0, pct: 5.3, reason: "demandStrong", market: 0.4, news: true },
+      { daysAgo: 29, pct: -9.4, reason: "profitTaking", market: 0.2, news: false },
+    ],
+  },
+  {
+    ticker: "HOOD", name: "Robinhood", sector: "finance", noHealth: "finance", startPrice: 12, drift: 0.2, vol: 2.9, baseVolume: 30e6, shortInterestPct: 4.1,
+    fundamentals: { pe: 45, peAvg5y: 60, revenueGrowthPct: 40, profitMarginPct: 40, debtToEquity: 0.3 },
+    events: [
+      { daysAgo: 0, pct: -2.7, reason: "demandWorries", market: 0.4, news: true },
+      { daysAgo: 40, pct: 8.9, reason: "earningsBeat", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "COIN", name: "Coinbase", sector: "finance", startPrice: 70, drift: 0.12, vol: 3, baseVolume: 9e6, shortInterestPct: 6.2,
+    fundamentals: { pe: 40, peAvg5y: 45, revenueGrowthPct: -10, profitMarginPct: 12, debtToEquity: 0.5 },
+    events: [
+      { daysAgo: 0, pct: -3.3, reason: "demandWorries", market: 0.4, news: true },
+      { daysAgo: 42, pct: -8.1, reason: "earningsMiss", market: 0.2, news: true },
+    ],
+  },
+  {
+    ticker: "DIS", name: "Disney", sector: "media", startPrice: 95, drift: 0.02, vol: 1.4, baseVolume: 10e6, shortInterestPct: 1.1,
+    fundamentals: { pe: 19, peAvg5y: 28, revenueGrowthPct: 6, profitMarginPct: 17, debtToEquity: 0.4 },
+    events: [
+      { daysAgo: 0, pct: 1, reason: "productLaunch", market: 0.4, news: true },
+      { daysAgo: 24, pct: 5.1, reason: "earningsBeat", market: 0.2, news: true },
+    ],
+  },
 ];
 
 /** Reasons a company would announce itself, and the 8-K item it would use. */
@@ -249,15 +407,22 @@ function build(seed: StockSeed): Built {
 
 const BUILT = new Map(SEEDS.map((s) => [s.ticker, build(s)]));
 
-const byTicker = <T>(get: (b: Built) => T): ByTicker<T> => Object.fromEntries([...BUILT].map(([t, b]) => [t, get(b)]));
+const byTicker = <T>(get: (b: Built) => T, when: (s: StockSeed) => boolean = () => true): ByTicker<T> =>
+  Object.fromEntries([...BUILT].flatMap(([t, b]) => (when(b.seed) ? [[t, get(b)]] : [])));
+
+/** Like live data: a newly listed company has no long price history yet. */
+const hasPrices = (s: StockSeed) => s.noHealth !== "new";
 
 /** The words for each move, newest first. */
-export function sampleStockWhy(text: SampleText): ByTicker<StockWhy[]> {
+export const sampleStockWhy = (text: SampleText): ByTicker<StockWhy[]> => whyOf(text, hasPrices);
+
+function whyOf(text: SampleText, when?: (s: StockSeed) => boolean): ByTicker<StockWhy[]> {
   return byTicker((b) =>
     b.events.map((e) => {
       const { easy, advanced, headline } = text.reasons[e.seed.reason];
       return { time: e.time, easy, advanced, headline: e.seed.news ? headline || null : null, headlineSource: null, basis: basisOf(e.seed) };
     }),
+    when,
   );
 }
 
@@ -265,7 +430,7 @@ export function sampleStockWhy(text: SampleText): ByTicker<StockWhy[]> {
 export function sampleStockNews(text: SampleText): ByTicker<StockWhy[]> {
   const news: Partial<Record<ReasonKey, { easy: string; advanced: string }>> = text.news;
   return Object.fromEntries(
-    Object.entries(sampleStockWhy(text)).flatMap(([ticker, [today]]) => {
+    Object.entries(whyOf(text)).flatMap(([ticker, [today]]) => {
       const words = news[BUILT.get(ticker)!.events[0].seed.reason];
       return words && today.headline ? [[ticker, [{ ...today, ...words }]]] : [];
     }),
@@ -333,13 +498,13 @@ export function sampleMarketHistory(lastClose: number): Content["marketHistory"]
 }
 
 export const sampleStocks = {
-  tickers: SEEDS.map(({ ticker, name, sector }) => ({ ticker, name, sector })),
-  stockPrices: byTicker((b) => ({ price: b.candles[b.candles.length - 1].close, changePct: b.events[0].seed.pct })),
-  stockHistory: byTicker((b) => b.candles),
-  stockMoveType: byTicker((b) => b.events.map((e) => ({ time: e.time, changePct: e.seed.pct, kind: e.kind, scope: e.scope, checks: e.checks }))),
+  tickers: SEEDS.map(({ ticker, name, sector, noHealth = null }) => ({ ticker, name, sector, noHealth })),
+  stockPrices: byTicker((b) => ({ price: b.candles[b.candles.length - 1].close, changePct: b.events[0].seed.pct }), hasPrices),
+  stockHistory: byTicker((b) => b.candles, hasPrices),
+  stockMoveType: byTicker((b) => b.events.map((e) => ({ time: e.time, changePct: e.seed.pct, kind: e.kind, scope: e.scope, checks: e.checks })), hasPrices),
   stockFilings: byTicker(sampleFilings),
   stockHeadlines: byTicker(sampleHeadlines),
-  stockWeather: byTicker((b) => b.big),
-  stockHealth: byTicker((b) => ({ ...sampleReport(b), ...health(sampleReport(b)) })),
-  stockValue: byTicker((b) => valueCheck(b.candles, b.seed.fundamentals)),
+  stockWeather: byTicker((b) => b.big, hasPrices),
+  stockHealth: byTicker((b) => ({ ...sampleReport(b), ...health(sampleReport(b)) }), (s) => !s.noHealth),
+  stockValue: byTicker((b) => valueCheck(b.candles, b.seed.fundamentals), hasPrices),
 } satisfies Partial<Content>;
