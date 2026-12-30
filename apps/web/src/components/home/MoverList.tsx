@@ -15,7 +15,7 @@ const PHONE_ROWS = 4;
 export function TickerAvatar({ ticker }: { ticker: string }) {
   return (
     <span className="num flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel-2 text-[11px] font-bold tracking-tight">
-      {ticker.slice(0, 4)}
+      {ticker.replace(".", "").slice(0, 4)}
     </span>
   );
 }

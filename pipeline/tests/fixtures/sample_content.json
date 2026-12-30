@@ -7,52 +7,182 @@
    {
     "ticker": "NVDA",
     "name": "NVIDIA",
-    "sector": "semis"
+    "sector": "semis",
+    "noHealth": null
    },
    {
     "ticker": "TSLA",
     "name": "Tesla",
-    "sector": "autos"
+    "sector": "autos",
+    "noHealth": null
    },
    {
     "ticker": "AAPL",
     "name": "Apple",
-    "sector": "consumerTech"
+    "sector": "consumerTech",
+    "noHealth": null
    },
    {
     "ticker": "MSFT",
     "name": "Microsoft",
-    "sector": "software"
+    "sector": "software",
+    "noHealth": null
    },
    {
     "ticker": "AMZN",
     "name": "Amazon",
-    "sector": "ecommerce"
+    "sector": "ecommerce",
+    "noHealth": null
    },
    {
     "ticker": "META",
     "name": "Meta Platforms",
-    "sector": "social"
+    "sector": "social",
+    "noHealth": null
    },
    {
     "ticker": "GOOGL",
     "name": "Alphabet",
-    "sector": "internet"
+    "sector": "internet",
+    "noHealth": null
    },
    {
     "ticker": "AVGO",
     "name": "Broadcom",
-    "sector": "semis"
+    "sector": "semis",
+    "noHealth": null
    },
    {
     "ticker": "PLTR",
     "name": "Palantir",
-    "sector": "software"
+    "sector": "software",
+    "noHealth": null
    },
    {
     "ticker": "AMD",
     "name": "AMD",
-    "sector": "semis"
+    "sector": "semis",
+    "noHealth": null
+   },
+   {
+    "ticker": "SPCX",
+    "name": "SpaceX",
+    "sector": "space",
+    "noHealth": "new"
+   },
+   {
+    "ticker": "ANT",
+    "name": "Anthropic",
+    "sector": "software",
+    "noHealth": "new"
+   },
+   {
+    "ticker": "BRK.B",
+    "name": "Berkshire Hathaway",
+    "sector": "finance",
+    "noHealth": "finance"
+   },
+   {
+    "ticker": "LLY",
+    "name": "Eli Lilly",
+    "sector": "health",
+    "noHealth": "noProfitLine"
+   },
+   {
+    "ticker": "WMT",
+    "name": "Walmart",
+    "sector": "retail",
+    "noHealth": null
+   },
+   {
+    "ticker": "MU",
+    "name": "Micron",
+    "sector": "semis",
+    "noHealth": null
+   },
+   {
+    "ticker": "V",
+    "name": "Visa",
+    "sector": "finance",
+    "noHealth": null
+   },
+   {
+    "ticker": "JPM",
+    "name": "JPMorgan Chase",
+    "sector": "finance",
+    "noHealth": "finance"
+   },
+   {
+    "ticker": "XOM",
+    "name": "ExxonMobil",
+    "sector": "energy",
+    "noHealth": "noProfitLine"
+   },
+   {
+    "ticker": "JNJ",
+    "name": "Johnson & Johnson",
+    "sector": "health",
+    "noHealth": "noProfitLine"
+   },
+   {
+    "ticker": "MA",
+    "name": "Mastercard",
+    "sector": "finance",
+    "noHealth": null
+   },
+   {
+    "ticker": "IONQ",
+    "name": "IonQ",
+    "sector": "quantum",
+    "noHealth": null
+   },
+   {
+    "ticker": "INTC",
+    "name": "Intel",
+    "sector": "semis",
+    "noHealth": null
+   },
+   {
+    "ticker": "ORCL",
+    "name": "Oracle",
+    "sector": "software",
+    "noHealth": null
+   },
+   {
+    "ticker": "NFLX",
+    "name": "Netflix",
+    "sector": "media",
+    "noHealth": null
+   },
+   {
+    "ticker": "COST",
+    "name": "Costco",
+    "sector": "retail",
+    "noHealth": null
+   },
+   {
+    "ticker": "RKLB",
+    "name": "Rocket Lab",
+    "sector": "space",
+    "noHealth": null
+   },
+   {
+    "ticker": "HOOD",
+    "name": "Robinhood",
+    "sector": "finance",
+    "noHealth": "finance"
+   },
+   {
+    "ticker": "COIN",
+    "name": "Coinbase",
+    "sector": "finance",
+    "noHealth": null
+   },
+   {
+    "ticker": "DIS",
+    "name": "Disney",
+    "sector": "media",
+    "noHealth": null
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -154,6 +284,186 @@
   "value": {
    "price": 249.96,
    "changePct": 1.9
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "BRK.B",
+  "locale": "all",
+  "value": {
+   "price": 518.87,
+   "changePct": 0.2
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "LLY",
+  "locale": "all",
+  "value": {
+   "price": 1053.54,
+   "changePct": 2.1
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "WMT",
+  "locale": "all",
+  "value": {
+   "price": 102.86,
+   "changePct": -0.7
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "MU",
+  "locale": "all",
+  "value": {
+   "price": 439.98,
+   "changePct": 3.4
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "V",
+  "locale": "all",
+  "value": {
+   "price": 352.45,
+   "changePct": 0.3
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "JPM",
+  "locale": "all",
+  "value": {
+   "price": 351.94,
+   "changePct": 0.8
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "XOM",
+  "locale": "all",
+  "value": {
+   "price": 142.36,
+   "changePct": -1.5
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "JNJ",
+  "locale": "all",
+  "value": {
+   "price": 166.35,
+   "changePct": 0.1
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "MA",
+  "locale": "all",
+  "value": {
+   "price": 578.05,
+   "changePct": 0.5
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "IONQ",
+  "locale": "all",
+  "value": {
+   "price": 29.39,
+   "changePct": -4.1
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "INTC",
+  "locale": "all",
+  "value": {
+   "price": 69.7,
+   "changePct": 1.3
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "ORCL",
+  "locale": "all",
+  "value": {
+   "price": 269.77,
+   "changePct": -2.2
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "NFLX",
+  "locale": "all",
+  "value": {
+   "price": 68.96,
+   "changePct": 0.9
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "COST",
+  "locale": "all",
+  "value": {
+   "price": 709.88,
+   "changePct": 0.4
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "RKLB",
+  "locale": "all",
+  "value": {
+   "price": 27.97,
+   "changePct": 5.3
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "HOOD",
+  "locale": "all",
+  "value": {
+   "price": 53.81,
+   "changePct": -2.7
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "COIN",
+  "locale": "all",
+  "value": {
+   "price": 91.48,
+   "changePct": -3.3
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockPrices",
+  "item": "DIS",
+  "locale": "all",
+  "value": {
+   "price": 160.25,
+   "changePct": 1
   },
   "updated_at": "2026-12-11T21:10:00Z"
  },
@@ -638,6 +948,870 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
+  "key": "stockHistory",
+  "item": "BRK.B",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 522.47,
+    "high": 526.31,
+    "low": 520.12,
+    "close": 523.85,
+    "volume": 3961350
+   },
+   {
+    "time": "2026-12-08",
+    "open": 524.89,
+    "high": 524.98,
+    "low": 518,
+    "close": 520.78,
+    "volume": 4202728
+   },
+   {
+    "time": "2026-12-09",
+    "open": 521.32,
+    "high": 526.7,
+    "low": 513.75,
+    "close": 518.97,
+    "volume": 4325994
+   },
+   {
+    "time": "2026-12-10",
+    "open": 517.81,
+    "high": 518.21,
+    "low": 513.11,
+    "close": 517.84,
+    "volume": 3594433
+   },
+   {
+    "time": "2026-12-11",
+    "open": 516.87,
+    "high": 523.82,
+    "low": 514.06,
+    "close": 518.87,
+    "volume": 4063212
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "LLY",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 1044.42,
+    "high": 1047.03,
+    "low": 1026.51,
+    "close": 1035.57,
+    "volume": 2867324
+   },
+   {
+    "time": "2026-12-08",
+    "open": 1036.53,
+    "high": 1058.18,
+    "low": 1025.2,
+    "close": 1048.19,
+    "volume": 2624250
+   },
+   {
+    "time": "2026-12-09",
+    "open": 1048.01,
+    "high": 1054.56,
+    "low": 1045.8,
+    "close": 1046.31,
+    "volume": 3037403
+   },
+   {
+    "time": "2026-12-10",
+    "open": 1047.74,
+    "high": 1058.93,
+    "low": 1028.39,
+    "close": 1031.87,
+    "volume": 2711978
+   },
+   {
+    "time": "2026-12-11",
+    "open": 1034,
+    "high": 1056.79,
+    "low": 1033.99,
+    "close": 1053.54,
+    "volume": 5107761
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "WMT",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 102.21,
+    "high": 102.78,
+    "low": 101,
+    "close": 102.07,
+    "volume": 18961288
+   },
+   {
+    "time": "2026-12-08",
+    "open": 101.78,
+    "high": 103.76,
+    "low": 101.41,
+    "close": 103.02,
+    "volume": 15998191
+   },
+   {
+    "time": "2026-12-09",
+    "open": 103.22,
+    "high": 103.28,
+    "low": 101.76,
+    "close": 102.65,
+    "volume": 15724660
+   },
+   {
+    "time": "2026-12-10",
+    "open": 102.36,
+    "high": 104.18,
+    "low": 102.31,
+    "close": 103.59,
+    "volume": 18609561
+   },
+   {
+    "time": "2026-12-11",
+    "open": 103.46,
+    "high": 103.49,
+    "low": 102.7,
+    "close": 102.86,
+    "volume": 21530366
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "MU",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 419.99,
+    "high": 423.46,
+    "low": 419.68,
+    "close": 421.44,
+    "volume": 22690296
+   },
+   {
+    "time": "2026-12-08",
+    "open": 422.47,
+    "high": 426.97,
+    "low": 419.39,
+    "close": 420.53,
+    "volume": 20453150
+   },
+   {
+    "time": "2026-12-09",
+    "open": 421.29,
+    "high": 422.24,
+    "low": 413.93,
+    "close": 417.53,
+    "volume": 25253361
+   },
+   {
+    "time": "2026-12-10",
+    "open": 417.91,
+    "high": 429.04,
+    "low": 414.15,
+    "close": 425.52,
+    "volume": 19734164
+   },
+   {
+    "time": "2026-12-11",
+    "open": 424.97,
+    "high": 440.19,
+    "low": 423.01,
+    "close": 439.98,
+    "volume": 60223196
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "V",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 351.12,
+    "high": 351.37,
+    "low": 346.05,
+    "close": 349.32,
+    "volume": 5806628
+   },
+   {
+    "time": "2026-12-08",
+    "open": 349.38,
+    "high": 351.56,
+    "low": 345.39,
+    "close": 348.28,
+    "volume": 6256191
+   },
+   {
+    "time": "2026-12-09",
+    "open": 348.43,
+    "high": 349.23,
+    "low": 345.36,
+    "close": 348.22,
+    "volume": 6713412
+   },
+   {
+    "time": "2026-12-10",
+    "open": 349.01,
+    "high": 353.6,
+    "low": 347.87,
+    "close": 351.4,
+    "volume": 5215141
+   },
+   {
+    "time": "2026-12-11",
+    "open": 352.05,
+    "high": 354.73,
+    "low": 351.29,
+    "close": 352.45,
+    "volume": 6854091
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "JPM",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 349.78,
+    "high": 353.9,
+    "low": 345.71,
+    "close": 350.44,
+    "volume": 8189146
+   },
+   {
+    "time": "2026-12-08",
+    "open": 350.95,
+    "high": 352.83,
+    "low": 348.28,
+    "close": 350.12,
+    "volume": 10288863
+   },
+   {
+    "time": "2026-12-09",
+    "open": 349.87,
+    "high": 353.6,
+    "low": 347.9,
+    "close": 349.29,
+    "volume": 9737815
+   },
+   {
+    "time": "2026-12-10",
+    "open": 348.37,
+    "high": 351.34,
+    "low": 346.46,
+    "close": 349.15,
+    "volume": 9733678
+   },
+   {
+    "time": "2026-12-11",
+    "open": 349.96,
+    "high": 353.43,
+    "low": 346.61,
+    "close": 351.94,
+    "volume": 10075424
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "XOM",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 141.43,
+    "high": 143.87,
+    "low": 141.36,
+    "close": 142.81,
+    "volume": 13846953
+   },
+   {
+    "time": "2026-12-08",
+    "open": 143.02,
+    "high": 143.97,
+    "low": 141.79,
+    "close": 143.03,
+    "volume": 15213721
+   },
+   {
+    "time": "2026-12-09",
+    "open": 142.68,
+    "high": 145.16,
+    "low": 141.83,
+    "close": 144.83,
+    "volume": 13306258
+   },
+   {
+    "time": "2026-12-10",
+    "open": 144.49,
+    "high": 145.64,
+    "low": 143.13,
+    "close": 144.53,
+    "volume": 17239293
+   },
+   {
+    "time": "2026-12-11",
+    "open": 144.22,
+    "high": 145.52,
+    "low": 142,
+    "close": 142.36,
+    "volume": 21168446
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "JNJ",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 165.86,
+    "high": 167.34,
+    "low": 164.12,
+    "close": 166.67,
+    "volume": 8882307
+   },
+   {
+    "time": "2026-12-08",
+    "open": 166.27,
+    "high": 168.86,
+    "low": 165.37,
+    "close": 167.06,
+    "volume": 7523837
+   },
+   {
+    "time": "2026-12-09",
+    "open": 166.78,
+    "high": 167.77,
+    "low": 165.1,
+    "close": 166.26,
+    "volume": 8740664
+   },
+   {
+    "time": "2026-12-10",
+    "open": 166.1,
+    "high": 166.74,
+    "low": 165.55,
+    "close": 166.18,
+    "volume": 7732669
+   },
+   {
+    "time": "2026-12-11",
+    "open": 166.26,
+    "high": 167.8,
+    "low": 164.44,
+    "close": 166.35,
+    "volume": 7477856
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "MA",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 567.08,
+    "high": 572.85,
+    "low": 564.08,
+    "close": 564.46,
+    "volume": 3358484
+   },
+   {
+    "time": "2026-12-08",
+    "open": 564.98,
+    "high": 568.86,
+    "low": 560.43,
+    "close": 566.01,
+    "volume": 2707976
+   },
+   {
+    "time": "2026-12-09",
+    "open": 567.18,
+    "high": 571.91,
+    "low": 560.53,
+    "close": 571.9,
+    "volume": 2956440
+   },
+   {
+    "time": "2026-12-10",
+    "open": 570.53,
+    "high": 580.32,
+    "low": 568.81,
+    "close": 575.17,
+    "volume": 3338002
+   },
+   {
+    "time": "2026-12-11",
+    "open": 575.1,
+    "high": 583.03,
+    "low": 569.07,
+    "close": 578.05,
+    "volume": 3175598
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "IONQ",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 30.57,
+    "high": 31.43,
+    "low": 30.53,
+    "close": 31.08,
+    "volume": 22674846
+   },
+   {
+    "time": "2026-12-08",
+    "open": 31.09,
+    "high": 31.37,
+    "low": 30.5,
+    "close": 30.77,
+    "volume": 18962024
+   },
+   {
+    "time": "2026-12-09",
+    "open": 30.83,
+    "high": 31.15,
+    "low": 30.45,
+    "close": 30.76,
+    "volume": 22318888
+   },
+   {
+    "time": "2026-12-10",
+    "open": 30.81,
+    "high": 31.11,
+    "low": 30.45,
+    "close": 30.64,
+    "volume": 21470660
+   },
+   {
+    "time": "2026-12-11",
+    "open": 30.69,
+    "high": 31.03,
+    "low": 29.15,
+    "close": 29.39,
+    "volume": 63213717
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "INTC",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 65.24,
+    "high": 66.8,
+    "low": 65.17,
+    "close": 66.48,
+    "volume": 57326242
+   },
+   {
+    "time": "2026-12-08",
+    "open": 66.42,
+    "high": 68.24,
+    "low": 66.21,
+    "close": 67.8,
+    "volume": 62220392
+   },
+   {
+    "time": "2026-12-09",
+    "open": 67.65,
+    "high": 68.93,
+    "low": 67.58,
+    "close": 68.63,
+    "volume": 55721642
+   },
+   {
+    "time": "2026-12-10",
+    "open": 68.58,
+    "high": 69.25,
+    "low": 67.87,
+    "close": 68.81,
+    "volume": 56591467
+   },
+   {
+    "time": "2026-12-11",
+    "open": 68.65,
+    "high": 70.44,
+    "low": 67.96,
+    "close": 69.7,
+    "volume": 102392319
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "ORCL",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 267.81,
+    "high": 273.64,
+    "low": 267.5,
+    "close": 271.01,
+    "volume": 13189704
+   },
+   {
+    "time": "2026-12-08",
+    "open": 271.22,
+    "high": 274.16,
+    "low": 269.1,
+    "close": 269.61,
+    "volume": 10327687
+   },
+   {
+    "time": "2026-12-09",
+    "open": 269.46,
+    "high": 273.19,
+    "low": 267.98,
+    "close": 272.1,
+    "volume": 12560732
+   },
+   {
+    "time": "2026-12-10",
+    "open": 272.72,
+    "high": 277.26,
+    "low": 272.54,
+    "close": 275.84,
+    "volume": 11576834
+   },
+   {
+    "time": "2026-12-11",
+    "open": 275.29,
+    "high": 278.32,
+    "low": 267.3,
+    "close": 269.77,
+    "volume": 23291391
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "NFLX",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 70.94,
+    "high": 71.77,
+    "low": 69.7,
+    "close": 69.86,
+    "volume": 33823065
+   },
+   {
+    "time": "2026-12-08",
+    "open": 69.8,
+    "high": 69.91,
+    "low": 68.66,
+    "close": 69.07,
+    "volume": 28633517
+   },
+   {
+    "time": "2026-12-09",
+    "open": 69.25,
+    "high": 69.96,
+    "low": 68.68,
+    "close": 69.33,
+    "volume": 26155658
+   },
+   {
+    "time": "2026-12-10",
+    "open": 69.29,
+    "high": 69.98,
+    "low": 67.97,
+    "close": 68.34,
+    "volume": 28165846
+   },
+   {
+    "time": "2026-12-11",
+    "open": 68.31,
+    "high": 69.23,
+    "low": 67.9,
+    "close": 68.96,
+    "volume": 43002757
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "COST",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 716.58,
+    "high": 717.13,
+    "low": 707.49,
+    "close": 709.57,
+    "volume": 1835833
+   },
+   {
+    "time": "2026-12-08",
+    "open": 709.43,
+    "high": 714.22,
+    "low": 695.31,
+    "close": 702.13,
+    "volume": 1702674
+   },
+   {
+    "time": "2026-12-09",
+    "open": 700.22,
+    "high": 703.26,
+    "low": 697.9,
+    "close": 703.12,
+    "volume": 1747695
+   },
+   {
+    "time": "2026-12-10",
+    "open": 702.65,
+    "high": 708.46,
+    "low": 701.09,
+    "close": 707.05,
+    "volume": 1855970
+   },
+   {
+    "time": "2026-12-11",
+    "open": 708.91,
+    "high": 712.65,
+    "low": 708.18,
+    "close": 709.88,
+    "volume": 2321890
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "RKLB",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 27.5,
+    "high": 27.56,
+    "low": 26.77,
+    "close": 26.92,
+    "volume": 22270340
+   },
+   {
+    "time": "2026-12-08",
+    "open": 26.9,
+    "high": 27.19,
+    "low": 26.6,
+    "close": 26.69,
+    "volume": 17549702
+   },
+   {
+    "time": "2026-12-09",
+    "open": 26.71,
+    "high": 26.72,
+    "low": 26.13,
+    "close": 26.33,
+    "volume": 20234499
+   },
+   {
+    "time": "2026-12-10",
+    "open": 26.36,
+    "high": 26.86,
+    "low": 26.06,
+    "close": 26.56,
+    "volume": 18072436
+   },
+   {
+    "time": "2026-12-11",
+    "open": 26.51,
+    "high": 28.11,
+    "low": 26.27,
+    "close": 27.97,
+    "volume": 62890417
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "HOOD",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 53.95,
+    "high": 54.74,
+    "low": 53.36,
+    "close": 54.37,
+    "volume": 26429784
+   },
+   {
+    "time": "2026-12-08",
+    "open": 54.52,
+    "high": 54.68,
+    "low": 53.47,
+    "close": 54.1,
+    "volume": 31594216
+   },
+   {
+    "time": "2026-12-09",
+    "open": 54.24,
+    "high": 54.68,
+    "low": 53.52,
+    "close": 53.7,
+    "volume": 26654036
+   },
+   {
+    "time": "2026-12-10",
+    "open": 53.78,
+    "high": 55.33,
+    "low": 53.37,
+    "close": 55.31,
+    "volume": 27846491
+   },
+   {
+    "time": "2026-12-11",
+    "open": 55.44,
+    "high": 55.97,
+    "low": 53.59,
+    "close": 53.81,
+    "volume": 51199316
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "COIN",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 93.79,
+    "high": 94.24,
+    "low": 91.22,
+    "close": 91.44,
+    "volume": 8204157
+   },
+   {
+    "time": "2026-12-08",
+    "open": 91.21,
+    "high": 91.81,
+    "low": 89.97,
+    "close": 90.97,
+    "volume": 8174151
+   },
+   {
+    "time": "2026-12-09",
+    "open": 90.78,
+    "high": 93.51,
+    "low": 90.03,
+    "close": 93.02,
+    "volume": 8784114
+   },
+   {
+    "time": "2026-12-10",
+    "open": 92.96,
+    "high": 94.63,
+    "low": 92.26,
+    "close": 94.6,
+    "volume": 8116168
+   },
+   {
+    "time": "2026-12-11",
+    "open": 94.33,
+    "high": 95.3,
+    "low": 91.42,
+    "close": 91.48,
+    "volume": 24807343
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHistory",
+  "item": "DIS",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-07",
+    "open": 154.56,
+    "high": 156,
+    "low": 154.5,
+    "close": 155.07,
+    "volume": 8592174
+   },
+   {
+    "time": "2026-12-08",
+    "open": 155.34,
+    "high": 155.8,
+    "low": 154.24,
+    "close": 154.56,
+    "volume": 10769660
+   },
+   {
+    "time": "2026-12-09",
+    "open": 154.25,
+    "high": 156.8,
+    "low": 152.4,
+    "close": 156.58,
+    "volume": 11057654
+   },
+   {
+    "time": "2026-12-10",
+    "open": 156.3,
+    "high": 160.01,
+    "low": 156.15,
+    "close": 158.67,
+    "volume": 10912355
+   },
+   {
+    "time": "2026-12-11",
+    "open": 158.98,
+    "high": 161.76,
+    "low": 158.75,
+    "close": 160.25,
+    "volume": 14941448
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
   "key": "stockWhy",
   "item": "NVDA",
   "locale": "en",
@@ -1111,6 +2285,430 @@
  },
  {
   "key": "stockWhy",
+  "item": "BRK.B",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A quiet day with no major news.",
+    "advanced": "The stock moved with the overall market. No company-specific news stood out.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "LLY",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A new product launch got a strong reaction.",
+    "advanced": "The company showed a new product and several big customers announced plans to use it.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-06",
+    "easy": "The company earned much more than expected.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "WMT",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A quiet day with no major news.",
+    "advanced": "The stock moved with the overall market. No company-specific news stood out.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-11-05",
+    "easy": "The company earned less than expected.",
+    "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
+    "headline": "Margins shrink more than expected in latest quarter",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "MU",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Strong demand news pushed the stock up.",
+    "advanced": "New data showed customers are buying more than expected, and analysts raised their sales estimates.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-09-18",
+    "easy": "Heavy spending plans worried investors.",
+    "advanced": "The company raised its spending forecast, which could squeeze profits for a while.",
+    "headline": "Company raises spending plans; investors weigh profit hit",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "V",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A quiet day with no major news.",
+    "advanced": "The stock moved with the overall market. No company-specific news stood out.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-10-12",
+    "easy": "The company earned much more than expected.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "JPM",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A quiet day with no major news.",
+    "advanced": "The stock moved with the overall market. No company-specific news stood out.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-09-22",
+    "easy": "The company earned much more than expected.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "XOM",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Worries about weaker demand pulled it down.",
+    "advanced": "Analysts cut sales estimates after signs that customers are buying less.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-09-02",
+    "easy": "The company will pay more money back to its owners, and the stock rose.",
+    "advanced": "The company said it will return more cash to shareholders through buybacks or a dividend.",
+    "headline": "Company announces larger buyback and dividend",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "JNJ",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A quiet day with no major news.",
+    "advanced": "The stock moved with the overall market. No company-specific news stood out.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-08-07",
+    "easy": "New rules or a legal ruling worried investors.",
+    "advanced": "Proposed rules or a court decision could limit part of the business, so investors priced in the risk.",
+    "headline": "Proposed rules could restrict part of the business",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "MA",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A quiet day with no major news.",
+    "advanced": "The stock moved with the overall market. No company-specific news stood out.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-10-13",
+    "easy": "The company earned much more than expected.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "IONQ",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "No clear news. It had climbed a lot, so some people may have sold to keep their gains.",
+    "advanced": "No major news. After a strong rally, some investors were probably locking in gains.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-10-22",
+    "easy": "The company raised its yearly forecast.",
+    "advanced": "Management said business is running ahead of plan and lifted its full-year targets.",
+    "headline": "Company raises full-year targets, citing strong demand",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "INTC",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A new product launch got a strong reaction.",
+    "advanced": "The company showed a new product and several big customers announced plans to use it.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-02",
+    "easy": "The company earned less than expected.",
+    "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
+    "headline": "Margins shrink more than expected in latest quarter",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "ORCL",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Heavy spending plans worried investors.",
+    "advanced": "The company raised its spending forecast, which could squeeze profits for a while.",
+    "headline": "Company raises spending plans; investors weigh profit hit",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-09-11",
+    "easy": "The company raised its yearly forecast.",
+    "advanced": "Management said business is running ahead of plan and lifted its full-year targets.",
+    "headline": "Company raises full-year targets, citing strong demand",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "NFLX",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Strong demand news pushed the stock up.",
+    "advanced": "New data showed customers are buying more than expected, and analysts raised their sales estimates.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-09-25",
+    "easy": "The company earned less than expected.",
+    "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
+    "headline": "Margins shrink more than expected in latest quarter",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "COST",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A quiet day with no major news.",
+    "advanced": "The stock moved with the overall market. No company-specific news stood out.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-09-04",
+    "easy": "Worries about weaker demand pulled it down.",
+    "advanced": "Analysts cut sales estimates after signs that customers are buying less.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "RKLB",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Strong demand news pushed the stock up.",
+    "advanced": "New data showed customers are buying more than expected, and analysts raised their sales estimates.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-11-02",
+    "easy": "No clear news. It had climbed a lot, so some people may have sold to keep their gains.",
+    "advanced": "No major news. After a strong rally, some investors were probably locking in gains.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "HOOD",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Worries about weaker demand pulled it down.",
+    "advanced": "Analysts cut sales estimates after signs that customers are buying less.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-16",
+    "easy": "The company earned much more than expected.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "COIN",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Worries about weaker demand pulled it down.",
+    "advanced": "Analysts cut sales estimates after signs that customers are buying less.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-14",
+    "easy": "The company earned less than expected.",
+    "advanced": "Profit per sale shrank more than expected, and the company gave a cautious outlook.",
+    "headline": "Margins shrink more than expected in latest quarter",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "DIS",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "A new product launch got a strong reaction.",
+    "advanced": "The company showed a new product and several big customers announced plans to use it.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-11-09",
+    "easy": "The company earned much more than expected.",
+    "advanced": "Quarterly sales and profit both came in well above what analysts expected, and the outlook was raised.",
+    "headline": "Quarterly results top estimates; company lifts outlook",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
   "item": "NVDA",
   "locale": "ko",
   "value": [
@@ -1577,6 +3175,430 @@
     "headline": "금리 인하 기대 약화에 증시 하락",
     "headlineSource": null,
     "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "BRK.B",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "큰 뉴스 없는 조용한 하루였어요.",
+    "advanced": "시장 전체 흐름을 따라 움직였어요. 회사 관련 특별한 뉴스는 없었어요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "LLY",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "신제품 발표에 반응이 뜨거웠어요.",
+    "advanced": "회사가 신제품을 공개했고, 여러 대형 고객이 사용 계획을 밝혔어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-06",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "WMT",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "큰 뉴스 없는 조용한 하루였어요.",
+    "advanced": "시장 전체 흐름을 따라 움직였어요. 회사 관련 특별한 뉴스는 없었어요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-11-05",
+    "easy": "회사가 예상보다 적게 벌었어요.",
+    "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
+    "headline": "최근 분기 이익률 예상보다 크게 하락",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "MU",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "수요가 강하다는 소식에 주가가 올랐어요.",
+    "advanced": "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-09-18",
+    "easy": "대규모 투자 계획이 투자자들을 걱정시켰어요.",
+    "advanced": "회사가 지출 계획을 늘려서 당분간 이익이 줄어들 수 있어요.",
+    "headline": "지출 계획 확대, 이익 감소 우려",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "V",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "큰 뉴스 없는 조용한 하루였어요.",
+    "advanced": "시장 전체 흐름을 따라 움직였어요. 회사 관련 특별한 뉴스는 없었어요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-10-12",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "JPM",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "큰 뉴스 없는 조용한 하루였어요.",
+    "advanced": "시장 전체 흐름을 따라 움직였어요. 회사 관련 특별한 뉴스는 없었어요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-09-22",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "XOM",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "수요 둔화 걱정에 주가가 내렸어요.",
+    "advanced": "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-09-02",
+    "easy": "회사가 주주에게 돈을 더 많이 돌려주기로 해서 주가가 올랐어요.",
+    "advanced": "회사가 자사주 매입이나 배당으로 주주에게 더 많은 돈을 돌려주겠다고 밝혔어요.",
+    "headline": "자사주 매입·배당 확대 발표",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "JNJ",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "큰 뉴스 없는 조용한 하루였어요.",
+    "advanced": "시장 전체 흐름을 따라 움직였어요. 회사 관련 특별한 뉴스는 없었어요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-08-07",
+    "easy": "새 규제나 법원 판결이 투자자들을 걱정시켰어요.",
+    "advanced": "새 규제안이나 판결이 사업 일부를 제한할 수 있어서 투자자들이 위험을 반영했어요.",
+    "headline": "새 규제안, 사업 일부 제한 가능성",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "MA",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "큰 뉴스 없는 조용한 하루였어요.",
+    "advanced": "시장 전체 흐름을 따라 움직였어요. 회사 관련 특별한 뉴스는 없었어요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-10-13",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "IONQ",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 이익을 챙기려고 판 사람이 있었을 수 있어요.",
+    "advanced": "큰 뉴스는 없었어요. 강하게 오른 뒤라 일부 투자자가 이익을 챙긴 것으로 보여요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-10-22",
+    "easy": "회사가 연간 전망을 올렸어요.",
+    "advanced": "경영진이 사업이 계획보다 잘되고 있다며 연간 목표를 높였어요.",
+    "headline": "강한 수요에 연간 목표 상향 조정",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "INTC",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "신제품 발표에 반응이 뜨거웠어요.",
+    "advanced": "회사가 신제품을 공개했고, 여러 대형 고객이 사용 계획을 밝혔어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-02",
+    "easy": "회사가 예상보다 적게 벌었어요.",
+    "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
+    "headline": "최근 분기 이익률 예상보다 크게 하락",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "ORCL",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "대규모 투자 계획이 투자자들을 걱정시켰어요.",
+    "advanced": "회사가 지출 계획을 늘려서 당분간 이익이 줄어들 수 있어요.",
+    "headline": "지출 계획 확대, 이익 감소 우려",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-09-11",
+    "easy": "회사가 연간 전망을 올렸어요.",
+    "advanced": "경영진이 사업이 계획보다 잘되고 있다며 연간 목표를 높였어요.",
+    "headline": "강한 수요에 연간 목표 상향 조정",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "NFLX",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "수요가 강하다는 소식에 주가가 올랐어요.",
+    "advanced": "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-09-25",
+    "easy": "회사가 예상보다 적게 벌었어요.",
+    "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
+    "headline": "최근 분기 이익률 예상보다 크게 하락",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "COST",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "큰 뉴스 없는 조용한 하루였어요.",
+    "advanced": "시장 전체 흐름을 따라 움직였어요. 회사 관련 특별한 뉴스는 없었어요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   },
+   {
+    "time": "2026-09-04",
+    "easy": "수요 둔화 걱정에 주가가 내렸어요.",
+    "advanced": "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "RKLB",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "수요가 강하다는 소식에 주가가 올랐어요.",
+    "advanced": "고객들이 예상보다 더 많이 사고 있다는 데이터가 나왔고, 애널리스트들이 매출 전망을 올렸어요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-11-02",
+    "easy": "뚜렷한 뉴스가 없어요. 많이 오른 뒤라 이익을 챙기려고 판 사람이 있었을 수 있어요.",
+    "advanced": "큰 뉴스는 없었어요. 강하게 오른 뒤라 일부 투자자가 이익을 챙긴 것으로 보여요.",
+    "headline": null,
+    "headlineSource": null,
+    "basis": "none"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "HOOD",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "수요 둔화 걱정에 주가가 내렸어요.",
+    "advanced": "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-16",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "COIN",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "수요 둔화 걱정에 주가가 내렸어요.",
+    "advanced": "고객 구매가 줄고 있다는 신호에 애널리스트들이 매출 전망을 낮췄어요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-10-14",
+    "easy": "회사가 예상보다 적게 벌었어요.",
+    "advanced": "판매당 이익이 예상보다 더 줄었고, 회사가 조심스러운 전망을 내놨어요.",
+    "headline": "최근 분기 이익률 예상보다 크게 하락",
+    "headlineSource": null,
+    "basis": "official"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWhy",
+  "item": "DIS",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "신제품 발표에 반응이 뜨거웠어요.",
+    "advanced": "회사가 신제품을 공개했고, 여러 대형 고객이 사용 계획을 밝혔어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
+    "headlineSource": null,
+    "basis": "news"
+   },
+   {
+    "time": "2026-11-09",
+    "easy": "회사가 예상보다 훨씬 많이 벌었어요.",
+    "advanced": "분기 매출과 이익 모두 예상을 크게 넘었고, 앞으로의 전망도 올렸어요.",
+    "headline": "분기 실적 예상 상회, 전망치도 상향",
+    "headlineSource": null,
+    "basis": "official"
    }
   ],
   "updated_at": "2026-12-11T21:10:00Z"
@@ -3524,6 +5546,1480 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
+  "key": "stockMoveType",
+  "item": "BRK.B",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 0.2,
+    "kind": "normal",
+    "scope": "small",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.024836019974104,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 60.60804184373983,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "LLY",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 2.1,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.7046266710432367,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 50.970149253731314,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.9,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-06",
+    "changePct": 6.8,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.3780579349164994,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 54.29275947097063,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.9,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "WMT",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": -0.7,
+    "kind": "normal",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.227682562324394,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": false,
+      "status": "weak"
+     },
+     {
+      "key": "rsi",
+      "value": 49.429657794676785,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.9,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-11-05",
+    "changePct": -4.6,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.2401901661055783,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": false,
+      "status": "weak"
+     },
+     {
+      "key": "rsi",
+      "value": 25.45018007202883,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 0.9,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "MU",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 3.4,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.697873810388201,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 53.89673989086328,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 2.6,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-09-18",
+    "changePct": -7.1,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.457866538803051,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 51.79793274130148,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 2.6,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "V",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 0.3,
+    "kind": "normal",
+    "scope": "small",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.1151765450800593,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 65.12500000000011,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.3,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-12",
+    "changePct": 4.2,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.671341836785178,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 65.74624257252707,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.3,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "JPM",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 0.8,
+    "kind": "normal",
+    "scope": "small",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.1423741668991712,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 52.502700756211716,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.9,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-09-22",
+    "changePct": 4.4,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.1441014308109017,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 63.38709677419374,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.9,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "XOM",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": -1.5,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.421554960865755,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 90.26548672566355,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 1,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-09-02",
+    "changePct": 4.1,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.1784057548990203,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 61.03174603174607,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "JNJ",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 0.1,
+    "kind": "oversoldBounce",
+    "scope": "small",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 0.9266854741919074,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": false,
+      "status": "weak"
+     },
+     {
+      "key": "rsi",
+      "value": 27.419354838709694,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-08-07",
+    "changePct": -4.3,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.0832127576004904,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 41.40540540540531,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "MA",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 0.5,
+    "kind": "normal",
+    "scope": "small",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.0460746326099477,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 63.940329218106854,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-13",
+    "changePct": 4.7,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.656945817097477,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 63.907170072739895,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 0.8,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "IONQ",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": -4.1,
+    "kind": "profitTaking",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.149876387701561,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 71.01967799642222,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 17.5,
+      "status": "warn"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-22",
+    "changePct": 12.6,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 4.710569610723686,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 71.72413793103442,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 17.5,
+      "status": "warn"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "INTC",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 1.3,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.5566916457920867,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 77.1472392638037,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 2.8,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-02",
+    "changePct": -8.2,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 4.11266400468931,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 36.149825783972084,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 2.8,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "ORCL",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": -2.2,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.9985874546049454,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 65.08201278843481,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.6,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-09-11",
+    "changePct": 9.6,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.6555577700864372,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 45.57582357745711,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.6,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "NFLX",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 0.9,
+    "kind": "news",
+    "scope": "small",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.4486855858870766,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": false,
+      "status": "weak"
+     },
+     {
+      "key": "rsi",
+      "value": 23.95437262357416,
+      "status": "warn"
+     },
+     {
+      "key": "short",
+      "value": 1.7,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-09-25",
+    "changePct": -6.3,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.883973573612405,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": false,
+      "status": "weak"
+     },
+     {
+      "key": "rsi",
+      "value": 55.89692765113974,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.7,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "COST",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 0.4,
+    "kind": "normal",
+    "scope": "small",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.166586671472575,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 59.770820544301145,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.5,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-09-04",
+    "changePct": -4.2,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.683465589493512,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 69.96297439062009,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.5,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "RKLB",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 5.3,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.0807042388330665,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 40.2010050251256,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 9,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-11-02",
+    "changePct": -9.4,
+    "kind": "profitTaking",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 4.214433678341354,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": false,
+      "status": "neutral"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 47.583081570996974,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 9,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "HOOD",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": -2.7,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.7499579957473572,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 54.25219941348976,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 4.1,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-16",
+    "changePct": 8.9,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.697828375013348,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 35.365853658536565,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 4.1,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "COIN",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": -3.3,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 2.836033271433698,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 68.13079551000487,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 6.2,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-10-14",
+    "changePct": -8.1,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.6789242391555113,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": false,
+      "status": "weak"
+     },
+     {
+      "key": "rsi",
+      "value": 53.205512282804094,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 6.2,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockMoveType",
+  "item": "DIS",
+  "locale": "all",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "changePct": 1,
+    "kind": "news",
+    "scope": "small",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 1.4829164458408002,
+      "status": "neutral"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.4,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 66.42228739002934,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.1,
+      "status": "neutral"
+     }
+    ]
+   },
+   {
+    "time": "2026-11-09",
+    "changePct": 5.1,
+    "kind": "news",
+    "scope": "stock",
+    "checks": [
+     {
+      "key": "volume",
+      "value": 3.5321685069121047,
+      "status": "strong"
+     },
+     {
+      "key": "news",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "market",
+      "value": 0.2,
+      "status": "neutral"
+     },
+     {
+      "key": "trend",
+      "value": true,
+      "status": "strong"
+     },
+     {
+      "key": "rsi",
+      "value": 65.2373660030627,
+      "status": "neutral"
+     },
+     {
+      "key": "short",
+      "value": 1.1,
+      "status": "neutral"
+     }
+    ]
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
   "key": "stockWeather",
   "item": "NVDA",
   "locale": "all",
@@ -3680,6 +7176,294 @@
    "high52": 296.95,
    "pos52": 0.6865452604896273,
    "change1yPct": 60.25131427106041
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "BRK.B",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 10.097131484560729,
+   "monthsOnSide": 7,
+   "aboveMa200": true,
+   "low52": 432.51,
+   "high52": 529.47,
+   "pos52": 0.8906765676567655,
+   "change1yPct": 18.166704623092688
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "LLY",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 16.075262612376463,
+   "monthsOnSide": 12,
+   "aboveMa200": true,
+   "low52": 645.71,
+   "high52": 1065.84,
+   "pos52": 0.9707233475352868,
+   "change1yPct": 59.554747841890055
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "WMT",
+  "locale": "all",
+  "value": {
+   "trend": "down",
+   "vsMa200Pct": -5.459993290471921,
+   "monthsOnSide": 1,
+   "aboveMa200": false,
+   "low52": 99.29,
+   "high52": 117.01,
+   "pos52": 0.20146726862302447,
+   "change1yPct": 1.5299575560161927
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "MU",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 23.006023655133625,
+   "monthsOnSide": 5,
+   "aboveMa200": true,
+   "low52": 275.8,
+   "high52": 454.87,
+   "pos52": 0.9168481599374547,
+   "change1yPct": 26.985684599399672
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "V",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 9.103595326422308,
+   "monthsOnSide": 4,
+   "aboveMa200": true,
+   "low52": 292.1,
+   "high52": 365.65,
+   "pos52": 0.8205302515295717,
+   "change1yPct": 18.077657542966264
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "JPM",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 15.511280352316925,
+   "monthsOnSide": 26,
+   "aboveMa200": true,
+   "low52": 251.7,
+   "high52": 363.58,
+   "pos52": 0.8959599570968897,
+   "change1yPct": 37.02160794237881
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "XOM",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 12.646232986054962,
+   "monthsOnSide": 6,
+   "aboveMa200": true,
+   "low52": 104.31,
+   "high52": 145.64,
+   "pos52": 0.9206387611904192,
+   "change1yPct": 34.06158772012433
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "JNJ",
+  "locale": "all",
+  "value": {
+   "trend": "down",
+   "vsMa200Pct": -5.00121354025389,
+   "monthsOnSide": 1,
+   "aboveMa200": false,
+   "low52": 164.12,
+   "high52": 186.31,
+   "pos52": 0.1004957187922483,
+   "change1yPct": -4.1265633104720205
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "MA",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 14.440033758869554,
+   "monthsOnSide": 5,
+   "aboveMa200": true,
+   "low52": 432.93,
+   "high52": 583.03,
+   "pos52": 0.9668221185876081,
+   "change1yPct": 28.65855015691423
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "IONQ",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 25.78024193116959,
+   "monthsOnSide": 2,
+   "aboveMa200": true,
+   "low52": 16.99,
+   "high52": 31.43,
+   "pos52": 0.8587257617728532,
+   "change1yPct": 69.10241657077101
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "INTC",
+  "locale": "all",
+  "value": {
+   "trend": "side",
+   "vsMa200Pct": 4.938350600986641,
+   "monthsOnSide": 0,
+   "aboveMa200": true,
+   "low52": 53.92,
+   "high52": 77.76,
+   "pos52": 0.6619127516778524,
+   "change1yPct": 12.582781456953661
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "ORCL",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 7.187123718145982,
+   "monthsOnSide": 26,
+   "aboveMa200": true,
+   "low52": 195.83,
+   "high52": 284.35,
+   "pos52": 0.8352914595571618,
+   "change1yPct": 28.7992360945333
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "NFLX",
+  "locale": "all",
+  "value": {
+   "trend": "down",
+   "vsMa200Pct": -3.4699582440379406,
+   "monthsOnSide": 0,
+   "aboveMa200": false,
+   "low52": 65.3,
+   "high52": 84.17,
+   "pos52": 0.1939586645468996,
+   "change1yPct": -14.505331019092493
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "COST",
+  "locale": "all",
+  "value": {
+   "trend": "side",
+   "vsMa200Pct": 2.372737828996496,
+   "monthsOnSide": 0,
+   "aboveMa200": true,
+   "low52": 610.92,
+   "high52": 737.56,
+   "pos52": 0.7814276689829441,
+   "change1yPct": 14.014969001959464
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "RKLB",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 9.403969365323906,
+   "monthsOnSide": 14,
+   "aboveMa200": true,
+   "low52": 17.86,
+   "high52": 31,
+   "pos52": 0.7694063926940639,
+   "change1yPct": 50.21482277121374
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "HOOD",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 30.715302508392938,
+   "monthsOnSide": 4,
+   "aboveMa200": true,
+   "low52": 31.57,
+   "high52": 55.97,
+   "pos52": 0.9114754098360657,
+   "change1yPct": 41.19653634216742
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "COIN",
+  "locale": "all",
+  "value": {
+   "trend": "down",
+   "vsMa200Pct": -3.233040395022413,
+   "monthsOnSide": 0,
+   "aboveMa200": false,
+   "low52": 78.75,
+   "high52": 112.99,
+   "pos52": 0.37178738317757026,
+   "change1yPct": -12.950804072699585
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockWeather",
+  "item": "DIS",
+  "locale": "all",
+  "value": {
+   "trend": "up",
+   "vsMa200Pct": 5.779801767661308,
+   "monthsOnSide": 0,
+   "aboveMa200": true,
+   "low52": 135.71,
+   "high52": 164.77,
+   "pos52": 0.8444597384721263,
+   "change1yPct": 15.946747702771136
   },
   "updated_at": "2026-12-11T21:10:00Z"
  },
@@ -3984,6 +7768,366 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
+  "key": "stockHealth",
+  "item": "WMT",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=WMT",
+   "revenue": 100000000000,
+   "revenueBefore": 95238095238,
+   "operatingIncome": 4000000000,
+   "owed": 25000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 5.000000000105009,
+    "status": "ok"
+   },
+   "margin": {
+    "value": 4,
+    "status": "weak"
+   },
+   "debt": {
+    "value": 0.5,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "MU",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=MU",
+   "revenue": 100000000000,
+   "revenueBefore": 62500000000,
+   "operatingIncome": 45000000000,
+   "owed": 10000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 60.00000000000001,
+    "status": "good"
+   },
+   "margin": {
+    "value": 45,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.2,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "V",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=V",
+   "revenue": 100000000000,
+   "revenueBefore": 89285714286,
+   "operatingIncome": 60000000000,
+   "owed": 30000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 11.99999999964161,
+    "status": "good"
+   },
+   "margin": {
+    "value": 60,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.6,
+    "status": "ok"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "MA",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=MA",
+   "revenue": 100000000000,
+   "revenueBefore": 88495575221,
+   "operatingIncome": 57000000000,
+   "owed": 120000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 13.0000000003051,
+    "status": "good"
+   },
+   "margin": {
+    "value": 56.99999999999999,
+    "status": "good"
+   },
+   "debt": {
+    "value": 2.4,
+    "status": "weak"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "IONQ",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=IONQ",
+   "revenue": 100000000000,
+   "revenueBefore": 55555555556,
+   "operatingIncome": -90000000000,
+   "owed": 5000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 79.99999999856,
+    "status": "good"
+   },
+   "margin": {
+    "value": -90,
+    "status": "weak"
+   },
+   "debt": {
+    "value": 0.1,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "INTC",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=INTC",
+   "revenue": 100000000000,
+   "revenueBefore": 98039215686,
+   "operatingIncome": 3000000000,
+   "owed": 25000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 2.0000000002855955,
+    "status": "ok"
+   },
+   "margin": {
+    "value": 3,
+    "status": "weak"
+   },
+   "debt": {
+    "value": 0.5,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "ORCL",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=ORCL",
+   "revenue": 100000000000,
+   "revenueBefore": 87719298246,
+   "operatingIncome": 30000000000,
+   "owed": 85000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 13.999999999498392,
+    "status": "good"
+   },
+   "margin": {
+    "value": 30,
+    "status": "good"
+   },
+   "debt": {
+    "value": 1.7,
+    "status": "weak"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "NFLX",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=NFLX",
+   "revenue": 100000000000,
+   "revenueBefore": 87719298246,
+   "operatingIncome": 30000000000,
+   "owed": 25000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 13.999999999498392,
+    "status": "good"
+   },
+   "margin": {
+    "value": 30,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.5,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "COST",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=COST",
+   "revenue": 100000000000,
+   "revenueBefore": 92592592593,
+   "operatingIncome": 4000000000,
+   "owed": 15000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 7.9999999995248094,
+    "status": "ok"
+   },
+   "margin": {
+    "value": 4,
+    "status": "weak"
+   },
+   "debt": {
+    "value": 0.3,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "RKLB",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=RKLB",
+   "revenue": 100000000000,
+   "revenueBefore": 66666666667,
+   "operatingIncome": -25000000000,
+   "owed": 5000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 49.99999999925,
+    "status": "good"
+   },
+   "margin": {
+    "value": -25,
+    "status": "weak"
+   },
+   "debt": {
+    "value": 0.1,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "COIN",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=COIN",
+   "revenue": 100000000000,
+   "revenueBefore": 111111111111,
+   "operatingIncome": 12000000000,
+   "owed": 25000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": -9.999999999910003,
+    "status": "weak"
+   },
+   "margin": {
+    "value": 12,
+    "status": "ok"
+   },
+   "debt": {
+    "value": 0.5,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHealth",
+  "item": "DIS",
+  "locale": "all",
+  "value": {
+   "periodEnd": "2026-09-30",
+   "filedAt": "2026-10-29",
+   "form": "10-Q",
+   "url": "https://www.sec.gov/edgar/browse/?CIK=DIS",
+   "revenue": 100000000000,
+   "revenueBefore": 94339622642,
+   "operatingIncome": 17000000000,
+   "owed": 20000000000,
+   "owedIsEverything": false,
+   "equity": 50000000000,
+   "growth": {
+    "value": 5.999999999448802,
+    "status": "ok"
+   },
+   "margin": {
+    "value": 17,
+    "status": "good"
+   },
+   "debt": {
+    "value": 0.4,
+    "status": "good"
+   }
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
   "key": "stockValue",
   "item": "NVDA",
   "locale": "all",
@@ -4110,6 +8254,240 @@
    "fromHighPct": -15.82421283044283,
    "pe": 44,
    "peAvg5y": 48
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "BRK.B",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 11.239806652120588,
+   "fromHighPct": -2.0020020020020013,
+   "pe": 16,
+   "peAvg5y": 15
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "LLY",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 21.88763718105291,
+   "fromHighPct": -1.1540193650078745,
+   "pe": 38,
+   "peAvg5y": 50
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "WMT",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": -4.514194462198152,
+   "fromHighPct": -12.092983505683275,
+   "pe": 34,
+   "peAvg5y": 27
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "MU",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 24.42563311488277,
+   "fromHighPct": -3.2734627475982103,
+   "pe": 20,
+   "peAvg5y": 18
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "V",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 10.127364376139703,
+   "fromHighPct": -3.6100095719950764,
+   "pe": 30,
+   "peAvg5y": 31
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "JPM",
+  "locale": "all",
+  "value": {
+   "level": "pricey",
+   "vsAvg1yPct": 18.156039083511132,
+   "fromHighPct": -3.2014962319159457,
+   "pe": 14,
+   "peAvg5y": 12
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "XOM",
+  "locale": "all",
+  "value": {
+   "level": "pricey",
+   "vsAvg1yPct": 15.324652279395433,
+   "fromHighPct": -2.252128536116438,
+   "pe": 14,
+   "peAvg5y": 12
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "JNJ",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": -4.838892013996254,
+   "fromHighPct": -10.71332725028179,
+   "pe": 17,
+   "peAvg5y": 16
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "MA",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 16.673478758887363,
+   "fromHighPct": -0.8541584481073006,
+   "pe": 35,
+   "peAvg5y": 36
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "IONQ",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 30.211607839827703,
+   "fromHighPct": -6.490614062997135,
+   "pe": 90,
+   "peAvg5y": 90
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "INTC",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 7.8992439116087665,
+   "fromHighPct": -10.365226337448563,
+   "pe": 45,
+   "peAvg5y": 25
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "ORCL",
+  "locale": "all",
+  "value": {
+   "level": "pricey",
+   "vsAvg1yPct": 10.903919760044879,
+   "fromHighPct": -5.127483734833849,
+   "pe": 32,
+   "peAvg5y": 24
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "NFLX",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": -5.947859218808382,
+   "fromHighPct": -18.070571462516348,
+   "pe": 38,
+   "peAvg5y": 40
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "COST",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 4.180503840864058,
+   "fromHighPct": -3.752915017083347,
+   "pe": 48,
+   "peAvg5y": 44
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "RKLB",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 15.55331137607725,
+   "fromHighPct": -9.7741935483871,
+   "pe": 150,
+   "peAvg5y": 150
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "HOOD",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 34.578003439846896,
+   "fromHighPct": -3.859210291227433,
+   "pe": 45,
+   "peAvg5y": 60
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "COIN",
+  "locale": "all",
+  "value": {
+   "level": "cheap",
+   "vsAvg1yPct": -5.62512562937505,
+   "fromHighPct": -19.037082927692705,
+   "pe": 40,
+   "peAvg5y": 45
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockValue",
+  "item": "DIS",
+  "locale": "all",
+  "value": {
+   "level": "usual",
+   "vsAvg1yPct": 6.9342985480206565,
+   "fromHighPct": -2.743217818777699,
+   "pe": 19,
+   "peAvg5y": 28
   },
   "updated_at": "2026-12-11T21:10:00Z"
  },
@@ -4404,6 +8782,323 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
+  "key": "stockFilings",
+  "item": "SPCX",
+  "locale": "all",
+  "value": [],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "ANT",
+  "locale": "all",
+  "value": [],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "BRK.B",
+  "locale": "all",
+  "value": [],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "LLY",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-06T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=LLY"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-06T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=LLY"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "WMT",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-11-05T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=WMT"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-11-05T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=WMT"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "MU",
+  "locale": "all",
+  "value": [],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "V",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-12T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=V"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-12T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=V"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "JPM",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-09-22T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=JPM"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-09-22T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=JPM"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "XOM",
+  "locale": "all",
+  "value": [
+   {
+    "form": "8-K",
+    "items": [
+     "8.01"
+    ],
+    "filedAt": "2026-09-02T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=XOM"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "JNJ",
+  "locale": "all",
+  "value": [],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "MA",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-13T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=MA"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-13T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=MA"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "IONQ",
+  "locale": "all",
+  "value": [
+   {
+    "form": "8-K",
+    "items": [
+     "7.01"
+    ],
+    "filedAt": "2026-10-22T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=IONQ"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "INTC",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-02T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=INTC"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-02T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=INTC"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "ORCL",
+  "locale": "all",
+  "value": [
+   {
+    "form": "8-K",
+    "items": [
+     "7.01"
+    ],
+    "filedAt": "2026-09-11T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=ORCL"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "NFLX",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-09-25T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=NFLX"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-09-25T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=NFLX"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "COST",
+  "locale": "all",
+  "value": [],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "RKLB",
+  "locale": "all",
+  "value": [],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "HOOD",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-16T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=HOOD"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-16T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=HOOD"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "COIN",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-10-14T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=COIN"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-10-14T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=COIN"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockFilings",
+  "item": "DIS",
+  "locale": "all",
+  "value": [
+   {
+    "form": "10-Q",
+    "items": [],
+    "filedAt": "2026-11-09T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=DIS"
+   },
+   {
+    "form": "8-K",
+    "items": [
+     "2.02"
+    ],
+    "filedAt": "2026-11-09T12:30:00Z",
+    "url": "https://www.sec.gov/edgar/browse/?CIK=DIS"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
   "key": "stockHeadlines",
   "item": "NVDA",
   "locale": "all",
@@ -4560,6 +9255,283 @@
   "updated_at": "2026-12-11T21:10:00Z"
  },
  {
+  "key": "stockHeadlines",
+  "item": "SPCX",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts raise sales estimates on stronger-than-expected orders",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "ANT",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "BRK.B",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "LLY",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "New product unveiled; major customers announce plans to adopt",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "WMT",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "MU",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts raise sales estimates on stronger-than-expected orders",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "V",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "JPM",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "XOM",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts trim forecasts as demand shows signs of slowing",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "JNJ",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "MA",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "IONQ",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "INTC",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "New product unveiled; major customers announce plans to adopt",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "ORCL",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Company raises spending plans; investors weigh profit hit",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "NFLX",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts raise sales estimates on stronger-than-expected orders",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "COST",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": []
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "RKLB",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts raise sales estimates on stronger-than-expected orders",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "HOOD",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts trim forecasts as demand shows signs of slowing",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "COIN",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "Analysts trim forecasts as demand shows signs of slowing",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockHeadlines",
+  "item": "DIS",
+  "locale": "all",
+  "value": {
+   "day": "2026-12-11",
+   "items": [
+    {
+     "title": "New product unveiled; major customers announce plans to adopt",
+     "source": "Sample News",
+     "url": "https://example.com/",
+     "publishedAt": "2026-12-11T15:00:00Z"
+    }
+   ]
+  },
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
   "key": "stockNews",
   "item": "NVDA",
   "locale": "en",
@@ -4689,6 +9661,166 @@
  },
  {
   "key": "stockNews",
+  "item": "SPCX",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Customers are ordering more than expected.",
+    "advanced": "New orders came in higher than expected, and analysts now expect the company to sell more this year. Analysts are people who study companies for banks and investors.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "LLY",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "The company showed a new product.",
+    "advanced": "Several big customers said they plan to use it. When it will bring in money was not part of the news.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "MU",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Customers are ordering more than expected.",
+    "advanced": "New orders came in higher than expected, and analysts now expect the company to sell more this year. Analysts are people who study companies for banks and investors.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "XOM",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "There are signs that customers are buying less.",
+    "advanced": "Analysts lowered their sales estimates after signs of slowing demand. An estimate is a guess about future sales, not a result.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "INTC",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "The company showed a new product.",
+    "advanced": "Several big customers said they plan to use it. When it will bring in money was not part of the news.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "NFLX",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Customers are ordering more than expected.",
+    "advanced": "New orders came in higher than expected, and analysts now expect the company to sell more this year. Analysts are people who study companies for banks and investors.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "RKLB",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "Customers are ordering more than expected.",
+    "advanced": "New orders came in higher than expected, and analysts now expect the company to sell more this year. Analysts are people who study companies for banks and investors.",
+    "headline": "Analysts raise sales estimates on stronger-than-expected orders",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "HOOD",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "There are signs that customers are buying less.",
+    "advanced": "Analysts lowered their sales estimates after signs of slowing demand. An estimate is a guess about future sales, not a result.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "COIN",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "There are signs that customers are buying less.",
+    "advanced": "Analysts lowered their sales estimates after signs of slowing demand. An estimate is a guess about future sales, not a result.",
+    "headline": "Analysts trim forecasts as demand shows signs of slowing",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "DIS",
+  "locale": "en",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "The company showed a new product.",
+    "advanced": "Several big customers said they plan to use it. When it will bring in money was not part of the news.",
+    "headline": "New product unveiled; major customers announce plans to adopt",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
   "item": "NVDA",
   "locale": "ko",
   "value": [
@@ -4809,6 +9941,166 @@
     "easy": "고객 주문이 예상보다 많아요.",
     "advanced": "새 주문이 예상보다 많이 들어왔고, 애널리스트들은 올해 매출 전망을 높였어요. 애널리스트는 은행과 투자자를 위해 회사를 분석하는 사람이에요.",
     "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "SPCX",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 주문이 예상보다 많아요.",
+    "advanced": "새 주문이 예상보다 많이 들어왔고, 애널리스트들은 올해 매출 전망을 높였어요. 애널리스트는 은행과 투자자를 위해 회사를 분석하는 사람이에요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "LLY",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "회사가 신제품을 공개했어요.",
+    "advanced": "여러 대형 고객이 사용 계획을 밝혔어요. 언제부터 돈을 벌어 줄지는 뉴스에 나오지 않았어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "MU",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 주문이 예상보다 많아요.",
+    "advanced": "새 주문이 예상보다 많이 들어왔고, 애널리스트들은 올해 매출 전망을 높였어요. 애널리스트는 은행과 투자자를 위해 회사를 분석하는 사람이에요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "XOM",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 구매가 줄고 있다는 신호가 나왔어요.",
+    "advanced": "수요 둔화 신호에 애널리스트들이 매출 전망을 낮췄어요. 전망은 앞으로의 매출을 짐작한 것이지 실제 결과가 아니에요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "INTC",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "회사가 신제품을 공개했어요.",
+    "advanced": "여러 대형 고객이 사용 계획을 밝혔어요. 언제부터 돈을 벌어 줄지는 뉴스에 나오지 않았어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "NFLX",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 주문이 예상보다 많아요.",
+    "advanced": "새 주문이 예상보다 많이 들어왔고, 애널리스트들은 올해 매출 전망을 높였어요. 애널리스트는 은행과 투자자를 위해 회사를 분석하는 사람이에요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "RKLB",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 주문이 예상보다 많아요.",
+    "advanced": "새 주문이 예상보다 많이 들어왔고, 애널리스트들은 올해 매출 전망을 높였어요. 애널리스트는 은행과 투자자를 위해 회사를 분석하는 사람이에요.",
+    "headline": "예상보다 강한 주문에 애널리스트들 매출 전망 상향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "HOOD",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 구매가 줄고 있다는 신호가 나왔어요.",
+    "advanced": "수요 둔화 신호에 애널리스트들이 매출 전망을 낮췄어요. 전망은 앞으로의 매출을 짐작한 것이지 실제 결과가 아니에요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "COIN",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "고객 구매가 줄고 있다는 신호가 나왔어요.",
+    "advanced": "수요 둔화 신호에 애널리스트들이 매출 전망을 낮췄어요. 전망은 앞으로의 매출을 짐작한 것이지 실제 결과가 아니에요.",
+    "headline": "수요 둔화 조짐에 애널리스트들 전망 하향",
+    "headlineSource": null,
+    "basis": "news"
+   }
+  ],
+  "updated_at": "2026-12-11T21:10:00Z"
+ },
+ {
+  "key": "stockNews",
+  "item": "DIS",
+  "locale": "ko",
+  "value": [
+   {
+    "time": "2026-12-11",
+    "easy": "회사가 신제품을 공개했어요.",
+    "advanced": "여러 대형 고객이 사용 계획을 밝혔어요. 언제부터 돈을 벌어 줄지는 뉴스에 나오지 않았어요.",
+    "headline": "신제품 공개, 주요 고객사들 도입 계획 발표",
     "headlineSource": null,
     "basis": "news"
    }

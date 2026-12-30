@@ -12,6 +12,8 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 from pydantic.alias_generators import to_camel
 
+from .coverage import NoHealth
+
 Trend = Literal["up", "side", "down"]
 Ticker = Annotated[str, Field(pattern=r"^[A-Z0-9.\-]{1,12}$")]
 Text = Annotated[str, Field(min_length=1, max_length=1200)]
@@ -36,7 +38,23 @@ class _Piece(BaseModel):
 class TickerInfo(_Piece):
     ticker: Ticker
     name: str = Field(min_length=1)
-    sector: Literal["semis", "autos", "consumerTech", "software", "ecommerce", "internet", "social"]
+    sector: Literal[
+        "semis",
+        "autos",
+        "consumerTech",
+        "software",
+        "ecommerce",
+        "internet",
+        "social",
+        "space",
+        "quantum",
+        "finance",
+        "health",
+        "retail",
+        "energy",
+        "media",
+    ]
+    no_health: NoHealth | None = None
 
 
 class StockPrice(_Piece):

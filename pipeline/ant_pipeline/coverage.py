@@ -1,9 +1,19 @@
-"""The stocks and funds we follow. Adding a stock here is all it takes to cover it."""
+"""The stocks and funds we follow. A new stock goes here, in `apps/web/src/lib/universe.ts` (Korean
+name and search words) and in the sample (`apps/web/src/content/sample/stocks.ts`).
+
+Only US companies: foreign ones such as TSMC file other forms with the SEC, which we don't read."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Literal
+
+NoHealth = Literal["finance", "noProfitLine", "new"]
+"""Why there is no company health for a stock. "finance": loans are a bank's or insurer's business,
+so our rules would mislead. "noProfitLine": its reports have no operating profit. "new": listed too
+recently for two years of reports or a long price history. Both are still tried, and shown as soon
+as they work."""
 
 
 @dataclass(frozen=True)
@@ -16,6 +26,7 @@ class Stock:
     """The SEC's number for the company."""
     subject: str
     """Regex a headline must match to count as news about this company, not a mention."""
+    no_health: NoHealth | None = None
 
     def is_subject_of(self, title: str) -> bool:
         return re.search(rf"\b(?:{self.subject})\b", title) is not None
@@ -44,6 +55,84 @@ STOCKS: tuple[Stock, ...] = (
     Stock("AVGO", "Broadcom", "semis", 1730168, r"Broadcom|AVGO"),
     Stock("PLTR", "Palantir", "software", 1321655, r"Palantir|PLTR"),
     Stock("AMD", "AMD", "semis", 2488, r"AMD|Advanced Micro Devices"),
+    # The rest of the 20 most valuable US companies on 2026-12-28.
+    Stock("SPCX", "SpaceX", "space", 1181412, r"SpaceX|SPCX|Starlink", "new"),
+    Stock("ANT", "Anthropic", "software", 2130357, r"Anthropic", "new"),
+    Stock(
+        "BRK.B",
+        "Berkshire Hathaway",
+        "finance",
+        1067983,
+        # Not the English county, and not its estate agents.
+        r"Berkshire Hathaway(?! (?:HomeServices|Home Services))|Berkshire['’]s|BRK[.-]?[AB]",
+        "finance",
+    ),
+    # Not everyone called Lilly.
+    Stock("LLY", "Eli Lilly", "health", 59478, r"Eli Lilly|Lilly['’]s|LLY", "noProfitLine"),
+    Stock("WMT", "Walmart", "retail", 104169, r"Walmart|WMT"),
+    Stock("MU", "Micron", "semis", 723125, r"Micron"),
+    Stock(
+        "V",
+        "Visa",
+        "finance",
+        1403161,
+        # Not the visa in a passport, nor a gift card.
+        r"Visa Inc|Visa['’]s|Visa,? (?:and|&) Master[Cc]ard|(?<=Mastercard and )Visa"
+        r"|Visa(?= (?:to (?:buy|acquire|pay)|buys|acquires|agrees|reports|posts|beats|settles|sues"
+        r"|sued|earnings|profit|revenue|CEO)\b)",
+    ),
+    Stock(
+        "JPM",
+        "JPMorgan Chase",
+        "finance",
+        19617,
+        # Not its analysts' opinions about others, nor its healthcare conference.
+        r"(?:JP ?Morgan(?: Chase)?|J\.P\. Morgan|JPM)(?! (?:sees|says|stays|expects"
+        r"|cuts its|raises its|forecasts?|recommends|upgrades|downgrades|\d{4}"
+        r"|(?:Annual )?Healthcare)\b)",
+        "finance",
+    ),
+    Stock("XOM", "ExxonMobil", "energy", 2115436, r"Exxon ?Mobil|Exxon|XOM", "noProfitLine"),
+    Stock(
+        "JNJ",
+        "Johnson & Johnson",
+        "health",
+        200406,
+        r"Johnson (?:&|and) Johnson|J&J|JNJ",
+        "noProfitLine",
+    ),
+    Stock("MA", "Mastercard", "finance", 1141391, r"Master[Cc]ard"),
+    # Others that beginners follow.
+    Stock("IONQ", "IonQ", "quantum", 1824920, r"IonQ|IONQ"),
+    Stock(
+        "INTC",
+        "Intel",
+        "semis",
+        50863,
+        # Not spies.
+        r"(?<!US )(?<!U\.S\. )(?<!House )(?<!Senate )"
+        r"Intel(?! (?:[Cc]hair|[Cc]hief|[Rr]eport|[Oo]fficials?|[Aa]genc|[Cc]ommittee|[Ss]ystems))"
+        r"|INTC",
+    ),
+    Stock(
+        "ORCL",
+        "Oracle",
+        "software",
+        1341439,
+        r"Oracle(?! (?:of|Park|Red Bull|Corporation Japan)\b)|ORCL",
+    ),
+    Stock("NFLX", "Netflix", "media", 1065280, r"Netflix|NFLX"),
+    Stock("COST", "Costco", "retail", 909832, r"Costco"),
+    Stock("RKLB", "Rocket Lab", "space", 1819994, r"Rocket Lab|RKLB"),
+    Stock("HOOD", "Robinhood", "finance", 1783879, r"Robinhood", "finance"),
+    Stock("COIN", "Coinbase", "finance", 1679788, r"Coinbase"),
+    Stock(
+        "DIS",
+        "Disney",
+        "media",
+        1744489,
+        r"Disney(?! (?:World|[Pp]ins?|[Pp]rincess|[Cc]ruise|[Aa]dults?)\b)",
+    ),
 )
 
 FUNDS: dict[str, str] = {"spy": "SPY", "qqq": "QQQ", "dia": "DIA", "iwm": "IWM"}

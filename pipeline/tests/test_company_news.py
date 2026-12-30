@@ -34,6 +34,18 @@ def article(title: str, source: str = "CNBC", hours_ago: int = 0) -> Article:
         ("AMD", "Mizuho Raises AMD Target, Citing Continued AI Infrastructure Growth"),
         ("META", "Meta- and Google-backed Jio Platforms to raise up to $3.2 billion in IPO"),
         ("AMD", "AMD"),
+        ("V", "Visa rules for skilled workers face court challenge"),
+        ("V", "Give the Gift of Dining Out with the New OpenTable Visa Gift Card"),
+        ("INTC", "House Intel Chair Crawford to press Jensen Huang on Chinese espionage risks"),
+        ("ORCL", "Oracle Corporation Japan H1 Profit Rises"),
+        ("ORCL", "Follow the Oracle of Omaha: Warren Buffett was a big believer in homeownership"),
+        ("LLY", "Parents pleading with boy over Blaina murder of Lilly Jones shown on bodycam"),
+        ("BRK.B", "Berkshire coroner raises concerns about ambulance response times"),
+        (
+            "JPM",
+            "JPMorgan sees AI bond sales hitting $450bn in 2027, with chip financing the big test",
+        ),
+        ("JPM", "BD to Present at the J.P. Morgan 2027 Healthcare Conference"),
     ],
 )
 def test_leaves_out_what_is_not_about_the_business(ticker: str, title: str) -> None:
@@ -52,6 +64,21 @@ def test_leaves_out_what_is_not_about_the_business(ticker: str, title: str) -> N
         ("PLTR", "Palantir, Thinking Machines Partner To Offer AI Model Training Tools"),
         ("AMD", "AMD buys robot testing startup Robotec.ai to push further into physical AI"),
         ("AMD", "AMD's record quarter: Data center business doubles, while gaming craters"),
+        ("JPM", "Jamie Dimon says JPMorgan's outage was its own mistake"),
+        (
+            "INTC",
+            "Intel says Intel 3 supply, not roadmap, will set the pace of its 2027 server growth",
+        ),
+        ("DIS", "US FCC appeals a court ruling in Disney licence renewal dispute"),
+        ("SPCX", "Four states sue OpenAI, Google, Meta and SpaceX to cap AI computing power"),
+        ("SPCX", "SpaceX recovered Starship and its booster together for the first time"),
+        ("ANT", "Anthropic removes Claude feature that silently scanned your devices"),
+        ("MU", "Apple announces $8.5 billion deal with Micron for memory"),
+        ("DIS", "Disney’s ABC renews ‘Jimmy Kimmel Live!’ for one year"),
+        # Made up, for companies that had no such news on the days we looked at.
+        ("V", "Visa and Mastercard settle lawsuit over card fees"),
+        ("LLY", "FDA approves Eli Lilly's new weight-loss pill"),
+        ("BRK.B", "Berkshire Hathaway's profit rises as insurance recovers"),
     ],
 )
 def test_keeps_what_matters_to_a_holder(ticker: str, title: str) -> None:

@@ -48,6 +48,7 @@ export async function getStockNews(tickerInUrl: string, locale: Locale) {
     ticker,
     name: stockName(stock, locale),
     sector: stock.sector,
+    noHealth: stock.noHealth ?? null,
     today,
     earlier: today ? texts.slice(1) : texts,
     headlines: day ?? null,

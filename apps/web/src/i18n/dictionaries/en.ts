@@ -159,6 +159,11 @@ export const en = {
     rules: "Strong / OK from: growth {growthGood}% / {growthOk}%, margin {marginGood}% / {marginOk}%. Debt: Strong up to {debtGood}, OK up to {debtOk}.",
     sameRules: "The same rules for every company, though what is normal differs by industry. This looks back, and says nothing about the stock price. Not a buy or sell recommendation.",
     asOf: "Numbers up to {date}",
+    noHealth: {
+      finance: "We don't grade banks, insurers and brokers. Handling other people's money is their business, so our simple rules for profit and debt would give a wrong picture.",
+      noProfitLine: "This company's report doesn't state the profit figure we use to compare companies, so we don't grade it instead of guessing.",
+      new: "This company joined the stock market recently. We need two years of its reports before we can grade it.",
+    },
   },
   diag: {
     scope: {
@@ -595,7 +600,7 @@ export const en = {
     steps: ["Pick stocks", "Why you bought", "Done"],
     title: "Which stocks are you curious about?",
     intro: "Popular US stocks and ETFs. Pick up to 5.",
-    groups: { bigTech: "Big tech", ai: "AI, chips and themes", index: "Index and dividend ETFs", leveraged: "Leveraged ETFs" },
+    groups: { bigTech: "Big tech", ai: "AI, chips, space and quantum", everyday: "Everyday brands, medicine and energy", money: "Banks, payments and crypto", index: "Index and dividend ETFs", leveraged: "Leveraged ETFs" },
     leveragedWarn: "These follow 2–3× the daily move. Held for a long time, they can lose value even if the index ends flat.",
     soon: "Soon",
     soonHint: "Data for this one arrives with real data",
@@ -800,10 +805,11 @@ export const en = {
     stocksTitle: "What companies made the news?",
     stocksSub: "The most-watched US companies. What happened, in plain words.",
     none: "Not in the news on {date}.",
+    quiet: "No clear news about these companies",
     checked: "News checked",
     headlines: "Headlines",
     headlinesFor: "Headlines for {date}",
-    noHeadlines: "We checked known news sites and found nothing about this company that day.",
+    noHeadlines: "We checked known news sites and found no clear news about this company that day.",
     pending: "The plain-words version isn't ready yet. These are the headlines.",
     earlier: "Earlier news",
     stockTitle: "What's new at {name}?",
@@ -847,6 +853,13 @@ export const en = {
     ecommerce: "E-commerce & cloud",
     internet: "Internet services",
     social: "Social media",
+    space: "Space",
+    quantum: "Quantum computing",
+    finance: "Money & payments",
+    health: "Medicine & health",
+    retail: "Stores",
+    energy: "Oil & gas",
+    media: "Movies & TV",
   },
   // Fixed names and explanations for live content. What changes from day to day lives in src/content.
   labels: {

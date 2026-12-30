@@ -11,6 +11,9 @@ export interface SearchItem {
   name: string;
 }
 
+/** Shown before anything is typed. */
+const POPULAR = 8;
+
 /** Ticker / company search with keyboard navigation. */
 export function SearchBox({
   items,
@@ -38,7 +41,7 @@ export function SearchBox({
   const [active, setActive] = useState(0);
 
   const query = q.trim();
-  const results = query ? items.filter((i) => matchesStock(i, query)) : items;
+  const results = query ? items.filter((i) => matchesStock(i, query)) : items.slice(0, POPULAR);
   const go = (t: string) => {
     setOpen(false);
     setQ("");
@@ -86,7 +89,7 @@ export function SearchBox({
           {results.length === 0 ? (
             <p className="px-3 py-4 text-sm text-muted">{noResults}</p>
           ) : (
-            <ul id={listId} role="listbox" aria-label={placeholder} className="py-1">
+            <ul id={listId} role="listbox" aria-label={placeholder} className="max-h-96 overflow-y-auto py-1">
               {results.map((r, i) => (
                 <li key={r.ticker} role="presentation">
                   <Link
@@ -102,7 +105,7 @@ export function SearchBox({
                     className={`flex items-center gap-3 px-3 py-2.5 text-sm ${i === active ? "bg-panel-2" : ""}`}
                   >
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-panel-2 text-[10px] font-bold">
-                      {r.ticker.slice(0, 4)}
+                      {r.ticker.replace(".", "").slice(0, 4)}
                     </span>
                     <span className="num font-bold">{r.ticker}</span>
                     <span className="truncate text-muted">{r.name}</span>

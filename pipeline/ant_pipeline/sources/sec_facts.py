@@ -20,6 +20,8 @@ from . import SourceError
 FORMS = {"10-K": "10-K", "10-K/A": "10-K", "10-Q": "10-Q", "10-Q/A": "10-Q"}
 MAX_AGE = timedelta(days=200)
 """A quarter is followed by the next report within about 135 days. Older means we missed one."""
+COMPARED = timedelta(days=3 * 365)
+"""Whether two names for sales mean the same is judged on these years, not on older reports."""
 SAFE_WITHOUT_DEBT_LINE = 0.5
 """See `_owed`."""
 
@@ -104,7 +106,8 @@ def _year_before(values: Mapping[Period, int], end: date) -> date | None:
 def _revenue(facts: _Facts, end: date) -> tuple[int, int] | None:
     """Sales of the last 12 months and of the 12 months before, counted the same way."""
     total, contracts = facts.values(ALL_REVENUE), facts.values(CONTRACT_REVENUE)
-    both = total.keys() & contracts.keys()
+    recent = end - COMPARED
+    both = {p for p in total.keys() & contracts.keys() if p[1] > recent}
     if any(total[p] != contracts[p] for p in both):
         values = total
     elif both:
@@ -124,6 +127,11 @@ def _debt(on: Callable[[str], int | None]) -> int | None:
         short = on("CommercialPaper") or 0
     all_short = on("DebtCurrent")  # includes the part of long loans due within a year
     later, total = on("LongTermDebtNoncurrent"), on("LongTermDebt")
+    if later is None and total is None:
+        # Oracle calls its bonds and loans notes.
+        later, notes_due = on("LongTermNotesAndLoans"), on("NotesPayableCurrent")
+        if later is not None and all_short is None and notes_due is not None:
+            return later + notes_due + short
     if later is None and total is None:
         # Some companies count long equipment leases in, which are loans in all but name.
         later = on("LongTermDebtAndCapitalLeaseObligations")

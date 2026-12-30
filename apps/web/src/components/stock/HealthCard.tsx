@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import type { Content } from "@/content/types";
+import type { Content, Ticker } from "@/content/types";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { HEALTH_LIMITS, type HealthStatus } from "@/lib/analysis";
@@ -15,12 +15,12 @@ const STATUS_CLS: Record<HealthStatus, string> = {
 };
 
 /** Is the business itself doing well? From the company's newest official report; no prices needed. */
-export function HealthCard({ h, dict, intl, level }: { h: Content["stockHealth"][string] | null; dict: Dictionary; intl: string; level?: "h2" | "h3" }) {
+export function HealthCard({ h, noHealth, dict, intl, level }: { h: Content["stockHealth"][string] | null; noHealth: Ticker["noHealth"]; dict: Dictionary; intl: string; level?: "h2" | "h3" }) {
   const d = dict.health;
   if (!h) {
     return (
       <LongTermCard title={d.title} hint={d.hint} level={level}>
-        <NotReady dict={dict} />
+        {noHealth ? <p className="text-[15px] leading-relaxed text-muted">{d.noHealth[noHealth]}</p> : <NotReady dict={dict} />}
       </LongTermCard>
     );
   }

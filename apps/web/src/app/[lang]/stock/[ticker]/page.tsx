@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MarkToday } from "@/components/account/CloudSync";
 import { BasisBadge, KindBadge } from "@/components/Badges";
@@ -36,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/stock/[tic
   if (!SHOW_PRICES) return stockNewsMetadata(ticker);
   const { locale, dict } = await getI18n();
   const s = await getStock(ticker, dict);
-  if (!s) return {};
+  if (!s) return stockNewsMetadata(ticker);
   // The question people type into a search engine, answered in the description.
   const title = fmt(dict.seo[direction(s.changePct)], { name: stockName(s, locale), ticker: s.ticker });
   return {
@@ -60,7 +59,8 @@ export default function StockPage({ params }: PageProps<"/[lang]/stock/[ticker]"
 async function StockContent({ ticker }: { ticker: string }) {
   const { locale, dict } = await getI18n();
   const s = await getStock(ticker, dict);
-  if (!s) notFound();
+  // Newly listed companies have no price history yet, but they do have news and filings.
+  if (!s) return <StockNewsPage ticker={ticker} />;
   const intl = LOCALE_META[locale].intl;
   const { today } = s;
   const name = stockName(s, locale);
@@ -156,7 +156,7 @@ async function StockContent({ ticker }: { ticker: string }) {
       <h2 className="pt-2 text-xl font-black tracking-tight sm:text-2xl">{dict.stock.longTerm}</h2>
       <div className="grid gap-4 md:grid-cols-2">
         {s.valueCheck ? <ValueCard v={s.valueCheck} dict={dict} intl={intl} /> : <NotReady dict={dict} />}
-        <HealthCard h={s.health} dict={dict} intl={intl} />
+        <HealthCard h={s.health} noHealth={s.noHealth} dict={dict} intl={intl} />
       </div>
 
       <FilingsCard filings={s.filings} dict={dict} intl={intl} />
