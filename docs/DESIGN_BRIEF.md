@@ -230,7 +230,7 @@ Current icons are emoji; a proper icon set is wanted (see §10).
 | Economic calendar | Finnhub | daily |
 | Macro numbers (CPI, rates, jobs, yields) | FRED | when published (monthly/daily) |
 | Short interest | FINRA / yfinance | twice a month |
-| AI explanations | Gemini (Groq fallback) | only when a stock moved ≥2%, had a volume spike or new news, or is >24h old |
+| AI explanations | Gemini (Vercel AI Gateway fallback) | only when a stock moved ≥2%, had a volume spike or new news, or is >24h old |
 | Move type, weather, check-up | our own rules | each run |
 
 No intraday charts, no order book, no real-time quotes. US stocks only for now.

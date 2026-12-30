@@ -1,6 +1,6 @@
 """How often do we name the right reason? Tries the whole writer on real past moves.
 
-    GEMINI_API_KEY=... GROQ_API_KEY=... python -m ant_pipeline.past_moves
+    GEMINI_API_KEY=... AI_GATEWAY_API_KEY=... python -m ant_pipeline.past_moves
 
 evals/past_moves.json holds famous moves whose reason is known from a report a person read
 (`source`), with the headlines that were out before that day's close. Most moves are tried twice:

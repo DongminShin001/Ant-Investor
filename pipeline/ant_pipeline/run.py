@@ -34,7 +34,7 @@ from .coverage import (
 from .explain import NEWS_PROMPT, Request, day_sentence, explain, stock_news, stock_why
 from .fact_check import LANGS, VOLUME_FACT, Facts, Headline
 from .headlines import choose, news_score, window
-from .llm import LLM, providers_from_env
+from .llm import LLM, has_ai_keys, providers_from_env
 from .market_calendar import last_finished_day
 from .mood import mood
 from .numbers import ORDER, fetch_numbers
@@ -496,12 +496,11 @@ def sources_from_env() -> Sources:
     price_key = os.environ.get("TWELVE_DATA_API_KEY")
     agent = os.environ.get("SEC_USER_AGENT", "")
     sec = Sec(agent) if "@" in agent else None
-    has_ai = os.environ.get("GEMINI_API_KEY") and os.environ.get("GROQ_API_KEY")
     return Sources(
         prices=TwelveData(price_key, per_minute) if price_key else None,
         economy=Official(os.environ.get("BLS_API_KEY")),
         news=Gdelt(NEWS_SITES),
-        ai=providers_from_env() if has_ai else None,
+        ai=providers_from_env() if has_ai_keys() else None,
         filings=sec,
         reports=sec,
     )

@@ -17,7 +17,7 @@ from pydantic import BaseModel, ValidationError
 from .batching import DEFAULT_BATCH_SIZE
 
 log = logging.getLogger(__name__)
-TIMEOUT_SECONDS = 90
+TIMEOUT_SECONDS = 180  # twenty stocks in two languages in one answer
 TRIES = 4
 LONGEST_WAIT = 90.0
 """Seconds. A limit per minute is over by then. A longer wait means the day's limit is used up."""
@@ -64,7 +64,8 @@ class _HttpLLM:
             text = self._complete(system, user, answer.model_json_schema())
             return answer.model_validate_json(text)
         except httpx.HTTPStatusError as e:
-            raise LLMError(f"{self.name}: HTTP {e.response.status_code}") from e
+            status = e.response.status_code
+            raise LLMError(f"{self.name}: HTTP {status}{_reason(e.response)}") from e
         except httpx.HTTPError as e:
             raise LLMError(f"{self.name}: {type(e).__name__}") from e
         except (KeyError, IndexError, TypeError, ValueError, ValidationError) as e:
@@ -86,6 +87,15 @@ class _HttpLLM:
         return res.json()
 
 
+def _reason(res: httpx.Response) -> str:
+    """The provider's own name for the problem, such as "customer_verification_required"."""
+    try:
+        kind = res.json()["error"]["type"]
+    except (KeyError, TypeError, ValueError):
+        return ""
+    return f" ({kind})" if isinstance(kind, str) else ""
+
+
 def _seconds(retry_after: str | None) -> float | None:
     try:
         return float(retry_after or "")
@@ -96,7 +106,7 @@ def _seconds(retry_after: str | None) -> float | None:
 class Gemini(_HttpLLM):
     """https://ai.google.dev/gemini-api/docs/generate-content/structured-output"""
 
-    provider = "gemini"
+    provider = "google"  # the company, so that no other Google model may check its texts
 
     def _complete(self, system: str, user: str, schema: dict[str, Any]) -> str:
         data = self._post(
@@ -115,17 +125,23 @@ class Gemini(_HttpLLM):
         return "".join(p["text"] for p in parts if not p.get("thought"))
 
 
-class Groq(_HttpLLM):
-    """https://console.groq.com/docs/structured-outputs"""
+class Gateway(_HttpLLM):
+    """Vercel AI Gateway: one key for models of many companies.
+    https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/structured-outputs"""
 
-    provider = "groq"
-    # The free plan takes 8,000 tokens a minute, question and answer together. One stock in two
-    # languages needs about half of that, so a normal batch would always be refused.
-    batch_size = 1
+    # Its models are named "company/model", and the name must show which company answers.
+    provider = ""
+    # Some of the servers behind it cut answers at 8,192 tokens, and an answer about one stock in
+    # two languages can take more than 1,000. The free plan also limits calls, so not one by one.
+    batch_size = 5
+
+    @property
+    def name(self) -> str:
+        return self._model
 
     def _complete(self, system: str, user: str, schema: dict[str, Any]) -> str:
         data = self._post(
-            "https://api.groq.com/openai/v1/chat/completions",
+            "https://ai-gateway.vercel.sh/v1/chat/completions",
             {"Authorization": f"Bearer {self._key}"},
             {
                 "model": self._model,
@@ -143,9 +159,17 @@ class Groq(_HttpLLM):
         return str(data["choices"][0]["message"]["content"])
 
 
+def has_ai_keys() -> bool:
+    return bool(os.environ.get("GEMINI_API_KEY") and os.environ.get("AI_GATEWAY_API_KEY"))
+
+
 def providers_from_env() -> list[LLM]:
-    """Gemini writes and Groq checks; if Gemini is down they swap."""
+    """Gemini writes and OpenAI's open model checks; if Gemini is down they swap."""
     return [
         Gemini(os.environ["GEMINI_API_KEY"], os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"),
-        Groq(os.environ["GROQ_API_KEY"], os.environ.get("GROQ_MODEL") or "openai/gpt-oss-120b"),
+        Gateway(
+            os.environ["AI_GATEWAY_API_KEY"],
+            # Must be in the gateway's free tier: vercel.com/ai-gateway/models?freeTier=true
+            os.environ.get("AI_GATEWAY_MODEL") or "openai/gpt-oss-120b",
+        ),
     ]

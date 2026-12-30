@@ -39,7 +39,7 @@ investment advice in most countries).
 - [x] Move check-up signals computed in the pipeline (`signals.py`): volume vs 20-day average, 200-day trend, RSI, whole-market move
 - [ ] AI writes each summary in all site languages (en, ko) in the same batch call, stored per language
 - [ ] Batches of ~20 tickers processed in the cron job, each with retries; failed batches logged and alerted, never block the rest
-- [ ] AI: Gemini Flash batched, Groq fallback; Pydantic validation + sanity rules
+- [ ] AI: Gemini Flash batched, gpt-oss-120b through Vercel AI Gateway as checker and fallback; Pydantic validation + sanity rules
 - [ ] Grounded summaries: the fetched headlines go into the prompt, every driver must cite one of them, and a ticker with no matching news gets "no clear news" instead of a guess
 - [ ] Data accuracy (see `docs/ARCHITECTURE.md`, "Data accuracy"):
   - [ ] Split/dividend-adjusted prices; cross-check the close against a second source, hold the run on >0.5% disagreement
@@ -58,7 +58,7 @@ investment advice in most countries).
   - [x] SEC filings as free, official evidence (`sources/sec.py`)
   - [x] Both run on the schedule (`update-data.yml`, `accuracy.yml`), and the AI writer gets filings together with the news
 - [ ] Write results to Supabase; Sentry alerts, including an alert when data is older than expected
-- [ ] **You:** create Supabase, Google AI Studio, Groq and Twelve Data (free plan) accounts and add keys to GitHub Secrets
+- [ ] **You:** create Supabase, Google AI Studio, Vercel AI Gateway and Twelve Data (free plan) accounts and add keys to GitHub Secrets
 
 ## Phase 3: Web UI
 - [x] UI makeover (pulled forward, built on sample data first): dark trading-style theme, compact stock cards with sparklines, "Delayed · updated X min ago" labels
@@ -131,6 +131,7 @@ investment advice in most countries).
 - [ ] Add Upstash Redis cache / QStash queue only if Supabase reads or run times become a problem
 
 ## Change log
+- 2026-12-30: The second AI (fact checker) moved from Groq to Vercel AI Gateway, because Dongmin cannot sign in to Groq. Same model (gpt-oss-120b), and it is in the gateway's free tier ($5 of use a month). Added a workflow that runs both AI tests by hand.
 - 2026-12-29: Built the economic calendar and the Ant Mood Meter without paid data, and connected the economic numbers to the agencies that make them. The mood meter now uses the Financial Stress Index of the US Treasury's research office instead of VIX, momentum and rising stocks, which need a licence; its steps run from "very nervous" to "very calm", because low stress is not the same as overexcitement. The calendar covers six reports (inflation, jobs, Fed, retail sales, GDP, spending). "Market expects", the market's reaction and consumer sentiment were dropped: no free source may be shown publicly.
 - 2026-12-29: Company health now comes from the SEC's free, official data instead of FMP, whose licence does not allow public display (Dongmin asked for more roadmap work that needs no new accounts). It needs no prices, so it is on the launch version. Profit is operating profit, because net profit swings with gains on investments. The value check became its own piece, because P/E needs a price.
 - 2026-12-29: Economic numbers no longer come from FRED. Its full terms forbid saving its numbers in a database, also government-made ones. The numbers job is off until it reads from the agencies themselves, so the first real run can test everything else.
