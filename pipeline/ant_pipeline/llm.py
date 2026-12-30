@@ -27,6 +27,10 @@ class LLMError(Exception):
     """The provider failed or its answer was not the JSON we asked for."""
 
 
+class Refused(LLMError):
+    """The provider will not answer this account, so asking again will not help today."""
+
+
 class LLM(Protocol):
     @property
     def name(self) -> str: ...
@@ -66,7 +70,8 @@ class _HttpLLM:
             return answer.model_validate_json(text)
         except httpx.HTTPStatusError as e:
             status = e.response.status_code
-            raise LLMError(f"{self.name}: HTTP {status}{_reason(e.response)}") from e
+            kind = Refused if status in (400, 401, 402, 403, 404) else LLMError
+            raise kind(f"{self.name}: HTTP {status}{_reason(e.response)}") from e
         except httpx.HTTPError as e:
             raise LLMError(f"{self.name}: {type(e).__name__}") from e
         except (KeyError, IndexError, TypeError, ValueError, ValidationError) as e:
@@ -109,7 +114,7 @@ class Gemini(_HttpLLM):
     """https://ai.google.dev/gemini-api/docs/generate-content/structured-output"""
 
     provider = "google"  # the company, so that no other Google model may check its texts
-    tries = 2  # then the next model in GEMINI_MODELS is quicker than more waiting
+    tries = 1  # the next model in GEMINI_MODELS is quicker than waiting for this one
 
     def _complete(self, system: str, user: str, schema: dict[str, Any]) -> str:
         data = self._post(
