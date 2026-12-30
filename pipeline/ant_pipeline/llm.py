@@ -81,7 +81,8 @@ class _HttpLLM:
             wait = _seconds(res.headers.get("retry-after")) or 15.0 * attempt
             if not busy or attempt == TRIES or wait > LONGEST_WAIT:
                 break
-            log.info("%s: HTTP %s, waiting %.0f s", self.name, res.status_code, wait)
+            why = f"HTTP {res.status_code}{_reason(res)}"
+            log.info("%s: %s, waiting %.0f s", self.name, why, wait)
             self._sleep(wait)
         res.raise_for_status()
         return res.json()

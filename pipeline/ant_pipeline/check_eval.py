@@ -8,6 +8,7 @@ was caught. Nothing is saved. Run it before changing a prompt or a model.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from itertools import batched
@@ -111,6 +112,7 @@ def draft_of(case: Case) -> Draft:
 
 
 def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     wrong = 0
     drafts = [(c, draft_of(c)) for c in CASES]
     for checker in providers_from_env():
