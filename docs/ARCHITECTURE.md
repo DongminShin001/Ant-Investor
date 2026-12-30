@@ -126,6 +126,11 @@ ESLint fails on words typed directly into a component.
 | Database is down | Not used | The last good pages stay up |
 | Keys missing | Not needed | The build fails, so the old site stays up |
 
+**Private test links.** In Vercel, `DATA_MODE=live`, `SUPABASE_URL` and
+`SUPABASE_PUBLISHABLE_KEY` are set for Preview only, so every pull request's Vercel link shows
+the real saved data, while the public site (Production) stays on sample data. Settings only
+reach builds made after they were saved.
+
 Pages are refreshed from the database at most every 5 minutes. The pipeline checks every
 value against `content_models.py` before saving it, and a test runs the web app's sample
 content through the same models, so sample and real data cannot drift apart.
