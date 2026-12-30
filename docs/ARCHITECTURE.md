@@ -32,7 +32,7 @@ flowchart LR
 
     subgraph AI["3. Summarize, ~20 tickers per batch"]
         GEM[Gemini Flash<br/>one call per batch<br/>headlines in the prompt]
-        GROQ[Groq<br/>fallback]
+        GPT[gpt-oss-120b through<br/>Vercel AI Gateway<br/>fallback]
         VAL[Pydantic validation<br/>+ sanity + grounding rules]
         FAIL[Log + failed run (GitHub emails)<br/>keep last good summary]
     end
@@ -53,8 +53,8 @@ flowchart LR
     CD -- bad or missing --> REUSE
     CD -- good --> SB
     CD -- numbers + headlines --> GEM
-    GEM -- error / rate limit --> GROQ
-    GEM & GROQ --> VAL
+    GEM -- error / rate limit --> GPT
+    GEM & GPT --> VAL
     VAL -- invalid after retries --> FAIL
     VAL -- valid --> SB
     SB --> WEB --> CDN --> USERS
@@ -68,7 +68,7 @@ flowchart LR
 | **Schedule** | `.github/workflows/update-data.yml` runs once after the US close and twice more to redo only what failed. Off until the repo variable `LIVE_JOBS` is `on`. | We show closing prices, so running more often would change nothing. No server to run. |
 | **1. Fetch** | `ant_pipeline/run.py` gets daily prices (Twelve Data), headlines (GDELT) and economic numbers (the agencies that make them) for the stocks in `coverage.py`. Each provider sits behind an interface in `sources/`, so it can be swapped by writing one class. | See [Data sources](#data-sources-and-licences) for what each may be used for. |
 | **2. Check and calculate** | Prices of the wrong day, impossible prices and moves above 35% (usually a split error) are refused. `signals.py` then calculates weather and move type, and one stock's pieces are saved together. | A stock never shows a price from one day beside a reason from another. `change_detection.py` is for running several times a day and is not used yet. |
-| **3. Summarize** | Tickers that need work are split into batches of ~20 (`batching.py`). Each batch goes to **Gemini Flash in one call**, with that ticker's fetched headlines in the prompt, asking for strict JSON. On error or rate limit it falls back to **Groq**. Groq gets one stock per call, because its free plan takes only 8,000 tokens a minute; the job waits when that minute is full. The JSON is checked against `schemas.py` (Pydantic): wrong tickers, missing fields, made-up sentiment values, over-long text, or drivers that don't cite a fetched headline are rejected and retried. A ticker with no relevant news gets "no clear news" rather than a guess. A batch that still fails is logged and alerted; the last good summary stays up. | 20 stocks per call means ~20x fewer AI calls. ~25 batches fit easily in one cron run, so no separate queue is needed. Grounding keeps the AI from inventing reasons. |
+| **3. Summarize** | Tickers that need work are split into batches of ~20 (`batching.py`). Each batch goes to **Gemini Flash in one call**, with that ticker's fetched headlines in the prompt, asking for strict JSON. On error or rate limit it falls back to **gpt-oss-120b** (OpenAI's open model) through Vercel AI Gateway, with five stocks per call; the job waits when a limit per minute is reached. The JSON is checked against `schemas.py` (Pydantic): wrong tickers, missing fields, made-up sentiment values, over-long text, or drivers that don't cite a fetched headline are rejected and retried. A ticker with no relevant news gets "no clear news" rather than a guess. A batch that still fails is logged and alerted; the last good summary stays up. | 20 stocks per call means ~20x fewer AI calls. ~25 batches fit easily in one cron run, so no separate queue is needed. Grounding keeps the AI from inventing reasons. |
 | **4. Store** | Valid summaries go to **Supabase Postgres**, which holds both the full history (charts, "why it moved" timeline) and the latest rows the site shows. | One source of truth, one set of keys. |
 | **5. Serve** | The Next.js site on Vercel reads from Supabase and renders cached pages that refresh every few minutes. Vercel's CDN serves those pages to every visitor, and each card shows "updated X min ago". The mobile app (Phase 5) reads the same tables. | A visitor costs one CDN hit, not a database query or AI call: Supabase is read once per page refresh. |
 
@@ -140,7 +140,7 @@ AI text is published only by `ant_pipeline/explain.py`:
 flowchart LR
     F[Facts we fetched<br/>numbers + headlines] --> W[Writer AI<br/>Gemini]
     W --> R{Our rules<br/>numbers match? headline exists?<br/>no advice?}
-    R -- ok --> C{Checker AI, other company<br/>Groq<br/>which fact supports each claim?}
+    R -- ok --> C{Checker AI, other company<br/>gpt-oss-120b<br/>which fact supports each claim?}
     C -- all supported --> P[(Publish en + ko together)]
     R -- problem --> W
     C -- unsupported claim --> W
@@ -324,7 +324,7 @@ Rough monthly picture. **Prices change; check each provider's pricing page befor
 | Item | Prototype (Phases 1-3) | After launch (Phase 4+) | Grows with visitors? |
 |---|---|---|---|
 | GitHub Actions cron | Free | Free | No |
-| Gemini Flash / Groq | Free tier | Free tier or a few dollars | **No** (runs on a schedule) |
+| Gemini Flash / Vercel AI Gateway | Free tier | Free tier or a few dollars | **No** (runs on a schedule) |
 | Official agencies, GDELT | Free | Free | No |
 | Twelve Data (prices) | Free for private testing | $0 while we launch without prices; then **from $149/month** (Venture; $124 paid yearly) | No |
 | Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (pages are cached, so it is read once per refresh, not per visitor) |

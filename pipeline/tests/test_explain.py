@@ -81,7 +81,7 @@ def run(*providers: LLM, store: MemoryStore | None = None) -> tuple[MemoryStore,
 
 
 def test_true_text_is_published_in_both_languages_with_its_source() -> None:
-    store, result = run(FakeLLM("gemini/a"), FakeLLM("groq/b"))
+    store, result = run(FakeLLM("google/a"), FakeLLM("openai/b"))
     assert result.held == {}
     for lang in ("en", "ko"):
         (why,) = store.rows["stockWhy", "TSLA", lang]
@@ -91,10 +91,10 @@ def test_true_text_is_published_in_both_languages_with_its_source() -> None:
 
 
 def test_made_up_reason_is_never_published_and_the_old_text_stays() -> None:
-    store, _ = run(FakeLLM("gemini/a"), FakeLLM("groq/b"))
+    store, _ = run(FakeLLM("google/a"), FakeLLM("openai/b"))
     before = dict(store.rows)
-    writer = FakeLLM("gemini/a", write=lambda _: LIE_EN)
-    _, result = run(writer, FakeLLM("groq/b"), store=store)
+    writer = FakeLLM("google/a", write=lambda _: LIE_EN)
+    _, result = run(writer, FakeLLM("openai/b"), store=store)
     assert store.rows == before
     assert set(result.held) == {"stockWhy:TSLA", "marketSentence:"}
     assert writer.asked.count(DraftBatch) == MAX_ATTEMPTS
@@ -102,43 +102,43 @@ def test_made_up_reason_is_never_published_and_the_old_text_stays() -> None:
 
 
 def test_rejected_text_is_rewritten_with_the_reason() -> None:
-    writer = FakeLLM("gemini/a", write=lambda i: TRUE_EN if i["PROBLEMS"] else LIE_EN)
-    store, result = run(writer, FakeLLM("groq/b"))
+    writer = FakeLLM("google/a", write=lambda i: TRUE_EN if i["PROBLEMS"] else LIE_EN)
+    store, result = run(writer, FakeLLM("openai/b"))
     assert result.held == {}
     assert store.rows["marketSentence", "", "en"]["text"] == TRUE_EN
 
 
 def test_one_bad_piece_does_not_hold_back_the_others() -> None:
     writer = FakeLLM(
-        "gemini/a", write=lambda i: LIE_EN if i["id"].startswith("stockWhy") else TRUE_EN
+        "google/a", write=lambda i: LIE_EN if i["id"].startswith("stockWhy") else TRUE_EN
     )
-    store, result = run(writer, FakeLLM("groq/b"))
+    store, result = run(writer, FakeLLM("openai/b"))
     assert set(result.held) == {"stockWhy:TSLA"}
     assert ("marketSentence", "", "en") in store.rows
 
 
 def test_evidence_that_does_not_exist_is_not_accepted() -> None:
-    store, result = run(FakeLLM("gemini/a"), FakeLLM("groq/b", evidence=lambda _: ["h9"]))
+    store, result = run(FakeLLM("google/a"), FakeLLM("openai/b", evidence=lambda _: ["h9"]))
     assert store.rows == {}
     assert len(result.held) == 2
 
 
 def test_nothing_is_published_when_the_checker_is_down() -> None:
-    store, result = run(FakeLLM("gemini/a"), FakeLLM("groq/b", fail=(CheckAnswer,)))
+    store, result = run(FakeLLM("google/a"), FakeLLM("openai/b", fail=(CheckAnswer,)))
     assert store.rows == {}
     assert "could not be checked" in result.held["marketSentence:"][0]
 
 
 def test_when_the_writer_is_down_the_other_writes_and_they_swap() -> None:
-    gemini, groq = FakeLLM("gemini/a", fail=(DraftBatch,)), FakeLLM("groq/b")
-    store, result = run(gemini, groq)
+    google, openai = FakeLLM("google/a", fail=(DraftBatch,)), FakeLLM("openai/b")
+    store, result = run(google, openai)
     assert result.held == {}
-    assert {(c["writer"], c["checker"]) for c in store.checks} == {("groq/b", "gemini/a")}
+    assert {(c["writer"], c["checker"]) for c in store.checks} == {("openai/b", "google/a")}
 
 
 def test_two_different_companies_are_required() -> None:
     with pytest.raises(ValueError, match="different companies"):
-        run(FakeLLM("gemini/a"), FakeLLM("gemini/b"))
+        run(FakeLLM("google/a"), FakeLLM("google/b"))
 
 
 def test_new_day_is_added_to_the_days_before() -> None:
@@ -151,7 +151,7 @@ def test_new_day_is_added_to_the_days_before() -> None:
         "basis": "none",
     }
     store = MemoryStore(rows={("stockWhy", "TSLA", lang): [old] for lang in ("en", "ko")})
-    run(FakeLLM("gemini/a"), FakeLLM("groq/b"), store=store)
+    run(FakeLLM("google/a"), FakeLLM("openai/b"), store=store)
     assert [d["time"] for d in store.rows["stockWhy", "TSLA", "en"]] == ["2026-12-22", "2026-12-21"]
 
 
@@ -164,8 +164,8 @@ def test_neither_language_is_saved_when_one_fails() -> None:
     store = MemoryStore()
     # The fake's Korean always says 6.2%, which these facts do not contain. The English is fine.
     facts = FACTS.model_copy(update={"numbers": {}})
-    writer = FakeLLM("gemini/a", lambda _: "Tesla rose after deliveries beat estimates.")
-    result = explain(store, [writer, FakeLLM("groq/b")], [stock_why("TSLA", DAY, facts)])
+    writer = FakeLLM("google/a", lambda _: "Tesla rose after deliveries beat estimates.")
+    result = explain(store, [writer, FakeLLM("openai/b")], [stock_why("TSLA", DAY, facts)])
     assert result.published == [] and store.rows == {}
     assert all(p.startswith("ko.") for p in result.held["stockWhy:TSLA"])
 
@@ -176,7 +176,7 @@ def test_words_need_every_language() -> None:
 
 
 def test_an_ai_with_a_small_limit_gets_one_item_per_call() -> None:
-    writer, checker = FakeLLM("gemini/a"), FakeLLM("groq/b", batch_size=1)
+    writer, checker = FakeLLM("google/a"), FakeLLM("openai/b", batch_size=1)
     _, result = run(writer, checker)
     assert len(result.published) == 2
     assert writer.asked == [DraftBatch]

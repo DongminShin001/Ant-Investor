@@ -6,7 +6,7 @@ import httpx
 import pytest
 from pydantic import BaseModel, ConfigDict
 
-from ant_pipeline.llm import Gemini, Groq, LLMError
+from ant_pipeline.llm import Gateway, Gemini, LLMError, providers_from_env
 from ant_pipeline.store import Row, SupabaseStore
 
 
@@ -24,7 +24,7 @@ def client(response: httpx.Response, seen: list[httpx.Request]) -> httpx.Client:
 
 
 GEMINI_OK = {"candidates": [{"content": {"parts": [{"text": '{"ok": true}'}]}}]}
-GROQ_OK = {"choices": [{"message": {"content": '{"ok": true}'}}]}
+GATEWAY_OK = {"choices": [{"message": {"content": '{"ok": true}'}}]}
 
 
 def test_gemini() -> None:
@@ -37,11 +37,29 @@ def test_gemini() -> None:
     assert schema["additionalProperties"] is False
 
 
-def test_groq() -> None:
+def test_gateway() -> None:
     seen: list[httpx.Request] = []
-    llm = Groq("k", "m", client(httpx.Response(200, json=GROQ_OK), seen))
+    llm = Gateway("k", "openai/m", client(httpx.Response(200, json=GATEWAY_OK), seen))
     assert llm.ask("sys", "user", Answer).ok
     assert json.loads(seen[0].content)["response_format"]["json_schema"]["strict"] is True
+    assert seen[0].headers["authorization"] == "Bearer k"
+
+
+def test_a_refusal_says_why() -> None:
+    refused = httpx.Response(403, json={"error": {"type": "customer_verification_required"}})
+    with pytest.raises(LLMError, match=r"HTTP 403 \(customer_verification_required\)"):
+        Gateway("k", "openai/m", client(refused, [])).ask("sys", "user", Answer)
+
+
+def test_the_writer_and_the_checker_are_from_different_companies(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "a")
+    monkeypatch.setenv("AI_GATEWAY_API_KEY", "b")
+    assert len({p.name.partition("/")[0] for p in providers_from_env()}) == 2
+    # A Google model through the gateway is still Google, and explain() refuses that pair.
+    monkeypatch.setenv("AI_GATEWAY_MODEL", "google/gemini-3.8-flash")
+    assert len({p.name.partition("/")[0] for p in providers_from_env()}) == 1
 
 
 @pytest.mark.parametrize(
@@ -58,10 +76,13 @@ def test_bad_answers_become_llm_errors(response: httpx.Response) -> None:
 
 
 def test_a_limit_per_minute_is_waited_out() -> None:
-    answers = [httpx.Response(429, headers={"retry-after": "7"}), httpx.Response(200, json=GROQ_OK)]
+    answers = [
+        httpx.Response(429, headers={"retry-after": "7"}),
+        httpx.Response(200, json=GATEWAY_OK),
+    ]
     http = httpx.Client(transport=httpx.MockTransport(lambda _: answers.pop(0)))
     waits: list[float] = []
-    assert Groq("k", "m", http, sleep=waits.append).ask("sys", "user", Answer).ok
+    assert Gateway("k", "openai/m", http, sleep=waits.append).ask("sys", "user", Answer).ok
     assert waits == [7]
 
 
@@ -69,7 +90,9 @@ def test_a_used_up_day_is_not_waited_for() -> None:
     seen: list[httpx.Request] = []
     http = client(httpx.Response(429, headers={"retry-after": "3600"}), seen)
     with pytest.raises(LLMError):
-        Groq("k", "m", http, sleep=lambda _: pytest.fail("waited")).ask("sys", "user", Answer)
+        Gateway("k", "openai/m", http, sleep=lambda _: pytest.fail("waited")).ask(
+            "sys", "user", Answer
+        )
     assert len(seen) == 1
 
 

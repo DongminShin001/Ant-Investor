@@ -84,7 +84,7 @@ Web structure:
 
 Cross-boundary contract: `StockSummary` in `pipeline/ant_pipeline/schemas.py` mirrors `apps/web/src/lib/types.ts` — **keep them in sync** when changing either (web uses camelCase and adds price/name/updatedAt fields). Pydantic models are strict (`extra="forbid"`); AI output that fails validation must be retried, then logged and alerted, never saved.
 
-AI text is published only through `ant_pipeline/explain.py`: write, rule check, second-AI check (`fact_check.py`, always a different company than the writer), then save both languages. Never save AI text another way. `python -m ant_pipeline.check_eval` tries the check on known true and made-up texts (needs both AI keys) and `python -m ant_pipeline.past_moves` tries the writer on real past moves; run both before changing a prompt or model. No text may give advice or predictions (`advice_in`, both languages).
+AI text is published only through `ant_pipeline/explain.py`: write, rule check, second-AI check (`fact_check.py`, always a different company than the writer), then save both languages. Never save AI text another way. `python -m ant_pipeline.check_eval` tries the check on known true and made-up texts (needs both AI keys) and `python -m ant_pipeline.past_moves` tries the writer on real past moves; run both before changing a prompt or model (the "Test the AI" workflow does). No text may give advice or predictions (`advice_in`, both languages).
 
 The morning email (`ant_pipeline/morning_email.py`) only repeats published content; its texts are in `apps/web/src/i18n/email/{en,ko}.json`. Preview: `python -m ant_pipeline.morning_email --preview out/ --content tests/fixtures/sample_content.json`.
 

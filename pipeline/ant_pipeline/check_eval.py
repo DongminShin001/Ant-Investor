@@ -1,6 +1,6 @@
 """Try the fact check on texts we know are true or made up.
 
-    GEMINI_API_KEY=... GROQ_API_KEY=... python -m ant_pipeline.check_eval
+    GEMINI_API_KEY=... AI_GATEWAY_API_KEY=... python -m ant_pipeline.check_eval
 
 Runs each case through our rules and then through each AI as the checker, and prints what
 was caught. Nothing is saved. Run it before changing a prompt or a model.

@@ -138,7 +138,7 @@ def got(store: MemoryStore, key: str, item: str = "", locale: Locale = "all") ->
 
 
 def writers() -> list[LLM]:
-    return [FakeLLM("gemini/a"), FakeLLM("groq/b")]
+    return [FakeLLM("google/a"), FakeLLM("openai/b")]
 
 
 def test_a_good_night_without_ai_keys() -> None:

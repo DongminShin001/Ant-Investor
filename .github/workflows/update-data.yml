@@ -57,4 +57,4 @@ jobs:
           TWELVE_DATA_CALLS_PER_MINUTE: ${{ vars.TWELVE_DATA_CALLS_PER_MINUTE }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
