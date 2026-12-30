@@ -2,6 +2,7 @@
 import type { Locale } from "@/i18n/config";
 import { stockName } from "@/lib/universe";
 import { getContent, getPiece } from "./index";
+import type { DayHeadlines } from "./types";
 
 const byImportance = (c: { text: unknown; headline: unknown }) => (c.text ? 0 : c.headline ? 1 : 2);
 
@@ -28,6 +29,10 @@ export async function getNewsCards(locale: Locale) {
 
 export type NewsCard = Awaited<ReturnType<typeof getNewsCards>>[number];
 
+/** Is there enough on a stock's page for a search engine? An almost empty page helps nobody. */
+export const hasContent = (s: { texts?: unknown[]; headlines?: DayHeadlines | null; health?: unknown; filings?: unknown[] | null }) =>
+  Boolean(s.texts?.length || s.headlines?.items.length || s.health || s.filings?.length);
+
 /** Everything the stock page shows without prices, or undefined for a ticker we don't cover. */
 export async function getStockNews(tickerInUrl: string, locale: Locale) {
   const ticker = tickerInUrl.toUpperCase();
@@ -49,6 +54,7 @@ export async function getStockNews(tickerInUrl: string, locale: Locale) {
     name: stockName(stock, locale),
     sector: stock.sector,
     noHealth: stock.noHealth ?? null,
+    texts,
     today,
     earlier: today ? texts.slice(1) : texts,
     headlines: day ?? null,

@@ -12,7 +12,7 @@ import { HomeTitle } from "../home/HomeTitle";
 import { MoreList } from "../MoreList";
 import { WhyCard } from "../play/WhyCard";
 import { CalendarPanel, MacroPanel, MoodPanel, TodaysWord } from "../SidePanels";
-import { Card, SectionTitle, Swap } from "../ui";
+import { Card, MoreLink, SectionTitle, Swap } from "../ui";
 import { UpdatedAgo } from "../UpdatedAgo";
 import { HeadlineList } from "./HeadlineList";
 
@@ -20,7 +20,7 @@ const MARKET_HEADLINES = 4;
 const PHONE_ROWS = 4;
 
 /** What the news said about the US economy, and the headlines it came from. */
-async function EconomyNews({ dict, intl }: { dict: Dictionary; intl: string }) {
+export async function EconomyNews({ dict, intl, max, more }: { dict: Dictionary; intl: string; max?: number; more?: React.ReactNode }) {
   const t = dict.news;
   const [headlines, news] = await Promise.all([getPiece("marketHeadlines"), getContent("marketNews")]);
   if (!headlines)
@@ -33,19 +33,20 @@ async function EconomyNews({ dict, intl }: { dict: Dictionary; intl: string }) {
   const date = fmtDay(day, intl);
   return (
     <Card className="space-y-3 p-5 sm:space-y-4 sm:p-10">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
         <h2 className="text-sm font-bold text-accent">
           {t.marketTitle} · {date}
         </h2>
         <UpdatedAgo iso={headlines.updatedAt} intl={intl} prefix={t.checked} staleLabel={IS_SAMPLE ? undefined : dict.common.stale} />
       </div>
       {news?.date === day && <p className="text-lg font-bold leading-snug sm:text-2xl sm:leading-relaxed">{news.text}</p>}
-      {items.length === 0 ? <p className="text-muted">{fmt(t.marketNone, { date })}</p> : <HeadlineList items={items.slice(0, MARKET_HEADLINES)} intl={intl} dict={dict} />}
+      {items.length === 0 ? <p className="text-muted">{fmt(t.marketNone, { date })}</p> : <HeadlineList items={items.slice(0, max)} intl={intl} dict={dict} />}
+      {more}
     </Card>
   );
 }
 
-function StockRow({ card: c, locale, intl, dict }: { card: NewsCard; locale: string; intl: string; dict: Dictionary }) {
+export function StockRow({ card: c, locale, intl, dict }: { card: NewsCard; locale: string; intl: string; dict: Dictionary }) {
   return (
       <Link href={`/${locale}/stock/${c.ticker}`} className="group flex items-center gap-4 py-4">
         <span className="min-w-0 flex-1 space-y-1.5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] md:gap-4 md:space-y-0">
@@ -96,7 +97,7 @@ export async function NewsHome() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12">
       <HomeTitle dict={dict} />
-      <EconomyNews dict={dict} intl={intl} />
+      <EconomyNews dict={dict} intl={intl} max={MARKET_HEADLINES} more={<MoreLink href={`/${locale}/stock-market-today`}>{dict.market.more}</MoreLink>} />
 
       <div className="flex flex-wrap items-start gap-6 sm:gap-8">
         <div className="min-w-0 flex-[999_1_600px] space-y-6 sm:space-y-8">

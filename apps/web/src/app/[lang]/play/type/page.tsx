@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { TypeQuiz } from "@/components/play/TypeQuiz";
 import { Page } from "@/components/ui";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.play.type.title, description: dict.play.type.card };
+  return pageMeta({ path: "/play/type", title: dict.play.type.title, description: dict.play.type.card });
 }
 
 export default async function TypeQuizPage() {

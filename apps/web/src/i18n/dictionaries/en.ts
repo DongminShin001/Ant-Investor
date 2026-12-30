@@ -1,5 +1,6 @@
 // English is the source dictionary: every other language must have the same keys
 // (TypeScript enforces it through the Dictionary type).
+import brand from "../brand.json";
 import { me } from "./me.en";
 import { terms } from "./terms.en";
 
@@ -7,7 +8,7 @@ export const en = {
   me,
   terms,
   meta: {
-    title: "Ant Investor",
+    title: brand.en,
     description: "Stop staring at charts. See the big picture. Stock moves explained simply for everyday investors.",
   },
   brand: {
@@ -241,7 +242,7 @@ export const en = {
   },
   learn: {
     title: "Ant school",
-    intro: "Short, plain explanations of the words you'll see on Ant Investor.",
+    intro: `Short, plain explanations of the words you'll see on ${brand.en}.`,
     tip: "Ant tip",
     searchPlaceholder: "Find a word",
     noMatch: "No word found.",
@@ -741,6 +742,12 @@ export const en = {
     },
   },
   seo: {
+    homePrices: "Why stocks went up or down today, in plain words",
+    homeNews: "US stock and economy news today, in plain words",
+    stock: "What happened at {name}: the latest news, official filings and company health in plain words. Updated after every market day.",
+    calendar: "{name}: next date and what it means for stocks",
+    learn: "Stock market words explained in plain English",
+    numbers: "Inflation, interest rates, jobs and other US economy numbers in plain words, with the date of each next report.",
     up: "Why is {name} ({ticker}) stock up today?",
     down: "Why is {name} ({ticker}) stock down today?",
     flat: "What moved {name} ({ticker}) stock today?",
@@ -748,13 +755,36 @@ export const en = {
     downOn: "Why did {name} stock fall on {date}?",
     flatOn: "What happened to {name} stock on {date}?",
   },
+  // /stock-market-today: the page for "why is the stock market down today" searches.
+  market: {
+    link: "Stock market today",
+    more: "More on the market today",
+    up: "Why is the stock market up today?",
+    down: "Why is the stock market down today?",
+    flat: "Why is the stock market flat today?",
+    noPrices: "Stock market today: what's in the news, in plain words",
+    description: "What happened in the US stock market and economy, in plain words, with links to the news behind it. Updated after every market day.",
+    descriptionPrices: "Why US stocks went up or down on {date}, in plain words, with links to the news behind it.",
+    latest: "This page is about {date}, the latest market day we have checked.",
+    honest: "We can't show how far the market moved yet, because we don't have stock prices. So we tell you what happened, and don't guess what it did to prices.",
+    whyTitle: "Why does the stock market go up or down?",
+    whySub: "Five things explain many of the big days.",
+    reasons: {
+      fed: { title: "Interest rates", body: "When the Federal Reserve raises rates, loans cost more and savings pay more, so stocks can look less attractive. When it cuts rates, it often works the other way around." },
+      cpi: { title: "Inflation", body: "If prices in shops rise faster than people expected, investors worry that interest rates will stay high." },
+      jobs: { title: "Jobs", body: "More jobs mean more people with money to spend. But a very strong job market can also keep interest rates high, so good news sometimes comes on a down day." },
+      companies: { title: "Results from giant companies", body: "A few huge companies make up a big part of the S&P 500. When one of them surprises people, the whole index can move with it." },
+      shock: { title: "Surprises", body: "A war, a new tariff or trouble at a bank can move prices fast, because nobody had planned for it." },
+    },
+    unknown: "And sometimes nobody knows. Many small moves have no clear reason, and when we can't find one, we say so.",
+  },
   footer: {
-    disclaimer: "Ant Investor is for education and entertainment only. It is not financial advice. AI summaries can be wrong or out of date. Prices are delayed, not real time. Do your own research before you buy or sell anything.",
+    disclaimer: `${brand.en} is for education and entertainment only. It is not financial advice. AI summaries can be wrong or out of date. Prices are delayed, not real time. Do your own research before you buy or sell anything.`,
     charts: "Charts by TradingView Lightweight Charts™",
     prices: "Data provided by Twelve Data",
     news: "News found with the GDELT Project",
     // The agencies ask for exactly these words, so they are English in every language.
-    official: "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov. The Effective Federal Funds Rate data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Effective Federal Funds Rate data by Ant Investor, does not sanction or endorse any particular republication, and has no liability for your use.",
+    official: `BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov. The Effective Federal Funds Rate data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Effective Federal Funds Rate data by ${brand.en}, does not sanction or endorse any particular republication, and has no liability for your use.`,
   },
   status: {
     title: "Data status",
@@ -813,7 +843,7 @@ export const en = {
     pending: "The plain-words version isn't ready yet. These are the headlines.",
     earlier: "Earlier news",
     stockTitle: "What's new at {name}?",
-    seoTitle: "{name} ({ticker}) news in plain words",
+    seoTitle: "{name} ({ticker}) stock news today, in plain words",
     howMade: "Written by AI from headlines and filings, then checked by a second AI. It can still be wrong, so read the source too.",
     notAdvice: "Tells you what happened. Not a buy or sell recommendation.",
     basis: { official: "From the company", news: "From the news", none: "No source" },
@@ -837,7 +867,7 @@ export const en = {
       ctaButton: "Pick my stocks",
     },
     start: { benefits: ["News about your stocks on one screen", "Company filings in plain words", "An investing journal of why you bought"], reasonIntro: "One or two lines is enough. You'll see it next to that company's news." },
-    disclaimer: "Ant Investor is for education and entertainment only. It is not financial advice. AI summaries can be wrong or out of date. Do your own research before you buy or sell anything.",
+    disclaimer: `${brand.en} is for education and entertainment only. It is not financial advice. AI summaries can be wrong or out of date. Do your own research before you buy or sell anything.`,
     status: {
       why: { name: "News in plain words", what: "AI summaries of the news, published only after a fact check" },
       schedule: "Updates run on weekdays after the US market closes. If something fails, it is tried again that night and the next morning.",

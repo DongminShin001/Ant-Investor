@@ -1,5 +1,4 @@
 {
-  "brand": "개미 인베스터",
   "subject": "{name} {pct}, 왜 움직였을까요?",
   "subjectMine": "내 종목 {name} {pct}, 왜 움직였을까요?",
   "subjectPlain": "{name}, 무슨 일이 있었을까요?",
@@ -18,6 +17,6 @@
   "inviteLink": "연속 기록에 친구 초대하기",
   "disclaimer": "교육용이며 투자 조언이 아니에요. AI가 쓴 설명은 틀릴 수 있어요.",
   "prices": "가격은 {date} 장 마감 기준이에요.",
-  "why": "Ant Investor에서 아침 메일을 켜서 보내드려요.",
+  "why": "{brand}에서 아침 메일을 켜서 보내드려요.",
   "unsubscribe": "그만 받기"
 }

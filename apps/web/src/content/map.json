@@ -1,6 +1,6 @@
 {
   "tickers": {
-    "where": ["/", "/my", "/search", "/start", "/stock/[ticker]", "/diary"],
+    "where": ["/", "/stock-market-today", "/my", "/search", "/start", "/stock/[ticker]", "/diary"],
     "madeBy": "data",
     "source": "pipeline/ant_pipeline/coverage.py",
     "updates": "when we add a stock",
@@ -72,7 +72,7 @@
     "needsPrices": false
   },
   "stockHeadlines": {
-    "where": ["/", "/my", "/stock/[ticker]"],
+    "where": ["/", "/stock-market-today", "/my", "/stock/[ticker]"],
     "madeBy": "data",
     "source": "GDELT: titles and links from known news sites",
     "updates": "once a day after the US close, with two retries",
@@ -80,7 +80,7 @@
     "needsPrices": false
   },
   "stockNews": {
-    "where": ["/", "/my", "/stock/[ticker]", "/diary"],
+    "where": ["/", "/stock-market-today", "/my", "/stock/[ticker]", "/diary"],
     "madeBy": "ai",
     "source": "stockHeadlines + stockFilings, only without a price licence",
     "updates": "once a day after the US close, with two retries, for stocks in the news",
@@ -104,7 +104,7 @@
     "needsPrices": false
   },
   "indices": {
-    "where": ["/", "/my", "/numbers"],
+    "where": ["/", "/stock-market-today", "/my", "/numbers"],
     "madeBy": "data",
     "source": "Twelve Data: funds that follow each index (SPY, QQQ, DIA, IWM)",
     "updates": "once a day after the US close, with two retries",
@@ -128,7 +128,7 @@
     "needsPrices": true
   },
   "marketSentence": {
-    "where": ["/", "/diary"],
+    "where": ["/", "/stock-market-today", "/diary"],
     "madeBy": "ai",
     "source": "GDELT market headlines + the funds' moves",
     "updates": "once a day after the US close, with two retries",
@@ -136,7 +136,7 @@
     "needsPrices": true
   },
   "marketHeadlines": {
-    "where": ["/"],
+    "where": ["/", "/stock-market-today"],
     "madeBy": "data",
     "source": "GDELT: titles and links from known news sites",
     "updates": "once a day after the US close, with two retries",
@@ -144,7 +144,7 @@
     "needsPrices": false
   },
   "marketNews": {
-    "where": ["/", "/diary"],
+    "where": ["/", "/stock-market-today", "/diary"],
     "madeBy": "ai",
     "source": "marketHeadlines, only without a price licence",
     "updates": "once a day after the US close, with two retries",
@@ -168,7 +168,7 @@
     "needsPrices": false
   },
   "numbers": {
-    "where": ["/", "/numbers"],
+    "where": ["/", "/stock-market-today", "/numbers"],
     "madeBy": "data",
     "source": "Bureau of Labor Statistics, New York Fed, US Treasury, Federal Reserve",
     "updates": "with every run",
@@ -176,7 +176,7 @@
     "needsPrices": false
   },
   "numberNotes": {
-    "where": ["/", "/numbers"],
+    "where": ["/", "/stock-market-today", "/numbers"],
     "madeBy": "rules",
     "source": "Latest value in numbers against the one before and its target",
     "updates": "with every run",
@@ -184,7 +184,7 @@
     "needsPrices": false
   },
   "calendar": {
-    "where": ["/", "/calendar/[event]"],
+    "where": ["/", "/stock-market-today", "/calendar/[event]"],
     "madeBy": "data",
     "source": "Release dates from each agency's own schedule (pipeline/ant_pipeline/release_calendar.py) + numbers",
     "updates": "with every run",

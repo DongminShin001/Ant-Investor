@@ -1,4 +1,5 @@
 // Diary, streak, recap, account and morning email. Added to the main dictionary as `me`.
+import brand from "../brand.json";
 export const me = {
   links: {
     diary: { title: "Diary", body: "Write why, before you forget" },
@@ -107,7 +108,7 @@ export const me = {
   },
   invite: {
     title: "A friend wants to keep a streak with you",
-    body: "Ant Investor explains in plain words why a stock moved today. Show up on the same days and your shared streak grows.",
+    body: `${brand.en} explains in plain words why a stock moved today. Show up on the same days and your shared streak grows.`,
     seesTitle: "Your friend will see",
     sees: "Your name and which days you came.",
     neverTitle: "Your friend will never see",

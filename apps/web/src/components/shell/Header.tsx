@@ -72,6 +72,10 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       <div className="mx-auto max-w-6xl space-y-2">
         <p className="max-w-3xl leading-relaxed">{SHOW_PRICES ? dict.footer.disclaimer : dict.news.disclaimer}</p>
         <p>
+          <Link href={`/${locale}/stock-market-today`} className="underline hover:text-muted">
+            {dict.market.link}
+          </Link>
+          {" · "}
           <Link href={`/${locale}/accuracy`} className="underline hover:text-muted">
             {dict.trust.howOften}
           </Link>

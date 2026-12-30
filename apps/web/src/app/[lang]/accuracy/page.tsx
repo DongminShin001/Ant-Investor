@@ -6,12 +6,12 @@ import { IS_SAMPLE } from "@/content/mode";
 import type { AccuracyWeek } from "@/content/types";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import { fmtDay } from "@/lib/format";
-import { pageAlternates } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { locale, dict } = await getI18n();
-  return { title: dict.accuracy.title, description: dict.accuracy.intro, alternates: pageAlternates("/accuracy", locale) };
+  const { dict } = await getI18n();
+  return pageMeta({ path: "/accuracy", title: dict.accuracy.title, description: dict.accuracy.intro });
 }
 
 const PARTS = ["right", "partly", "wrong", "unclear"] as const;

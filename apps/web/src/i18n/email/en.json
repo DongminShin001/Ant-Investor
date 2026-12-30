@@ -1,5 +1,4 @@
 {
-  "brand": "Ant Investor",
   "subject": "Why {name} moved {pct}",
   "subjectMine": "Your {name} moved {pct}. Here's why",
   "subjectPlain": "What happened with {name}",
@@ -18,6 +17,6 @@
   "inviteLink": "Invite a friend to your streak",
   "disclaimer": "For education only, not investment advice. AI-written explanations can be wrong.",
   "prices": "Prices are from the market close on {date}.",
-  "why": "You get this because you turned on the morning email at Ant Investor.",
+  "why": "You get this because you turned on the morning email at {brand}.",
   "unsubscribe": "Unsubscribe"
 }

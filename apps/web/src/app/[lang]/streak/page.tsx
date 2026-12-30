@@ -4,10 +4,11 @@ import { Page, PageTitle } from "@/components/ui";
 import { getContent } from "@/content";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.me.streak.title };
+  return pageMeta({ path: "/streak", title: dict.me.streak.title, description: dict.me.streak.intro, index: false });
 }
 
 export default async function StreakPage() {

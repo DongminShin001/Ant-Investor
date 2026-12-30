@@ -41,3 +41,6 @@ export const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 /** Every word in the videos and pictures, both languages side by side. */
 export const TEXT = JSON.parse(readFileSync(here("text.json"), "utf8"));
+
+/** The app's name, kept in one place for the whole project. */
+export const BRAND = JSON.parse(readFileSync(here("../apps/web/src/i18n/brand.json"), "utf8"));

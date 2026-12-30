@@ -1,10 +1,11 @@
 // Terms of Service, added to the main dictionary as `terms`. A draft until the owner fills in the
 // blanks (see src/lib/terms.ts). Must match what the site really does, like the privacy page.
 // {owner}, {state} and {email} are filled in on the page.
+import brand from "../brand.json";
 export const terms = {
   title: "Terms of Service",
   link: "Terms",
-  intro: "The rules for using Ant Investor, in plain words. By using the site, you agree to them.",
+  intro: `The rules for using ${brand.en}, in plain words. By using the site, you agree to them.`,
   effective: "In effect since {date}",
   draftTitle: "Draft, not in effect yet",
   draftBody: "These terms are still being reviewed. Parts in [brackets] will be filled in first.",
@@ -12,12 +13,12 @@ export const terms = {
   sections: [
     {
       h: "1. Who we are",
-      p: ["Ant Investor (\"we\", \"us\") is run by {owner}. These terms are an agreement between you and us. If you don't agree, please don't use the site."],
+      p: [`${brand.en} ("we", "us") is run by {owner}. These terms are an agreement between you and us. If you don't agree, please don't use the site.`],
     },
     {
       h: "2. Facts and education, not financial advice",
       p: [
-        "Ant Investor explains company news, filings and economic numbers in plain words. Everyone who opens a page gets the same information. It is not written for you personally: we don't know your finances, your goals or how much risk you can take.",
+        `${brand.en} explains company news, filings and economic numbers in plain words. Everyone who opens a page gets the same information. It is not written for you personally: we don't know your finances, your goals or how much risk you can take.`,
         "We are not a registered investment adviser, broker-dealer, financial planner or tax adviser. Nothing here is investment, legal or tax advice, or a recommendation or offer to buy, sell or hold anything.",
         "Showing a stock, or letting you add it to a list, does not mean we recommend it. Quizzes, ant types and streaks are for fun and are not a test of what investments suit you.",
         "Your investment decisions are yours alone. Investing can lose money, including everything you put in, and the past does not tell you the future. Check important facts at the original source, and talk to a licensed professional if you need advice.",
