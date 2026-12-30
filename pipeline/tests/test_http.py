@@ -6,7 +6,7 @@ import httpx
 import pytest
 from pydantic import BaseModel, ConfigDict
 
-from ant_pipeline.llm import Gateway, Gemini, LLMError, providers_from_env
+from ant_pipeline.llm import FirstThatAnswers, Gateway, Gemini, LLMError, providers_from_env
 from ant_pipeline.store import Row, SupabaseStore
 
 
@@ -84,6 +84,33 @@ def test_a_limit_per_minute_is_waited_out() -> None:
     waits: list[float] = []
     assert Gateway("k", "openai/m", http, sleep=waits.append).ask("sys", "user", Answer).ok
     assert waits == [7]
+
+
+def test_an_overloaded_model_hands_over_to_the_next() -> None:
+    asked: list[str] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path.rpartition("/")[2].partition(":")[0])
+        if asked[-1] == "busy":
+            return httpx.Response(503)
+        if asked[-1] == "slow":
+            raise httpx.ReadTimeout("too slow")
+        return httpx.Response(200, json=GEMINI_OK)
+
+    http = httpx.Client(transport=httpx.MockTransport(handle))
+    names = ("busy", "slow", "good")
+    llm = FirstThatAnswers([Gemini("k", m, http, sleep=lambda _: None) for m in names])
+    assert llm.ask("sys", "user", Answer).ok
+    assert llm.name == "google/good"
+    assert llm.ask("sys", "user", Answer).ok
+    assert asked == ["busy", "busy", "slow", "good", "good"]  # the good one stays in use
+
+
+def test_when_no_model_answers_every_reason_is_given() -> None:
+    http = client(httpx.Response(503), [])
+    llm = FirstThatAnswers([Gemini("k", m, http, sleep=lambda _: None) for m in "ab"])
+    with pytest.raises(LLMError, match="google/a: HTTP 503; google/b: HTTP 503"):
+        llm.ask("sys", "user", Answer)
 
 
 def test_a_used_up_day_is_not_waited_for() -> None:

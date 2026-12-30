@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 import os
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any, ClassVar, Protocol
 
 import httpx
@@ -42,6 +42,7 @@ class LLM(Protocol):
 class _HttpLLM:
     provider: str
     batch_size: ClassVar[int] = DEFAULT_BATCH_SIZE
+    tries: ClassVar[int] = TRIES
 
     def __init__(
         self,
@@ -75,11 +76,11 @@ class _HttpLLM:
         raise NotImplementedError
 
     def _post(self, url: str, headers: dict[str, str], body: dict[str, Any]) -> Any:
-        for attempt in range(1, TRIES + 1):
+        for attempt in range(1, self.tries + 1):
             res = self._client.post(url, headers=headers, json=body)
             busy = res.status_code == 429 or res.status_code >= 500
             wait = _seconds(res.headers.get("retry-after")) or 15.0 * attempt
-            if not busy or attempt == TRIES or wait > LONGEST_WAIT:
+            if not busy or attempt == self.tries or wait > LONGEST_WAIT:
                 break
             why = f"HTTP {res.status_code}{_reason(res)}"
             log.info("%s: %s, waiting %.0f s", self.name, why, wait)
@@ -108,6 +109,7 @@ class Gemini(_HttpLLM):
     """https://ai.google.dev/gemini-api/docs/generate-content/structured-output"""
 
     provider = "google"  # the company, so that no other Google model may check its texts
+    tries = 2  # then the next model in GEMINI_MODELS is quicker than more waiting
 
     def _complete(self, system: str, user: str, schema: dict[str, Any]) -> str:
         data = self._post(
@@ -160,14 +162,49 @@ class Gateway(_HttpLLM):
         return str(data["choices"][0]["message"]["content"])
 
 
+class FirstThatAnswers:
+    """Models of one company. When one fails, the next one answers and stays in use, because an
+    overloaded model is usually still overloaded a minute later."""
+
+    def __init__(self, models: Sequence[LLM]) -> None:
+        self._models = list(models)
+
+    @property
+    def name(self) -> str:
+        """The one in use: after `ask`, the one that answered."""
+        return self._models[0].name
+
+    @property
+    def batch_size(self) -> int:
+        return min(m.batch_size for m in self._models)
+
+    def ask[T: BaseModel](self, system: str, user: str, answer: type[T]) -> T:
+        errors: list[str] = []
+        for _ in self._models:
+            try:
+                return self._models[0].ask(system, user, answer)
+            except LLMError as e:
+                log.warning("%s", e)
+                errors.append(str(e))
+                self._models.append(self._models.pop(0))
+        raise LLMError("; ".join(errors))
+
+
+# Best first, all in Google's free tier (https://ai.google.dev/gemini-api/docs/pricing). The newest
+# one is often overloaded for free users, so it can't be the only one.
+GEMINI_MODELS = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite")
+
+
 def has_ai_keys() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY") and os.environ.get("AI_GATEWAY_API_KEY"))
 
 
 def providers_from_env() -> list[LLM]:
     """Gemini writes and OpenAI's open model checks; if Gemini is down they swap."""
+    key = os.environ["GEMINI_API_KEY"]
+    first = os.environ.get("GEMINI_MODEL") or GEMINI_MODELS[0]
     return [
-        Gemini(os.environ["GEMINI_API_KEY"], os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"),
+        FirstThatAnswers([Gemini(key, m) for m in dict.fromkeys((first, *GEMINI_MODELS))]),
         Gateway(
             os.environ["AI_GATEWAY_API_KEY"],
             # Must be in the gateway's free tier: vercel.com/ai-gateway/models?freeTier=true
