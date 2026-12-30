@@ -77,6 +77,20 @@ do $$ begin
     values ('NVDA', current_date, 'en', 'cause', gen_random_uuid());
   assert pg_temp.fails('select * from public.explanation_reports'), 'reports can be sent, not read';
   assert pg_temp.fails('select * from public.explanation_reviews'), 'reviews are for the pipeline';
+  -- Visits and crashes: visitors add to totals and can do nothing else.
+  perform public.count_visit(date_trunc('week', now() at time zone 'America/New_York')::date, 'new', true);
+  perform public.count_visit(date_trunc('week', now() at time zone 'America/New_York')::date, 'second', false);
+  assert pg_temp.fails($q$select public.count_visit('2026-12-29', 'new', true)$q$), 'a week starts on Monday';
+  assert pg_temp.fails($q$select public.count_visit('2099-01-05', 'new', true)$q$), 'no weeks from the future';
+  assert pg_temp.fails($q$select public.count_visit(null, 'new', true)$q$), 'no empty week';
+  perform public.count_crash('TypeError: x', '', '/stock/NVDA', 'Chrome 143, Windows', 'abc');
+  perform public.count_crash('TypeError: x', '', '/stock/NVDA', 'Chrome 143, Windows', 'abc');
+  assert pg_temp.fails($q$select public.count_crash(repeat('x', 201), '', '/', '', '')$q$), 'long text is refused';
+  assert pg_temp.fails('select * from public.visitor_counts'), 'visitor totals are private';
+  assert pg_temp.fails('select * from public.visitors_by_week'), 'the visitor view is private';
+  assert pg_temp.fails('select * from public.page_crashes'), 'crashes are private';
+  assert pg_temp.fails('select * from public.crashes_30_days'), 'the crash view is private';
+  assert pg_temp.fails('insert into public.page_crashes (day) values (current_date)'), 'crashes only through the function';
 end $$;
 
 -- The pipeline.
@@ -105,6 +119,14 @@ set local role anon;
 do $$ begin
   assert (select array_agg(key) from public.site_content) = '{tickers}', 'private rows are hidden from visitors';
   assert pg_temp.fails('update public.site_content set is_public = true'), 'visitors cannot publish';
+end $$;
+
+reset role;
+do $$ begin
+  assert (select (visitors, new_people, returning_people) = (2, 1, 1) from public.visitors_by_day), 'visits per day';
+  assert (select (new_people, came_back, came_back_percent) = (1, 1, 100::numeric) from public.visitors_by_week), 'came back';
+  assert (select back_next_week_percent is null from public.visitors_by_week), 'no number before the week is over';
+  assert (select times from public.crashes_30_days) = 2, 'the same crash is one row';
 end $$;
 
 reset role;

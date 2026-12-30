@@ -213,7 +213,7 @@ export const me = {
   },
   privacy: {
     title: "Privacy",
-    updated: "Last updated December 28, 2026",
+    updated: "Last updated December 30, 2026",
     intro: "In plain words: your diary is yours. We don't sell your data, and other people on the site can't read your diary.",
     sections: [
       { h: "Without an account", p: ["Your diary, rules, stocks, streak and settings stay in your browser. We never receive them."] },
@@ -221,7 +221,21 @@ export const me = {
         h: "When you open a page",
         p: [
           "Like every website, the companies that run our servers receive your internet (IP) address, browser type and the page you asked for. This keeps the site working and stops abuse.",
-          "We use no advertising or tracking cookies. One cookie remembers your language. We don't follow you across other sites, and don't let others do it here, so a \"do not track\" signal changes nothing.",
+          "We use no advertising cookies. One cookie remembers your language, and one holds the dates described below. We don't follow you across other sites, and don't let others do it here.",
+        ],
+      },
+      {
+        h: "How we count visits",
+        p: [
+          "We want to know if people come back. A cookie in your browser holds the week you first came, the last day you came, and whether you ever came back. It has no name, no number for you, and is gone after 400 days without a visit.",
+          "Once a day your browser shows it to our server, which adds one to a total, such as \"12 people came back today\". We keep only those totals, not which pages you read, and we don't link them to your account.",
+        ],
+      },
+      {
+        h: "When a page breaks",
+        p: [
+          "Your browser tells us the error message, where in our code it happened, which page (such as a stock's page) and the kind of browser. We remove quoted text, links and long numbers first, so your notes don't get in. We delete it after about 90 days.",
+          "If your browser sends a \"do not track\" or Global Privacy Control signal, we don't count your visit or collect errors from it.",
         ],
       },
       {
@@ -245,7 +259,7 @@ export const me = {
       },
       {
         h: "Companies that help us run this",
-        p: ["Vercel shows the website, Supabase stores accounts and reports, Resend delivers email, and GitHub runs the job that sends the morning email. They handle the data only to do that job."],
+        p: ["Vercel shows the website, Supabase stores accounts, reports, visit totals and page errors, Resend delivers email, and GitHub runs the job that sends the morning email. They handle the data only to do that job."],
       },
       { h: "What we don't do", p: ["We don't sell or share personal data for ads, and we don't use your diary to train AI."] },
       {

@@ -11,7 +11,7 @@ The one rule behind the whole design:
 > the same saved results.
 
 So 10 visitors and 100,000 visitors cost the same for AI and data. Only web
-hosting bandwidth grows with traffic (see [Cost](#cost)).
+hosting grows with traffic (see [Cost](#cost)): bandwidth, and one small count per visitor a day.
 
 ## Diagram
 
@@ -326,6 +326,11 @@ Easy also changes the page around the AI text: everyday labels instead of tradin
 chart instead of candles and volume, and no 200-day average, P/E, RSI, short interest or signal
 list. Those are in Advanced.
 
+## Visitors and crashes
+
+One small count per visitor per day, and a report when a page breaks. Only totals are saved, on the
+real site only. See [VISITORS.md](VISITORS.md).
+
 ## Cost
 
 Rough monthly picture. **Prices change; check each provider's pricing page before launch.**
@@ -336,7 +341,7 @@ Rough monthly picture. **Prices change; check each provider's pricing page befor
 | Gemini Flash / Vercel AI Gateway | Free tier | Free tier or a few dollars | **No** (runs on a schedule) |
 | Official agencies, GDELT | Free | Free | No |
 | Twelve Data (prices) | Free for private testing | $0 while we launch without prices; then **from $149/month** (Venture; $124 paid yearly) | No |
-| Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (pages are cached, so it is read once per refresh, not per visitor) |
+| Supabase | Free tier | Free, Pro (~$25) once data grows | Barely (pages are cached, so it is read once per refresh; each visitor adds one tiny count a day) |
 | Vercel | Hobby (free) | **Pro (~$20)**, required for anything commercial such as ads | **Yes, slowly:** bandwidth. Pro includes a large monthly transfer allowance; beyond it you pay per GB. |
 
 **Do I pay more when 1,000 or 100,000 people visit?** Not for AI, data or the

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { CloudSync } from "@/components/account/CloudSync";
 import { BottomTabs } from "@/components/shell/NavLinks";
+import { CountVisit } from "@/components/shell/CountVisit";
 import { Footer, Header, navItems } from "@/components/shell/Header";
 import { KeepChoices } from "@/components/shell/KeepChoices";
 import { ThemeScript } from "@/components/shell/ThemeScript";
@@ -8,6 +9,7 @@ import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { siteUrl } from "@/lib/site";
+import { COUNTING } from "@/lib/site-counts";
 import "../globals.css";
 
 // Fonts are self-hosted from npm (see globals.css): Noto Sans KR for text, Space Grotesk for numbers.
@@ -52,6 +54,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <main className="flex-1">{children}</main>
         <Footer locale={locale} dict={dict} />
         <CloudSync />
+        {COUNTING && <CountVisit />}
         <BottomTabs items={navItems(locale, dict)} label={dict.nav.main} />
       </body>
     </html>
