@@ -30,7 +30,7 @@
     "updates": "once a day after the US close, with two retries",
     "maxAgeHours": 100,
     "needsPrices": true,
-    "brief": "Why did this stock move today? Say first whether it was the whole market or only this company, then the one reason that explains most of the move. In advanced, compare with the market's move that day."
+    "brief": "Why did this stock move today? If the FACTS say whether it was the whole market or only this company, start with that. Then give the one reason that explains most of the move. In advanced, compare with the market's move that day if the FACTS give it."
   },
   "stockMoveType": {
     "where": ["/", "/my", "/stock/[ticker]", "/diary", "/streak"],
@@ -262,7 +262,7 @@
     "updates": "on big-move days",
     "maxAgeHours": null,
     "needsPrices": true,
-    "brief": "What happened on this big day, and is it the whole market or one part of it? Stay calm: facts, no drama."
+    "brief": "What happened on this big day, and, if the FACTS say so, is it the whole market or one part of it? Stay calm: facts, no drama."
   },
   "dataStatus": {
     "where": ["/status"],

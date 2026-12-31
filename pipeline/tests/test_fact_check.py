@@ -86,3 +86,8 @@ def test_an_amount_with_the_wrong_size_is_caught(en: str, ko: str, wrong: str) -
 
 def test_a_word_that_starts_like_a_unit_is_not_one() -> None:
     assert problems(draft("The S&P 500 fell.", "S&P 500 조정이 왔어요.")) == []
+
+
+def test_covid_19_is_a_name_and_not_a_number() -> None:
+    assert problems(draft("Tesla rose after Covid-19 news.", "코로나19 소식에 올랐어요.")) == []
+    assert problems(draft("Tesla opened 19 stores."))

@@ -158,6 +158,7 @@ _EN_AMOUNT = re.compile(
     r"(\d[\d,]*(?:\.\d+)?)(?:[ -]?(thousand|million|billion|trillion|bn|mn|tn)|([KMBT]))\b",
     re.IGNORECASE,
 )
+_COVID = re.compile(r"(?:covid[- ]?|코로나 ?)19", re.IGNORECASE)  # a name, not a number
 _EN_UNIT = {"th": 1e3, "k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12}
 # "14억 4천만" is one amount. No space before a unit: "500 조정" is not 500 trillion.
 _KO_PART = r"\d[\d,]*(?:\.\d+)?(?:[천백십][조억만]?|[조억만])"
@@ -229,7 +230,7 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
             problems.append(f"{where} is empty")
         if len(t.text) > max_length[t.field]:
             problems.append(f"{where} is longer than {max_length[t.field]} characters")
-        rest = t.text
+        rest = _COVID.sub(" ", t.text)
         for amount, value in _amounts_in(t.text):
             rest = rest.replace(amount, " ", 1)
             if not any(math.isclose(value, v) for v in values):
@@ -277,11 +278,12 @@ names from "numbers" copied exactly,
 or "whole market or this stock". Use an empty list when no fact states the claim, even if
 you know from elsewhere that it is true, or it seems likely. A headline about the company does
 not support a cause it does not mention. A claim that contradicts a fact has no evidence.
-Saying that there was no clear news is supported by "no headlines" only when the item has no
-headlines that explain the move.
+Saying that no news explains the move, or that the reason is not known, has the evidence
+"no clear news" when no headline of the item says why the price moved, even if it has headlines
+about other things. When a headline does explain the move, that claim has no evidence.
 Return one entry for every text, with the same id, lang and field."""
 
-NO_HEADLINES = "no headlines"
+NO_CLEAR_NEWS = "no clear news"
 
 
 def ai_problems(checker: LLM, items: Sequence[tuple[Draft, Facts]]) -> dict[str, list[str]]:
@@ -304,7 +306,7 @@ def ai_problems(checker: LLM, items: Sequence[tuple[Draft, Facts]]) -> dict[str,
     for draft, facts in items:
         known = {h.id for h in facts.headlines} | set(facts.numbers)
         if facts.news_read:
-            known.add(NO_HEADLINES)
+            known.add(NO_CLEAR_NEWS)
         if facts.scope:
             known.add(SCOPE_FACT)
         problems: list[str] = []
