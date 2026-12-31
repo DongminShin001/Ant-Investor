@@ -13,7 +13,7 @@ postal address (checked 2026-12-29).
 3. Copy the project URL and the publishable key (`sb_publishable_...`) into Vercel as
    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never the secret key.
    Choose Preview only until step 2 is done, or visitors get a sign-in form that cannot reach them.
-4. Set `NEXT_PUBLIC_CONTACT_EMAIL` for the privacy page and the terms, then redeploy.
+4. Redeploy.
 
 Supabase's own mail sender only reaches your team, 2 emails an hour. Real visitors can sign in
 only after step 2.
@@ -45,14 +45,9 @@ fails, so you notice: that is the moment for Resend's paid plan (`MAIL_DAILY_LIM
 
 ## Terms of Service
 
-`/terms` is a draft in English and Korean. It says so at the top, stays out of search engines, and
-nobody is asked to agree to it yet. To put it in effect, after reading it (best with a lawyer):
-
-1. Vercel: `TERMS_OWNER` (your legal or business name), `TERMS_STATE` (the state whose law applies)
-   and `TERMS_EFFECTIVE` (first day, like `2027-01-31`), plus `NEXT_PUBLIC_CONTACT_EMAIL` from step 1.
-2. Redeploy. The draft note goes away and the sign-in form asks people to agree.
-
-Do this before real people sign up. The words are in `apps/web/src/i18n/dictionaries/terms.{en,ko}.ts`.
+`/terms` is in effect, and the sign-in form asks people to agree to it. The owner's name, state and
+public email are in `apps/web/src/lib/owner.ts`. What it protects against, and what it cannot:
+[LEGAL.md](LEGAL.md).
 
 ## What is stored, and who can read it
 

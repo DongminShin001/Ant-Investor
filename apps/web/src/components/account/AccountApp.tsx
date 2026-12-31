@@ -16,7 +16,7 @@ import { SignIn } from "./SignIn";
 
 type T = Dictionary["me"]["account"];
 
-export function AccountApp({ locale, t, terms }: { locale: string; t: T; terms: string | null }) {
+export function AccountApp({ locale, t, terms }: { locale: string; t: T; terms: string }) {
   const { status } = useCloud();
   const router = useRouter();
 
