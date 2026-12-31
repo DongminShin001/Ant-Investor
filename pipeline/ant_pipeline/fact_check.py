@@ -135,6 +135,12 @@ _NO_NEWS = re.compile(
     r"|(뉴스|소식)(가|는|은|이|도)? ?(\S+ )?없",
     re.IGNORECASE,
 )
+_UNKNOWN = re.compile(
+    r"\b(?:(?:don['’]t|do not|didn['’]t|not) (?:\w+ )?(?:know|clear)|unclear|unknown|unexplained)\b"
+    r"|모르|몰라|모릅|알 수 없|알려지지 않|(?:분명|뚜렷|명확)하지 않",
+    re.IGNORECASE,
+)
+_HANGUL = re.compile(r"[가-힣]")
 _HEAVY_VOLUME = re.compile(
     r"(heavy|high|strong|surging|unusual) (trading )?volume|거래량이 (크게|많이|급)", re.IGNORECASE
 )
@@ -211,6 +217,14 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
             problems.append(f"cites headline {hid}, which does not exist")
     if not facts.about_move and not draft.headline_ids:
         problems.append("cites no headline, but must retell one")
+    # Only the whole market's move is a reason that needs no headline.
+    needs_headline = facts.about_move and facts.news_read and facts.scope not in ("market", "both")
+    if needs_headline and not draft.headline_ids:
+        problems += [
+            f"{t.lang}.{t.field} cites no headline, so it must say that the reason is unknown"
+            for t in draft.texts
+            if not (_NO_NEWS.search(t.text) or _UNKNOWN.search(t.text))
+        ]
     if not facts.news_read:
         if facts.about_move and not draft.headline_ids:
             problems.append("cites no headline, but the news could not be read")
@@ -228,6 +242,8 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
         where = f"{t.lang}.{t.field}"
         if not t.text.strip():
             problems.append(f"{where} is empty")
+        if t.lang == "en" and _HANGUL.search(t.text):
+            problems.append(f"{where} has Korean words in the English text")
         if len(t.text) > max_length[t.field]:
             problems.append(f"{where} is longer than {max_length[t.field]} characters")
         rest = _COVID.sub(" ", t.text)
@@ -277,7 +293,9 @@ For each claim, list as evidence only the FACTS that state it: headline ids such
 names from "numbers" copied exactly,
 or "whole market or this stock". Use an empty list when no fact states the claim, even if
 you know from elsewhere that it is true, or it seems likely. A headline about the company does
-not support a cause it does not mention. A claim that contradicts a fact has no evidence.
+not support a cause it does not mention. The same meaning in other words or another language
+counts as stated, and the sign of a change in "numbers" states whether the price rose or fell.
+A claim that contradicts a fact has no evidence.
 Saying that no news explains the move, or that the reason is not known, has the evidence
 "no clear news" when no headline of the item says why the price moved, even if it has headlines
 about other things. When a headline does explain the move, that claim has no evidence.
