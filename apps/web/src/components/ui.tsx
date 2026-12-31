@@ -4,8 +4,8 @@ import Link from "next/link";
 import type { Trend } from "@/lib/analysis";
 import { WEATHER_ICON } from "./Badges";
 
-export function Card({ className = "", children }: { className?: string; children: React.ReactNode }) {
-  return <section className={`rounded-3xl border border-border bg-panel ${className}`}>{children}</section>;
+export function Card({ className = "", id, children }: { className?: string; id?: string; children: React.ReactNode }) {
+  return <section id={id} className={`rounded-3xl border border-border bg-panel ${className}`}>{children}</section>;
 }
 
 /** Easy and Advanced wording of the same thing. Both are in the page; the reader's choice shows one. */

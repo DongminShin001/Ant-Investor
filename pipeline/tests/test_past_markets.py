@@ -5,12 +5,16 @@ from zipfile import ZipFile
 import pytest
 
 from ant_pipeline.past_markets import (
+    FED_RATE,
     Z1_TABLES,
+    fed_rate,
     fund_index,
     market_index,
     month_index,
     monthly_series,
     report_returns,
+    with_gaps,
+    yearly_change,
 )
 from ant_pipeline.sources import SourceError
 
@@ -69,3 +73,32 @@ def test_missing_oil_month_is_refused() -> None:
     assert month_index(date(2020, 1, 1)) == 2020 * 12
     with pytest.raises(SourceError):
         monthly_series([*points, (date(2020, 4, 1), 60.0)])
+
+
+def test_a_month_never_published_stays_empty() -> None:
+    start = 1990 * 12
+    assert with_gaps({start: 5.0, start + 2: 6.0}) == {
+        "start": "1990-01",
+        "step": 1,
+        "values": [5.0, None, 6.0],
+    }
+    with pytest.raises(SourceError):
+        with_gaps({start: 5.0, start + 9: 6.0})
+
+
+def test_yearly_change_needs_the_same_month_a_year_before() -> None:
+    points = [(date(2024, 1, 1), 100.0), (date(2025, 1, 1), 103.0), (date(2025, 2, 1), 104.0)]
+    assert yearly_change(points) == {2025 * 12: 3.0}
+
+
+def test_only_the_monthly_fed_rate_is_read() -> None:
+    row = '<frb:Obs OBS_STATUS="A" OBS_VALUE="{}" TIME_PERIOD="{}" />'
+    xml = f"""<kf:Series SERIES_NAME="{FED_RATE}">{row.format("9.85", "1989-12-31")}
+        {row.format("8.23", "1990-01-31")}</kf:Series>
+        <kf:Series SERIES_NAME="OTHER">{row.format("1.00", "1990-02-28")}</kf:Series>"""
+    out = BytesIO()
+    with ZipFile(out, "w") as z:
+        z.writestr("H15_data.xml", xml)
+    assert fed_rate(out.getvalue())["values"] == [8.23]
+    with pytest.raises(SourceError):
+        fed_rate(b"not a zip")

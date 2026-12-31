@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from enum import StrEnum
 from pathlib import Path
+from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 MAP_PATH = Path(__file__).resolve().parents[2] / "apps/web/src/content/map.json"
 
@@ -39,6 +40,16 @@ class ContentPiece(BaseModel):
     needs_prices: bool = Field(alias="needsPrices")
     """Shows a price or something calculated from one, so the site may only show it with a price
     licence (`SHOW_PRICES` in the web app)."""
+
+    brief: str | None = Field(default=None, min_length=20)
+    """The question this place on the site must answer and what to compare. The AI writer reads it
+    with every request, so changing what a section is about means changing only this."""
+
+    @model_validator(mode="after")
+    def _ai_needs_a_brief(self) -> Self:
+        if (self.made_by is MadeBy.AI) != (self.brief is not None):
+            raise ValueError("pieces written by the AI, and only those, need a brief")
+        return self
 
 
 _MAP = TypeAdapter(dict[str, ContentPiece])

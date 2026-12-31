@@ -55,7 +55,7 @@ export default async function MarketTodayPage() {
           <IndexRow locale={locale} intl={intl} dict={dict} />
         </Card>
       )}
-      <EconomyNews dict={dict} intl={intl} />
+      <EconomyNews dict={dict} locale={locale} intl={intl} />
       {!SHOW_PRICES && <p className="text-[15px] leading-relaxed text-muted">{m.honest}</p>}
 
       {inNews.length > 0 && (

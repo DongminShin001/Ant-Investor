@@ -6,6 +6,7 @@ import { getNewsCards, type NewsCard } from "@/content/news";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n, type Dictionary } from "@/i18n/dictionaries";
 import { fmtDay } from "@/lib/format";
+import { topicInNews } from "@/lib/past-markets";
 import { BasisBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { HomeTitle } from "../home/HomeTitle";
@@ -21,7 +22,7 @@ const MARKET_HEADLINES = 4;
 const PHONE_ROWS = 4;
 
 /** What the news said about the US economy, and the headlines it came from. */
-export async function EconomyNews({ dict, intl, max, more }: { dict: Dictionary; intl: string; max?: number; more?: React.ReactNode }) {
+export async function EconomyNews({ dict, locale, intl, max, more }: { dict: Dictionary; locale: string; intl: string; max?: number; more?: React.ReactNode }) {
   const t = dict.news;
   const [headlines, news] = await Promise.all([getPiece("marketHeadlines"), getContent("marketNews")]);
   if (!headlines)
@@ -32,6 +33,7 @@ export async function EconomyNews({ dict, intl, max, more }: { dict: Dictionary;
     );
   const { day, items } = headlines.value;
   const date = fmtDay(day, intl);
+  const past = topicInNews(items.map((i) => i.title));
   return (
     <Card className="space-y-3 p-5 sm:space-y-4 sm:p-10">
       <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
@@ -42,6 +44,14 @@ export async function EconomyNews({ dict, intl, max, more }: { dict: Dictionary;
       </div>
       {news?.date === day && <p className="text-lg font-bold leading-snug sm:text-2xl sm:leading-relaxed">{news.text}</p>}
       {items.length === 0 ? <p className="text-muted">{fmt(t.marketNone, { date })}</p> : <HeadlineList items={items.slice(0, max)} intl={intl} dict={dict} />}
+      {past && (
+        <Link href={`/${locale}/then-vs-now#${past}`} className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-2xl bg-soft px-4 py-2.5 text-sm text-on-soft">
+          <span className="font-bold">{dict.past.before}</span>
+          <span className="inline-flex items-center gap-1">
+            {dict.past.topics[past].title} <ArrowRight className="h-4 w-4" aria-hidden />
+          </span>
+        </Link>
+      )}
       {more}
     </Card>
   );
@@ -98,7 +108,7 @@ export async function NewsHome() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12">
       <HomeTitle dict={dict} />
-      <EconomyNews dict={dict} intl={intl} max={MARKET_HEADLINES} more={<MoreLink href={`/${locale}/stock-market-today`}>{dict.market.more}</MoreLink>} />
+      <EconomyNews dict={dict} locale={locale} intl={intl} max={MARKET_HEADLINES} more={<MoreLink href={`/${locale}/stock-market-today`}>{dict.market.more}</MoreLink>} />
 
       <div className="flex flex-wrap items-start gap-6 sm:gap-8">
         <div className="min-w-0 flex-[999_1_600px] space-y-6 sm:space-y-8">

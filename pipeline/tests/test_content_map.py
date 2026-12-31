@@ -21,3 +21,11 @@ def test_unknown_maker_is_rejected(tmp_path: Path) -> None:
     bad.write_text(MAP_PATH.read_text(encoding="utf-8").replace('"madeBy": "ai"', '"madeBy": "x"'))
     with pytest.raises(ValidationError):
         load_content_map(bad)
+
+
+def test_every_ai_piece_says_what_it_must_answer(tmp_path: Path) -> None:
+    text = MAP_PATH.read_text(encoding="utf-8")
+    bad = tmp_path / "map.json"
+    bad.write_text(text.replace('"madeBy": "data"', '"madeBy": "ai"', 1))
+    with pytest.raises(ValidationError, match="need a brief"):
+        load_content_map(bad)

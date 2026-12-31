@@ -4,6 +4,7 @@
 
 - US stocks: the Federal Reserve's Financial Accounts (Z.1), every quarter since 1946
 - Oil: the Bureau of Labor Statistics' producer price of US crude oil, every month
+- What was different each time: inflation and unemployment (BLS) and the Fed's rate (H.15)
 - Funds (S&P 500, Nasdaq-100, sectors): monthly returns the funds report to the SEC (N-PORT),
   since late 2019. Needs SEC_USER_AGENT; without it the funds already in the file stay.
 
@@ -18,7 +19,7 @@ import json
 import os
 import re
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from io import BytesIO, StringIO
 from itertools import pairwise
@@ -38,7 +39,12 @@ Z1_TABLES = {"csv/S11_1_i_q.csv": "103164105", "csv/S12_i_q.csv": "793164105"}
 """Shares of ordinary companies and of financial companies: together, all of them."""
 MARKET_FROM = "1990:Q1"
 OIL = "WPU0561"
-OIL_FROM = 1990
+INFLATION = "CUUR0000SA0"
+JOBLESS = "LNS14000000"
+MONTHS_FROM = 1990
+H15 = "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&filetype=zip"
+FED_RATE = "RIFSPFF_N.M"
+"""What banks actually pay each other overnight, averaged over the month."""
 BLS_YEARS = 10
 """Most years BLS gives in one answer without a key."""
 
@@ -106,12 +112,54 @@ def monthly_series(points: Series) -> dict[str, Any]:
     return {"start": f"{points[0][0]:%Y-%m}", "step": 1, "values": [v for _, v in points]}
 
 
-def oil_prices(source: Official, today: date) -> dict[str, Any]:
-    points: Series = []
-    for year in range(OIL_FROM, today.year + 1, BLS_YEARS):
-        last = min(year + BLS_YEARS - 1, today.year)
-        points += source.monthly([OIL], year, last)[OIL]
-    return monthly_series(points)
+def with_gaps(points: Mapping[int, float]) -> dict[str, Any]:
+    """Months an agency never published stay empty, such as October 2025 (shutdown)."""
+    first, last = MONTHS_FROM * 12, max(points)
+    values = [points.get(m) for m in range(first, last + 1)]
+    if values.count(None) > 3 or values[0] is None:
+        raise SourceError("too many months are missing")
+    return {"start": f"{MONTHS_FROM}-01", "step": 1, "values": values}
+
+
+def yearly_change(points: Series) -> dict[int, float]:
+    level = {month_index(d): v for d, v in points}
+    return {m: round((v / level[m - 12] - 1) * 100, 1) for m, v in level.items() if m - 12 in level}
+
+
+def bls_history(source: Official, today: date) -> dict[str, Any]:
+    ids = [OIL, INFLATION, JOBLESS]
+    points: dict[str, Series] = {i: [] for i in ids}
+    for year in range(MONTHS_FROM - 1, today.year + 1, BLS_YEARS):
+        found = source.monthly(ids, year, min(year + BLS_YEARS - 1, today.year))
+        for i in ids:
+            points[i] += found[i]
+    return {
+        "oil": monthly_series(points[OIL]),
+        "inflation": with_gaps(yearly_change(points[INFLATION])),
+        "jobless": with_gaps({month_index(d): v for d, v in points[JOBLESS]}),
+    }
+
+
+def fed_rate(archive: bytes) -> dict[str, Any]:
+    try:
+        with ZipFile(BytesIO(archive)) as z:
+            text = z.read("H15_data.xml").decode()
+        start = text.index(f'SERIES_NAME="{FED_RATE}"')
+        rows = re.findall(
+            r'OBS_STATUS="A" OBS_VALUE="([\d.]+)" TIME_PERIOD="(\d{4}-\d{2})-\d{2}"',
+            text[start : text.index("</kf:Series>", start)],
+        )
+        points = {month_index(date.fromisoformat(f"{ym}-01")): float(v) for v, ym in rows}
+        return with_gaps({m: v for m, v in points.items() if m >= MONTHS_FROM * 12})
+    except (BadZipFile, KeyError, ValueError) as e:
+        raise SourceError("Fed H.15: unusable answer") from e
+
+
+def download(url: str) -> bytes:
+    res = httpx.get(url, timeout=120, follow_redirects=True)
+    if res.is_error:
+        raise SourceError(f"{url}: HTTP {res.status_code}")
+    return res.content
 
 
 def report_returns(xml: str) -> tuple[str, dict[int, float]]:
@@ -186,20 +234,28 @@ def fund_history(reports: Reports) -> dict[str, Any]:
 
 def main() -> int:
     today = date.today()
-    old = json.loads(OUT.read_text()) if OUT.exists() else {}
-    archive = httpx.get(Z1, timeout=120, follow_redirects=True)
-    if archive.is_error:
-        raise SourceError(f"Fed Z.1: HTTP {archive.status_code}")
+    data: dict[str, Any] = json.loads(OUT.read_text()) if OUT.exists() else {}
     agent = os.environ.get("SEC_USER_AGENT")
-    data = {
-        "retrieved": today.isoformat(),
-        "market": market_index(archive.content),
-        "oil": oil_prices(Official(os.environ.get("BLS_API_KEY")), today),
-        "funds": fund_history(Reports(agent)) if agent else old.get("funds"),
+    parts: dict[str, Callable[[], dict[str, Any]]] = {
+        "stocks": lambda: {"market": market_index(download(Z1))},
+        "rate": lambda: {"rate": fed_rate(download(H15))},
+        "BLS": lambda: bls_history(Official(os.environ.get("BLS_API_KEY")), today),
     }
+    if agent:
+        parts["funds"] = lambda: {"funds": fund_history(Reports(agent))}
+    else:
+        print("funds: not updated, no SEC_USER_AGENT")
+    failed = False
+    for name, fetch in parts.items():
+        try:
+            data |= fetch()
+        except SourceError as e:  # the part keeps its last good numbers
+            failed = True
+            print(f"{name}: not updated. {e}")
+    data["retrieved"] = today.isoformat()
     OUT.write_text(json.dumps(data) + "\n")
-    print(f"Saved {OUT.name}" + ("" if agent else " (funds not updated: no SEC_USER_AGENT)"))
-    return 0
+    print(f"Saved {OUT.name}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

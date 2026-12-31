@@ -27,8 +27,8 @@ export function topicLines(topic: PastTopic, of: "market" | "oil", dict: Diction
 }
 
 /** One line per fund, all from the same starting point. */
-export const fundLines = (funds: NonNullable<PastMarkets["funds"]>, date: string, dict: Dictionary): CompareLine[] =>
-  FUND_KEYS.map((key) => ({ key, name: dict.past.funds[key], note: key, points: lineAfter(funds[key], date, FUND_MONTHS), strong: key === "SPY" }));
+export const fundLines = (date: string, dict: Dictionary): CompareLine[] =>
+  FUND_KEYS.map((key) => ({ key, name: dict.past.funds[key], note: key, points: lineAfter(PAST.funds[key], date, FUND_MONTHS), strong: key === "SPY" }));
 
 export const eventDate = (key: PastEventKey): string =>
   Object.values(PAST_TOPICS).flatMap((t): readonly PastEvent[] => t.events).find((e) => e.key === key)!.date;

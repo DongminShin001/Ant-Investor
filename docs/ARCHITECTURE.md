@@ -179,7 +179,8 @@ Checked on 2026-12-28. "Public" means shown on a website anyone can open.
 | [Office of Financial Research](https://www.financialresearch.gov/financial-stress-index/) | Financial Stress Index, for the Ant Mood Meter | Yes, US government work. Only the finished index: its ingredients (VIX and others) belong to companies. | Credit and link |
 | [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Company filings, and sales, profit and debt for company health | Yes, free and official | Nothing, but every request must name a contact email (`SEC_USER_AGENT`) |
 | [Fed Financial Accounts (Z.1)](https://www.federalreserve.gov/releases/z1/) | Price history of all US shares, every quarter, for `/then-vs-now` | Yes, [public domain](https://www.federalreserve.gov/disclaimer.htm). Skip its Dow Jones row: that belongs to a company | Credit the Federal Reserve |
-| [SEC Form N-PORT](https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets) | Monthly returns of funds (SPY, QQQ, sectors) for `/then-vs-now`, since late 2019 | Yes, [may be copied](https://www.sec.gov/privacy) | Credit the SEC; needs `SEC_USER_AGENT` |
+| [Fed H.15](https://www.federalreserve.gov/releases/h15/) | The Fed's average rate per month, for `/then-vs-now` | Yes, public domain | Credit the Federal Reserve |
+| [SEC Form N-PORT](https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets) | Monthly returns of funds (SPY, QQQ, sectors) for `/then-vs-now`, since mid-2019 | Yes, [may be copied](https://www.sec.gov/privacy) | Credit the SEC; needs `SEC_USER_AGENT` |
 | [GDELT](https://gdeltproject.org/about) | Finding headlines and press releases (title and link), from its [public files](https://blog.gdeltproject.org/?p=14974): one download covers every stock, without the search API's limit | Yes, any use | Credit and link |
 
 Not usable for a public site: yfinance (personal use only), Finnhub (personal use unless they

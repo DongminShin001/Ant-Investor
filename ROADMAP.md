@@ -106,8 +106,9 @@ investment advice in most countries).
 - [x] "Today's why?" (`/play/why`): one real, sourced price move a day, four reasons, three tries with clues, and a spoiler-free share text; 60 checked events so far, enough until late February 2027
 - [ ] Fresh "Today's why?" questions drafted from the day's biggest real move (needs the Phase 2 news fetchers; each one checked against its source before it is shown)
 - [x] "Ant match" (`/play/match`): compare your ant type and ant percentage with a friend's through a link, no account needed
-- [x] "Then vs now" (`/then-vs-now`, first chart on home): overlapping lines from the same 0% start for wars, first Fed rate hikes and presidents (all US stocks from the Fed, oil from BLS, both free to show)
-- [ ] The same for the S&P 500, Nasdaq-100 and sectors, from the monthly returns funds report to the SEC
+- [x] "Then vs now" (`/then-vs-now`, first chart on home): overlapping lines from the same 0% start for wars, first Fed rate hikes and cuts, presidents and recessions (all US stocks from the Fed, oil from BLS), and for the S&P 500, Nasdaq-100 and sectors (monthly returns funds report to the SEC, since mid-2019). Each shows how the economy differed and which past start looked most similar
+- [x] "Has this happened before?": the economy news links to the comparison that fits its headlines, by our own word rules
+- [x] A brief for every AI-written section (`brief` in `map.json`): the question it must answer, read by the AI writer with each request
 - [x] Side panel: Ant Mood Meter, macro, economic calendar
 - [x] Terms of Service draft in English and Korean (`/terms`), with the "not financial advice" rules
 - [ ] **You:** review the terms (best with a lawyer) and fill in the blanks (`docs/ACCOUNTS.md`, "Terms of Service")
@@ -210,7 +211,7 @@ investment advice in most countries).
   - Added the Ant Pro plan page as a "coming soon" page; Stripe and the actual Pro features stay in Phase 4.
   - Weather keeps the three levels in `lib/analysis.ts` (sunny / cloudy / rainy); a finer scale can come with real data.
 - 2026-12-22: Added the "Ant playground" quizzes to Phase 3 (Dongmin's request): a light, shareable way in for beginners, and the results point to Ant school and the investing journal. Rule-based, so no AI cost. The results describe habits only and never suggest what to buy (guardrail). We keep the Korean word "ant" in English and explain it on the page. Both quizzes show one question per screen that moves on by itself, so they are easy to do with one thumb.
-- 2026-12-31: Added "Then vs now" charts (Dongmin: the app was all text, and people like comparing with the past). S&P 500 and Nasdaq index levels need a licence, so stocks come from the Federal Reserve's quarterly Financial Accounts, which are public domain. This is history, not daily chart watching, so it fits the slogan.
+- 2026-12-31: Added "Then vs now" charts (Dongmin: the app was all text, and people like comparing with the past). S&P 500 and Nasdaq index levels need a licence, so stocks come from the Federal Reserve's quarterly Financial Accounts, which are public domain. Dongmin also asked for the most important factors to compare, not only the examples, and for each section to tell the AI what to write. This is history, not daily chart watching, so it fits the slogan.
 - 2026-12-28: Added "Today's why?", "Ant match" and the shorts maker (Dongmin's request) to bring people in and give them a reason to share.
   - The daily question uses past events checked against news reports, so it needs no price-data license and no AI, and never shows made-up news. Fresh daily questions wait for the real news fetchers.
   - The shorts maker moved forward from Phase 6 because it only needs the quiz questions. Voice-over and uploading stay in Phase 6: uploading publishes in public and needs a YouTube key.
