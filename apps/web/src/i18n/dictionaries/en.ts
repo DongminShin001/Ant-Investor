@@ -782,6 +782,7 @@ export const en = {
   },
   footer: {
     disclaimer: `${brand.en} is for education and entertainment only. It is not financial advice. AI summaries can be wrong or out of date. Prices are delayed, not real time. Do your own research before you buy or sell anything.`,
+    copyright: `© {year} {owner}. ${brand.en}. All rights reserved.`,
     charts: "Charts by TradingView Lightweight Charts™",
     prices: "Data provided by Twelve Data",
     news: "News found with the GDELT Project",

@@ -3,7 +3,6 @@ import { AccountApp } from "@/components/account/AccountApp";
 import { Page, PageTitle } from "@/components/ui";
 import { getI18n } from "@/i18n/dictionaries";
 import { pageMeta } from "@/lib/page-meta";
-import { TERMS_READY } from "@/lib/terms";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -15,7 +14,7 @@ export default async function AccountPage() {
   return (
     <Page narrow>
       <PageTitle title={dict.me.account.title} />
-      <AccountApp locale={locale} t={dict.me.account} terms={TERMS_READY ? dict.terms.link : null} />
+      <AccountApp locale={locale} t={dict.me.account} terms={dict.terms.link} />
     </Page>
   );
 }

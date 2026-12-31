@@ -781,6 +781,7 @@ export const ko: Dictionary = {
   },
   footer: {
     disclaimer: `${brand.ko}는 교육과 재미를 위한 서비스이며 투자 조언이 아닙니다. AI 요약은 틀리거나 오래된 정보일 수 있습니다. 가격은 지연된 데이터이며 실시간이 아닙니다. 매매 전에 반드시 직접 확인하세요.`,
+    copyright: `© {year} {owner}. ${brand.ko}. 모든 권리 보유.`,
     charts: "차트: TradingView Lightweight Charts™",
     prices: "Data provided by Twelve Data",
     news: "뉴스 검색: GDELT Project",

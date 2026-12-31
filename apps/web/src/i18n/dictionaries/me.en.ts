@@ -163,8 +163,7 @@ export const me = {
     closed: "Accounts aren't open yet. Your diary, rules and streak are saved on this device and will move into your account when you sign in later.",
     email: "Email",
     emailPlaceholder: "you@example.com",
-    age: "I'm 13 or older and I've read the",
-    ageTerms: "I'm 13 or older, I agree to the terms, and I've read the privacy page. Read them here:",
+    age: "I'm 13 or older, I agree to the terms, and I've read the privacy page. Read them here:",
     privacy: "privacy page",
     send: "Email me a code",
     codeSent: "We sent a code to {email}.",
@@ -273,7 +272,7 @@ export const me = {
       { h: "Children", p: ["Accounts are for people 13 and older."] },
       { h: "Changes", p: ["If this page changes in a way that matters, we'll say so here and update the date."] },
     ],
-    contact: "Questions: {email}",
+    contact: "The site is run by {owner}. Questions: {email}",
     link: "Privacy",
   },
 };

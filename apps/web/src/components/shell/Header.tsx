@@ -2,8 +2,9 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { getContent } from "@/content";
 import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
-import type { Locale } from "@/i18n/config";
+import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { OWNER } from "@/lib/owner";
 import { Logo } from "../Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { TopNav, type NavItem } from "./NavLinks";
@@ -120,6 +121,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </a>
           </p>
         )}
+        <p>{fmt(dict.footer.copyright, { year: OWNER.since, owner: OWNER.name })}</p>
       </div>
     </footer>
   );
