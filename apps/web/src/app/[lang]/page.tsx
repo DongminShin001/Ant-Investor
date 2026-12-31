@@ -61,11 +61,11 @@ export default async function TodayPage() {
 
       <div className="flex flex-wrap items-start gap-6 sm:gap-8">
         <div className="min-w-0 flex-[999_1_600px] space-y-6 sm:space-y-8">
+          <WeekCards dict={dict} locale={locale} />
+
           <MoverList stocks={cards} dict={dict} locale={locale} intl={intl} />
 
           <WhyCard compact locale={locale} t={dict.play.why} start={dict.play.start} />
-
-          <WeekCards dict={dict} locale={locale} />
 
           {indexData && (
             <MyIndexTeaser
@@ -84,7 +84,7 @@ export default async function TodayPage() {
           )}
         </div>
 
-        <aside className="min-w-0 flex-[1_1_320px] space-y-3 md:space-y-4" aria-label={dict.home.dashboardTitle}>
+        <aside className="min-w-0 flex-[1_1_320px] space-y-3 xl:flex-[1_1_380px] md:space-y-4" aria-label={dict.home.dashboardTitle}>
           <MacroPanel dict={dict} locale={locale} />
           <CalendarPanel dict={dict} intl={intl} locale={locale} />
           <TodaysWord dict={dict} locale={locale} />

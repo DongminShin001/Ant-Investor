@@ -11,9 +11,21 @@ export interface NumberItem {
 }
 
 /** The numbers the reader pinned (defaults until they choose). */
-export function KeyNumbersHome({ items }: { items: NumberItem[] }) {
+export function KeyNumbersHome({ items, tiles = false }: { items: NumberItem[]; tiles?: boolean }) {
   const pins = usePins();
   const shown = pins.map((k) => items.find((i) => i.key === k)).filter((i): i is NumberItem => !!i);
+  if (tiles)
+    return (
+      <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+        {shown.map((n) => (
+          <li key={n.key} className="space-y-1 rounded-2xl border border-border bg-panel px-4 py-3 sm:px-5 sm:py-4">
+            <span className="block text-xs text-faint sm:text-sm">{n.name}</span>
+            <span className="num block text-xl font-bold sm:text-[28px] sm:leading-tight">{n.value}</span>
+            <span className="block text-xs leading-snug text-muted sm:text-sm">{n.note}</span>
+          </li>
+        ))}
+      </ul>
+    );
   return (
     <ul className="divide-y divide-border">
       {shown.map((n) => (

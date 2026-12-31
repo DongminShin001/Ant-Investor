@@ -8,15 +8,14 @@ import { StepScale, Swap } from "./ui";
 const signed = (n: number, intl: string) =>
   new Intl.NumberFormat(intl, { signDisplay: "exceptZero", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 
-/** The Ant Mood Meter: one word in Easy; the score and what is behind it in Advanced. */
-export function MoodMeter({ mood, intl, dict, compact = false }: { mood: Mood; intl: string; dict: Dictionary; compact?: boolean }) {
+/** The Ant Mood Meter: one word in Easy; the score and what is behind it in Advanced. `noWord` when the word already stands next to it. */
+export function MoodMeter({ mood, intl, dict, noWord = false }: { mood: Mood; intl: string; dict: Dictionary; noWord?: boolean }) {
   const t = dict.mood;
   const step = t.steps[moodStep(mood.score)];
-  const big = compact ? "text-4xl" : "text-5xl sm:text-7xl";
   return (
     <div className="space-y-4">
-      <div className="flex items-baseline gap-3">
-        <span className={`num font-bold leading-none easy:hidden ${big}`}>{mood.score}</span>
+      <div className={`flex items-baseline gap-3 ${noWord ? "easy:hidden" : ""}`}>
+        <span className="num text-5xl font-bold leading-none easy:hidden sm:text-7xl">{mood.score}</span>
         <span className="text-2xl font-bold">{step}</span>
       </div>
       <StepScale steps={t.steps} active={moodStep(mood.score)} marker={mood.score} label={`${mood.score}/100 ${step}`} />
