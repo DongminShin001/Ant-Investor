@@ -10,6 +10,7 @@ import { BasisBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { HomeTitle } from "../home/HomeTitle";
 import { MoreList } from "../MoreList";
+import { PastCard } from "../past/PastCard";
 import { WhyCard } from "../play/WhyCard";
 import { CalendarPanel, MacroPanel, MoodPanel, TodaysWord } from "../SidePanels";
 import { Card, MoreLink, SectionTitle, Swap } from "../ui";
@@ -101,6 +102,7 @@ export async function NewsHome() {
 
       <div className="flex flex-wrap items-start gap-6 sm:gap-8">
         <div className="min-w-0 flex-[999_1_600px] space-y-6 sm:space-y-8">
+          <PastCard topic="wars" compact locale={locale} dict={dict} action={<MoreLink href={`/${locale}/then-vs-now`}>{dict.past.more}</MoreLink>} />
           <Card className="space-y-4 p-5 sm:p-8">
             <SectionTitle title={t.stocksTitle} sub={t.stocksSub} />
             {cards.length === 0 && <NotReady dict={dict} />}

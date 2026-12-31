@@ -2,10 +2,12 @@
 // (TypeScript enforces it through the Dictionary type).
 import brand from "../brand.json";
 import { me } from "./me.en";
+import { past } from "./past.en";
 import { terms } from "./terms.en";
 
 export const en = {
   me,
+  past,
   terms,
   meta: {
     title: brand.en,

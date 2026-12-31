@@ -3,9 +3,11 @@ import { MarketHero, IndexRow, StormBanner } from "@/components/home/MarketHero"
 import { MoverList } from "@/components/home/MoverList";
 import { MyIndexTeaser } from "@/components/home/MyIndexTeaser";
 import { JsonLd } from "@/components/JsonLd";
+import { PastCard } from "@/components/past/PastCard";
 import { WhyCard } from "@/components/play/WhyCard";
 import { WeekCards } from "@/components/home/WeekCards";
 import { CalendarPanel, MacroPanel, ProCard, TodaysWord } from "@/components/SidePanels";
+import { MoreLink } from "@/components/ui";
 import { NewsHome } from "@/components/news/NewsHome";
 import { getContent } from "@/content";
 import { SHOW_PRICES } from "@/content/mode";
@@ -61,6 +63,8 @@ export default async function TodayPage() {
 
       <div className="flex flex-wrap items-start gap-6 sm:gap-8">
         <div className="min-w-0 flex-[999_1_600px] space-y-6 sm:space-y-8">
+          <PastCard topic="wars" compact locale={locale} dict={dict} action={<MoreLink href={`/${locale}/then-vs-now`}>{dict.past.more}</MoreLink>} />
+
           <MoverList stocks={cards} dict={dict} locale={locale} intl={intl} />
 
           <WhyCard compact locale={locale} t={dict.play.why} start={dict.play.start} />

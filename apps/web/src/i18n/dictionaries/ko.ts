@@ -1,10 +1,12 @@
 import brand from "../brand.json";
 import type { Dictionary } from "./en";
 import { me } from "./me.ko";
+import { past } from "./past.ko";
 import { terms } from "./terms.ko";
 
 export const ko: Dictionary = {
   me,
+  past,
   terms,
   meta: {
     title: brand.ko,
