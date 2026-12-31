@@ -9,10 +9,11 @@ import { getNewsCards } from "@/content/news";
 import { getIndexData, getStockCards } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.myIndex.title };
+  return pageMeta({ path: "/my", title: dict.myIndex.title, description: dict.meta.description, index: false });
 }
 
 export default async function MyIndexPage() {

@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\" \"src/**/*.test.mjs\"",
     "sample:export": "node scripts/export-sample.mjs",
-    "sample:check": "node scripts/export-sample.mjs --check"
+    "sample:check": "node scripts/export-sample.mjs --check",
+    "pages:check": "node scripts/check-pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-kr": "^5.3.2",

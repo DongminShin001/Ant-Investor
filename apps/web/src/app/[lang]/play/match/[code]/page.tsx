@@ -6,8 +6,8 @@ import { AntGlyph } from "@/components/play/AntGlyph";
 import { Page } from "@/components/ui";
 import { fmt } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import { INVESTOR_TYPES, isInvestorType } from "@/lib/play";
-import { shareCard } from "@/lib/share-card";
 
 export function generateStaticParams() {
   return INVESTOR_TYPES.map((code) => ({ code }));
@@ -15,10 +15,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/play/match/[code]">): Promise<Metadata> {
   const { code } = await params;
-  const { locale, dict } = await getI18n();
+  const { dict } = await getI18n();
   const m = dict.play.match;
-  if (!isInvestorType(code)) return { title: m.title };
-  return shareCard("match", locale, fmt(m.metaTitle, { name: dict.play.type.types[code].name }), m.card);
+  const title = isInvestorType(code) ? fmt(m.metaTitle, { name: dict.play.type.types[code].name }) : m.title;
+  return pageMeta({ path: `/play/match/${code}`, title, description: m.card, picture: "match", index: false });
 }
 
 export default async function MatchPage({ params }: PageProps<"/[lang]/play/match/[code]">) {

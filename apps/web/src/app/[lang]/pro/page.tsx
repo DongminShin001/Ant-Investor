@@ -4,10 +4,11 @@ import { Card, Page } from "@/components/ui";
 import { PricesLater } from "@/components/news/PricesLater";
 import { SHOW_PRICES } from "@/content/mode";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { robots: SHOW_PRICES ? undefined : { index: false }, title: dict.nav.pro };
+  return pageMeta({ path: "/pro", title: dict.nav.pro, description: dict.pricing.title, index: SHOW_PRICES });
 }
 
 /** Ant Pro plan page. Pro is not on sale yet (Phase 4): the button says "coming soon". */

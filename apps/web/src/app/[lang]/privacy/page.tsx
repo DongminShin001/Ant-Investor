@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { Page, PageTitle } from "@/components/ui";
 import { fmt } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.me.privacy.title };
+  return pageMeta({ path: "/privacy", title: dict.me.privacy.title, description: dict.me.privacy.intro });
 }
 
 /** Must match what the code really does: update it together with the database or a new provider. */

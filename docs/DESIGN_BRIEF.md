@@ -1,6 +1,6 @@
-# Ant Investor: design brief
+# Antvestor: design brief
 
-Everything a designer (or an AI design tool) needs to design the Ant Investor UI.
+Everything a designer (or an AI design tool) needs to design the Antvestor UI.
 It covers what the app does, what each screen shows, what data exists, the rules,
 and what is weak today. The source of truth for scope is `ROADMAP.md`.
 
@@ -116,7 +116,7 @@ long as every theme and both up/down conventions work.
 
 ### 5.1 Global shell (every page)
 - Sample-data banner (temporary).
-- Logo 🐜 "Ant Investor" + slogan (desktop).
+- Logo 🐜 "Antvestor" + slogan (desktop).
 - Navigation: Today · Learn · My stocks (Soon) · Settings.
 - Language switcher, "Ant Pro" button.
 - Index ticker tape: S&P 500, Nasdaq, Dow, Russell 2000, VIX, US 10Y, Gold, Oil (value + % change).

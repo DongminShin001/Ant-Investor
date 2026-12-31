@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Page, PageTitle } from "@/components/ui";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.play.title };
+  return pageMeta({ path: "/play", title: dict.play.title, description: dict.play.intro });
 }
 
 export default async function PlayPage() {

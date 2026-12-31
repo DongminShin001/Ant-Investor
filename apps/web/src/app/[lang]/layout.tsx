@@ -5,7 +5,7 @@ import { CountVisit } from "@/components/shell/CountVisit";
 import { Footer, Header, navItems } from "@/components/shell/Header";
 import { KeepChoices } from "@/components/shell/KeepChoices";
 import { ThemeScript } from "@/components/shell/ThemeScript";
-import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
+import { SHOW_PRICES } from "@/content/mode";
 import { LOCALES } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { siteUrl } from "@/lib/site";
@@ -24,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${dict.meta.title} · ${dict.brand.slogan}`, template: `%s · ${dict.meta.title}` },
     description: SHOW_PRICES ? dict.meta.description : dict.news.description,
     metadataBase: new URL(siteUrl()),
-    // Made-up prices and reasons must never turn up in search results.
-    robots: IS_SAMPLE ? { index: false, follow: false } : undefined,
+    // For pages without their own metadata, such as "not found". The rest use pageMeta().
+    robots: { index: false },
   };
 }
 

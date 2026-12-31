@@ -78,6 +78,7 @@ investment advice in most countries).
 - [x] Accuracy report (`/accuracy`): a weekly check by a person of up to 20 random explanations, with every correction listed
 - [x] SEC filings in plain words on the stock page (fixed text per form and 8-K item, link to the original)
 - [x] Stock pages answer "Why is X stock up / down today?" for search engines, 10 stocks to start; sample mode is hidden from search
+- [x] Fast and easy to find: page text in the first HTML, one "stock market today" page (`/stock-market-today`), titles, link pictures and a page list for search engines, with a check in CI
 - [x] No text inside components: ESLint checks that it lives in the English and Korean dictionaries
 - [x] Ticker search (header box on desktop, `/search` on mobile)
 - [x] Design pass from `docs/DESIGN_BRIEF.md`: one icon set (lucide), simpler home, loading/error/stale states, logo, AA contrast, bigger chart markers
@@ -114,10 +115,12 @@ investment advice in most countries).
 - [ ] **Later, when there is money for it:** turn prices on. Buy Twelve Data Venture (from $149/month, $124 paid yearly), then switch on prices, charts, weather and "why it moved" (steps in `docs/ARCHITECTURE.md`, "Launching without prices")
 - [x] See whether visitors come back and whether pages break in their browser, free and without ids (`docs/VISITORS.md`)
 - [ ] **You:** turn that counting on for the real site (`docs/VISITORS.md`, "Turning it on")
-- [ ] Domain, Vercel Pro
+- [x] Name and domain: Antvestor, `antvestor.com`
+- [ ] Vercel Pro (its free plan is for non-commercial sites, so needed before ads or payments)
+- [ ] **You:** after real data is on, add the site to Google Search Console and Bing Webmaster Tools and send them `/sitemap.xml`
 - [ ] Google AdSense on the free tier
 - [x] One-minute morning email in English and Korean, built from published content (no per-user AI calls), with unsubscribe; off until real data is live
-- [ ] **You:** domain, Resend account and a postal address, then switch the morning email on (`docs/ACCOUNTS.md`)
+- [ ] **You:** Resend account (with `antvestor.com`) and a postal address, then switch the morning email on (`docs/ACCOUNTS.md`)
 - [ ] Review the privacy page before ads: ad networks collect data, and the page now says we share none
 - [ ] **Ant Pro**, Stripe ~$5.99/month: full "why it moved" history (free = last 30 days), unlimited My index stocks, instant big-move alerts, no ads
 
@@ -135,7 +138,9 @@ investment advice in most countries).
 
 ## Change log
 - 2026-12-30: The second AI (fact checker) moved from Groq to Vercel AI Gateway, because Dongmin cannot sign in to Groq. Same model (gpt-oss-120b), and it is in the gateway's free tier ($5 of use a month). Added a workflow that runs both AI tests by hand.
+- 2026-12-30: Made pages faster and easier to find (Dongmin asked for pages built around what people search). Added one "stock market today" page, because "why is the stock market down today" is searched far more than any single stock question; it does not say up or down until we have licensed prices. Fixed four sample pages that search engines were allowed to list. The app name now lives in one file, since it may change.
 - 2026-12-29: Built the economic calendar and the Ant Mood Meter without paid data, and connected the economic numbers to the agencies that make them. The mood meter now uses the Financial Stress Index of the US Treasury's research office instead of VIX, momentum and rising stocks, which need a licence; its steps run from "very nervous" to "very calm", because low stress is not the same as overexcitement. The calendar covers six reports (inflation, jobs, Fed, retail sales, GDP, spending). "Market expects", the market's reaction and consumer sentiment were dropped: no free source may be shown publicly.
+- 2026-12-30: The app is now called Antvestor (Korean: 개미베스터), with the address `antvestor.com`. Dongmin wanted a .com, `antinvestor.com` was taken, and this name keeps the ant.
 - 2026-12-30: When Google's newest free Gemini model is overloaded, the writer now moves on to the next free one (3.8 Flash, 3.6 Flash, 3.5 Flash-Lite). The first real test got only "busy" answers from the newest one.
 - 2026-12-30: The AI step stops after ten minutes and leaves the rest to the next run, because all free Gemini models can be overloaded at once and the job has 30 minutes. Amounts are now compared by value in both languages, so 200억 is right for $20 billion and 20억 is caught.
 - 2026-12-30: Grew from 10 to 30 stocks (Dongmin asked for at least the top 20 plus names like SpaceX, Palantir and IonQ): the 20 most valuable US companies on 2026-12-28 and ten others beginners follow. TSMC, SK hynix and ASML are left out because foreign companies file other forms with the SEC. Banks, insurers and brokers, companies that report no operating profit, and new listings get a sentence instead of a health grade. The news rules now also accept launches and big deals, and the home page lists companies without clear news in one short block.

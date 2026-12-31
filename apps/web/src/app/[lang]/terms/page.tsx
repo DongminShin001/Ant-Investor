@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Page, PageTitle } from "@/components/ui";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import { fmtDay } from "@/lib/format";
 import { TERMS, TERMS_READY } from "@/lib/terms";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.terms.title, robots: TERMS_READY ? undefined : { index: false } };
+  return pageMeta({ path: "/terms", title: dict.terms.title, description: dict.terms.intro, index: TERMS_READY });
 }
 
 export default async function TermsPage() {

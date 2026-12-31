@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { MarkToday } from "@/components/account/CloudSync";
 import { BasisBadge, KindBadge } from "@/components/Badges";
 import { Change } from "@/components/Change";
@@ -10,6 +9,7 @@ import { FilingsCard } from "@/components/stock/FilingsCard";
 import { BigPictureCard, ValueCard } from "@/components/stock/LongTermCards";
 import { stockNewsMetadata, StockNewsPage } from "@/components/news/StockNewsPage";
 import { HealthCard } from "@/components/stock/HealthCard";
+import { StockJsonLd } from "@/components/stock/StockJsonLd";
 import { StockTopBar } from "@/components/stock/StockTopBar";
 import { StockView } from "@/components/StockView";
 import { DataAge, NotReady } from "@/components/ContentStatus";
@@ -21,7 +21,7 @@ import { Swap } from "@/components/ui";
 import { DEFAULT_LOCALE, fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { fmtDay, fmtSignedPct, fmtUsd } from "@/lib/format";
-import { pageAlternates } from "@/lib/site";
+import { pageMeta } from "@/lib/page-meta";
 import { stockName } from "@/lib/universe";
 
 export async function generateStaticParams() {
@@ -38,22 +38,19 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/stock/[tic
   if (!s) return stockNewsMetadata(ticker);
   // The question people type into a search engine, answered in the description.
   const title = fmt(dict.seo[direction(s.changePct)], { name: stockName(s, locale), ticker: s.ticker });
-  return {
-    title,
-    description: `${fmtDay(s.today.time, LOCALE_META[locale].intl)}: ${s.easy}`,
-    alternates: pageAlternates(`/stock/${s.ticker}`, locale),
-  };
+  return pageMeta({ path: `/stock/${s.ticker}`, title, description: `${fmtDay(s.today.time, LOCALE_META[locale].intl)}: ${s.easy}` });
 }
 
 const direction = (pct: number) => (pct > 0 ? "up" : pct < 0 ? "down" : "flat");
 
-export default function StockPage({ params }: PageProps<"/[lang]/stock/[ticker]">) {
-  // Params are read inside Suspense so the page shell can show instantly.
-  return (
-    <Suspense fallback={<div className="mx-auto h-[80vh] w-full max-w-6xl animate-pulse px-4 py-6" />}>
-      {params.then(({ ticker }) => (SHOW_PRICES ? <StockContent ticker={ticker} /> : <StockNewsPage ticker={ticker} />))}
-    </Suspense>
-  );
+// The whole page is built ahead of time, so its text is in the first HTML: phones show it before
+// any script runs, and search engines and AI assistants can read it. Don't wrap it in <Suspense>:
+// React then sends the text hidden and needs a script to show it.
+export const ensureStatic = "navigation";
+
+export default async function StockPage({ params }: PageProps<"/[lang]/stock/[ticker]">) {
+  const { ticker } = await params;
+  return SHOW_PRICES ? <StockContent ticker={ticker} /> : <StockNewsPage ticker={ticker} />;
 }
 
 async function StockContent({ ticker }: { ticker: string }) {
@@ -74,6 +71,7 @@ async function StockContent({ ticker }: { ticker: string }) {
   return (
     <div className="mx-auto w-full max-w-wide space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8 xl:px-10">
       <MarkToday />
+      <StockJsonLd ticker={s.ticker} name={name} title={fmt(dict.seo[`${direction(s.changePct)}On`], { name, date: fmtDay(today.time, intl) })} day={today.basis === "none" ? undefined : today.time} />
       <StockTopBar locale={locale} dict={dict} />
 
       {/* Header */}

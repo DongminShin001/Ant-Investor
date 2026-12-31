@@ -92,7 +92,7 @@ export function RecapApp({
   const toFile = () =>
     new Promise<File | null>((resolve) =>
       canvas.current
-        ? canvas.current.toBlob((b) => resolve(b && new File([b], `ant-investor-${year}.png`, { type: "image/png" })), "image/png")
+        ? canvas.current.toBlob((b) => resolve(b && new File([b], `antvestor-${year}.png`, { type: "image/png" })), "image/png")
         : resolve(null),
     );
 

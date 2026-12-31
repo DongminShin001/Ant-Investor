@@ -1,3 +1,4 @@
+import brand from "../brand.json";
 import type { Dictionary } from "./en";
 import { me } from "./me.ko";
 import { terms } from "./terms.ko";
@@ -6,7 +7,7 @@ export const ko: Dictionary = {
   me,
   terms,
   meta: {
-    title: "개미 인베스터",
+    title: brand.ko,
     description: "매일 차트 보지 마세요. 큰 흐름을 보세요. 초보 투자자를 위해 주가 움직임을 쉽게 설명합니다.",
   },
   brand: {
@@ -239,7 +240,7 @@ export const ko: Dictionary = {
   },
   learn: {
     title: "개미 교실",
-    intro: "개미 인베스터에서 보게 될 용어들을 짧고 쉽게 설명해요.",
+    intro: `${brand.ko}에서 보게 될 용어들을 짧고 쉽게 설명해요.`,
     tip: "개미 팁",
     searchPlaceholder: "용어 찾기",
     noMatch: "찾는 용어가 없어요.",
@@ -739,6 +740,12 @@ export const ko: Dictionary = {
     },
   },
   seo: {
+    homePrices: "오늘 주식이 왜 올랐고 왜 내렸는지, 쉬운 말로",
+    homeNews: "오늘의 미국 주식·경제 뉴스를 쉬운 말로",
+    stock: "{name}에 무슨 일이 있었나요? 최신 뉴스, 공식 공시, 회사 건강을 쉬운 말로 알려드려요. 미국 장이 열린 날마다 업데이트해요.",
+    calendar: "{name}: 다음 발표일과 주식에 주는 의미",
+    learn: "주식 용어 쉽게 배우기",
+    numbers: "미국 물가, 금리, 고용 같은 경제 숫자를 쉬운 말로 설명하고 다음 발표일도 알려드려요.",
     up: "{name}({ticker}) 주가, 오늘 왜 올랐나요?",
     down: "{name}({ticker}) 주가, 오늘 왜 내렸나요?",
     flat: "{name}({ticker}) 주가, 오늘 무슨 일이 있었나요?",
@@ -746,13 +753,36 @@ export const ko: Dictionary = {
     downOn: "{date}, {name} 주가는 왜 내렸나요?",
     flatOn: "{date}, {name} 주가에 무슨 일이 있었나요?",
   },
+  // /stock-market-today: "미국 증시 왜 떨어졌나"를 검색하는 사람을 위한 페이지.
+  market: {
+    link: "오늘 미국 증시",
+    more: "오늘 증시 더 보기",
+    up: "오늘 미국 증시, 왜 올랐나요?",
+    down: "오늘 미국 증시, 왜 떨어졌나요?",
+    flat: "오늘 미국 증시, 왜 제자리인가요?",
+    noPrices: "오늘 미국 증시: 어떤 뉴스가 있었는지 쉬운 말로",
+    description: "미국 증시와 경제에 무슨 일이 있었는지 쉬운 말로 설명하고, 바탕이 된 뉴스도 연결해 드려요. 미국 장이 열린 날마다 업데이트해요.",
+    descriptionPrices: "{date} 미국 주식이 왜 올랐거나 내렸는지 쉬운 말로 설명하고, 바탕이 된 뉴스도 연결해 드려요.",
+    latest: "가장 최근에 확인한 {date} 장에 관한 내용이에요.",
+    honest: "아직 주가 데이터가 없어서 시장이 얼마나 움직였는지는 보여드릴 수 없어요. 그래서 무슨 일이 있었는지만 알려드리고, 주가에 준 영향은 짐작하지 않아요.",
+    whyTitle: "증시는 왜 오르고 내리나요?",
+    whySub: "크게 움직인 날은 이 다섯 가지로 설명될 때가 많아요.",
+    reasons: {
+      fed: { title: "금리", body: "미국 중앙은행(연준)이 금리를 올리면 대출은 비싸지고 예금 이자는 늘어서 주식의 매력이 줄 수 있어요. 금리를 내리면 반대일 때가 많아요." },
+      cpi: { title: "물가", body: "물가가 예상보다 빨리 오르면, 높은 금리가 오래갈까 봐 투자자들이 걱정해요." },
+      jobs: { title: "일자리", body: "일자리가 늘면 돈을 쓸 사람도 늘어요. 하지만 고용이 너무 좋으면 금리가 높게 유지될 수 있어서, 좋은 소식이 나온 날 주가가 내리기도 해요." },
+      companies: { title: "초대형 회사의 실적", body: "S&P 500에서 아주 큰 회사 몇 곳이 차지하는 비중이 커요. 그중 한 곳이 예상 밖의 결과를 내면 지수 전체가 움직일 수 있어요." },
+      shock: { title: "예상 못 한 일", body: "전쟁, 새로운 관세, 은행 문제처럼 아무도 대비하지 못한 일이 생기면 주가가 빠르게 움직일 수 있어요." },
+    },
+    unknown: "아무도 이유를 모르는 날도 있어요. 작은 움직임에는 뚜렷한 이유가 없을 때가 많고, 이유를 찾지 못하면 그렇다고 말씀드려요.",
+  },
   footer: {
-    disclaimer: "개미 인베스터는 교육과 재미를 위한 서비스이며 투자 조언이 아닙니다. AI 요약은 틀리거나 오래된 정보일 수 있습니다. 가격은 지연된 데이터이며 실시간이 아닙니다. 매매 전에 반드시 직접 확인하세요.",
+    disclaimer: `${brand.ko}는 교육과 재미를 위한 서비스이며 투자 조언이 아닙니다. AI 요약은 틀리거나 오래된 정보일 수 있습니다. 가격은 지연된 데이터이며 실시간이 아닙니다. 매매 전에 반드시 직접 확인하세요.`,
     charts: "차트: TradingView Lightweight Charts™",
     prices: "Data provided by Twelve Data",
     news: "뉴스 검색: GDELT Project",
     // The agencies ask for exactly these words, so they are English in every language.
-    official: "BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov. The Effective Federal Funds Rate data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Effective Federal Funds Rate data by Ant Investor, does not sanction or endorse any particular republication, and has no liability for your use.",
+    official: `BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov. The Effective Federal Funds Rate data is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the Effective Federal Funds Rate data by ${brand.en}, does not sanction or endorse any particular republication, and has no liability for your use.`,
   },
   status: {
     title: "데이터 상태",
@@ -811,7 +841,7 @@ export const ko: Dictionary = {
     pending: "쉬운 설명은 아직 준비 중이에요. 먼저 뉴스 제목을 보여드려요.",
     earlier: "지난 소식",
     stockTitle: "{name}, 어떤 소식이 있나요?",
-    seoTitle: "{name}({ticker}) 뉴스 쉽게 보기",
+    seoTitle: "{name}({ticker}) 주식 뉴스, 오늘 무슨 일이 있었나요?",
     howMade: "AI가 뉴스 제목과 공시를 보고 쓰고, 다른 AI가 한 번 더 확인했어요. 그래도 틀릴 수 있으니 원문도 함께 읽어 보세요.",
     notAdvice: "무슨 일이 있었는지만 알려드려요. 사거나 팔라는 뜻이 아니에요.",
     basis: { official: "회사 발표", news: "뉴스", none: "출처 없음" },
@@ -835,7 +865,7 @@ export const ko: Dictionary = {
       ctaButton: "내 종목 고르기",
     },
     start: { benefits: ["내 종목 소식을 한 화면에", "회사 공시를 쉬운 말로", "내가 산 이유를 적는 투자 일기"], reasonIntro: "한두 줄이면 충분해요. 그 회사 소식 옆에 다시 보여드릴게요." },
-    disclaimer: "개미 인베스터는 교육과 재미를 위한 서비스이며 투자 조언이 아닙니다. AI 요약은 틀리거나 오래된 정보일 수 있습니다. 매매 전에 반드시 직접 확인하세요.",
+    disclaimer: `${brand.ko}는 교육과 재미를 위한 서비스이며 투자 조언이 아닙니다. AI 요약은 틀리거나 오래된 정보일 수 있습니다. 매매 전에 반드시 직접 확인하세요.`,
     status: {
       why: { name: "쉬운 말 뉴스", what: "AI가 쓴 뉴스 요약. 사실 확인을 통과해야 공개돼요" },
       schedule: "평일 미국 장이 끝난 뒤 업데이트해요. 실패하면 그날 밤과 다음 날 아침에 다시 시도해요.",

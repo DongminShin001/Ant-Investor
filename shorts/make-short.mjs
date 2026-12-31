@@ -18,7 +18,7 @@ const { values: args } = parseArgs({
     lang: { type: "string", default: "en" },
     out: { type: "string", default: "out" },
     check: { type: "boolean", default: false },
-    site: { type: "string", default: "ant-investor.vercel.app" },
+    site: { type: "string", default: "antvestor.com" },
   },
 });
 

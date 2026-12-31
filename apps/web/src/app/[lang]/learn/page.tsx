@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { Glossary } from "@/components/learn/Glossary";
 import { Page, PageTitle } from "@/components/ui";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.learn.title };
+  return pageMeta({ path: "/learn", title: dict.seo.learn, description: dict.learn.intro });
 }
 
 export default async function LearnPage() {

@@ -6,12 +6,13 @@ import { getContent, getPiece } from "@/content";
 import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import { Change } from "@/components/Change";
 import { fmtNum } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.numbers.title };
+  return pageMeta({ path: "/numbers", title: dict.numbers.title, description: dict.seo.numbers });
 }
 
 export default async function NumbersPage() {

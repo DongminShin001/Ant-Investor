@@ -2,6 +2,7 @@ import { HomeTitle } from "@/components/home/HomeTitle";
 import { MarketHero, IndexRow, StormBanner } from "@/components/home/MarketHero";
 import { MoverList } from "@/components/home/MoverList";
 import { MyIndexTeaser } from "@/components/home/MyIndexTeaser";
+import { JsonLd } from "@/components/JsonLd";
 import { WhyCard } from "@/components/play/WhyCard";
 import { WeekCards } from "@/components/home/WeekCards";
 import { CalendarPanel, MacroPanel, ProCard, TodaysWord } from "@/components/SidePanels";
@@ -11,7 +12,8 @@ import { SHOW_PRICES } from "@/content/mode";
 import { getIndexData, getStockCards, type IndexData } from "@/content/stocks";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
-import { pageAlternates } from "@/lib/site";
+import { pageMeta } from "@/lib/page-meta";
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 
 /** Only the last year (+1 day) is needed for the home index card. */
@@ -25,18 +27,29 @@ function lastYear(data: IndexData) {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { locale } = await getI18n();
-  return { alternates: pageAlternates("", locale) };
+  const { dict } = await getI18n();
+  const about = SHOW_PRICES ? dict.seo.homePrices : dict.seo.homeNews;
+  const meta = await pageMeta({ path: "", description: SHOW_PRICES ? dict.meta.description : dict.news.description });
+  return { ...meta, title: { absolute: `${dict.meta.title} · ${about}` } };
 }
 
 export default async function TodayPage() {
-  if (!SHOW_PRICES) return <NewsHome />;
   const { locale, dict } = await getI18n();
+  // Tells search engines the site's name, so results show it instead of the address.
+  const site = <JsonLd data={{ "@type": "WebSite", name: dict.meta.title, url: `${siteUrl()}/${locale}`, inLanguage: locale }} />;
+  if (!SHOW_PRICES)
+    return (
+      <>
+        {site}
+        <NewsHome />
+      </>
+    );
   const intl = LOCALE_META[locale].intl;
   const [bigMove, indexData, cards] = await Promise.all([getContent("bigMove"), getIndexData(), getStockCards(dict)]);
 
   return (
     <div className="mx-auto w-full max-w-wide space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12 xl:px-10">
+      {site}
       {/* On big-move days the home page leads with what happened (no separate tab). */}
       {bigMove?.active && <StormBanner storm={bigMove} locale={locale} intl={intl} dict={dict} />}
 

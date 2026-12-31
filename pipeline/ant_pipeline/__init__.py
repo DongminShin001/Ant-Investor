@@ -1,1 +1,1 @@
-"""Ant Investor pipeline. See docs/ARCHITECTURE.md for the full flow."""
+"""Antvestor pipeline. See docs/ARCHITECTURE.md for the full flow."""

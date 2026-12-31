@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Ant Investor explains in plain words why a stock went up or down today (Easy = one sentence, Advanced = paragraph + drivers), plus a macro panel (Ant Mood Meter, indicators, econ calendar). Full design: `docs/ARCHITECTURE.md`.
+Antvestor explains in plain words why a stock went up or down today (Easy = one sentence, Advanced = paragraph + drivers), plus a macro panel (Ant Mood Meter, indicators, econ calendar). Full design: `docs/ARCHITECTURE.md`.
 
 **Market:** a US service. English is the default and source language with Korean alongside; dollars, US indices and US conventions in both.
 
@@ -32,6 +32,7 @@ npm run typecheck    # next typegen && tsc --noEmit
 npm test             # node --test on *.test.ts and *.test.mjs in src (pure logic only)
 npm run sample:check # sample content still matches the pipeline's test fixture
 npm run build
+npm run pages:check  # after a build: is every page ready for search engines?
 ```
 
 Test files import with the `.ts` ending because Node runs them directly.
@@ -73,6 +74,8 @@ Web structure:
 - **Easy / Advanced:** `data-mode` on `<html>`, saved on the device, Easy by default (`src/lib/view-mode.ts`, `<ModeToggle>`). Both versions are rendered; hide one with the Tailwind variants `easy:hidden` / `adv:hidden`, or use `<Swap easy adv>`. Easy must never show trading terms (P/E, RSI, 200-day average, short covering, VIX): give a new label an everyday version (`easy…` keys in the dictionaries) or make it Advanced only.
 - **Short phone pages:** long lists use `<MoreList>` (a few rows, then "Show all"), side panels use `<Panel>` (one line on phones that opens with a tap).
 - **Trust:** each explanation has a `basis` (`official`, `news`, `none`) set by code, not by the AI. Sample mode must stay `noindex`.
+- **Search and speed:** every page makes its metadata with `pageMeta()` (never set `robots` by hand), and its text must be in the first HTML: no `loading.tsx` or `<Suspense>` around main content. A title says up or down only with real closing prices. See "Speed and search engines" in `docs/ARCHITECTURE.md`.
+- **App name:** only in `src/i18n/brand.json`; use `brand.en` / `brand.ko` in the dictionaries.
 - **Icons:** lucide-react only; no emoji in the UI. Shared badges (weather, move kind, value) live in `src/components/Badges.tsx`.
 - **My index:** the user's own equal-weight basket, stored in localStorage (`src/lib/my-index.ts`, free limit 5) until sign-in; return and DCA math in `src/lib/index-math.ts`.
 - **Diary, streak, recap, account:** strings in `src/i18n/dictionaries/me.{en,ko}.ts` (`dict.me`). Everything is stored on the device first (`src/lib/diary.ts`, `streak.ts`); `src/lib/cloud.ts` syncs it after sign-in (newest version of a note wins, deletes leave an empty marker). Pure logic with tests: `diary-model.ts`, `market-days.ts`. `lib/journal.ts` ("why I bought") is a view of the diary. Put `<MarkToday />` on, or call `markToday()` from, anything that should count for the streak; never count trades. Diary text is shown exactly as written, never translated or sent to an AI. If what we store changes, update `/privacy` and `docs/ACCOUNTS.md` too.

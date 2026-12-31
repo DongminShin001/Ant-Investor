@@ -32,6 +32,7 @@ jobs:
       - run: npm test
       - run: npm run sample:check
       - run: npm run build
+      - run: npm run pages:check
 
   pipeline:
     name: Pipeline (ruff, mypy, pytest)

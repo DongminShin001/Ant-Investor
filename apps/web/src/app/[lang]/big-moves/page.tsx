@@ -9,12 +9,13 @@ import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { PricesLater } from "@/components/news/PricesLater";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import { fmtDay, fmtNum, fmtSignedPct } from "@/lib/format";
 import { PAST_DROPS } from "@/lib/history";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { robots: SHOW_PRICES ? undefined : { index: false }, title: dict.bigMoves.title };
+  return pageMeta({ path: "/big-moves", title: dict.bigMoves.title, description: dict.bigMoves.intro, index: SHOW_PRICES });
 }
 
 /** Where the drawdown bar ends (−35%), and the zone sizes on it. */

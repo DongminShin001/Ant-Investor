@@ -7,11 +7,12 @@ import { LOCALE_META } from "@/i18n/config";
 import { PricesLater } from "@/components/news/PricesLater";
 import { SHOW_PRICES } from "@/content/mode";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import { PAST_YEARS } from "@/lib/history";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { robots: SHOW_PRICES ? undefined : { index: false }, title: dict.bigPicture.title };
+  return pageMeta({ path: "/big-picture", title: dict.bigPicture.title, description: dict.bigPicture.intro, index: SHOW_PRICES });
 }
 
 /** "Mon Dec 7 – Fri Dec 11" style range in the reader's language. */
