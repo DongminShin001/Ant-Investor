@@ -1,4 +1,4 @@
-# 🐜 Ant Investor
+# 🐜 Antvestor
 
 Stock moves explained simply, for everyday ("ant") investors. See **why a stock
 went up or down today** in one sentence (Easy) or with the full drivers

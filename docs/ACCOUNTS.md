@@ -20,7 +20,7 @@ only after step 2.
 
 ## 2. Email for real people
 
-1. Buy a domain and verify it at [resend.com](https://resend.com). Free: 100 emails a day,
+1. Verify `antvestor.com` at [resend.com](https://resend.com). Free: 100 emails a day,
    3,000 a month. $20 a month after that.
 2. Supabase **Authentication > SMTP**: use Resend, so sign-in codes reach everyone.
 3. **Authentication > Emails:** paste `supabase/templates/code.html` into both "Confirm sign up"

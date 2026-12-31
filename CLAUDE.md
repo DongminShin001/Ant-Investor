@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Ant Investor explains in plain words why a stock went up or down today (Easy = one sentence, Advanced = paragraph + drivers), plus a macro panel (Ant Mood Meter, indicators, econ calendar). Full design: `docs/ARCHITECTURE.md`.
+Antvestor explains in plain words why a stock went up or down today (Easy = one sentence, Advanced = paragraph + drivers), plus a macro panel (Ant Mood Meter, indicators, econ calendar). Full design: `docs/ARCHITECTURE.md`.
 
 **Market:** a US service. English is the default and source language with Korean alongside; dollars, US indices and US conventions in both.
 

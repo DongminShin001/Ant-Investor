@@ -1,4 +1,4 @@
-/** Ant Investor mark: a simple geometric ant (head, body, abdomen) climbing an up-line. */
+/** Antvestor mark: a simple geometric ant (head, body, abdomen) climbing an up-line. */
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
