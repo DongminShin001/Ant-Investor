@@ -10,11 +10,12 @@ Neither proves a text true. They make sure it says nothing our facts don't.
 
 from __future__ import annotations
 
+import calendar
 import json
 import math
 import re
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -204,6 +205,18 @@ def _is_known(number: str, facts: Facts, words: set[str]) -> bool:
     return any(abs(round(abs(n), decimals) - value) < 1e-9 for n in facts.numbers.values())
 
 
+def _spoken_dates(subject: str) -> re.Pattern[str] | None:
+    """The subject's own date as people write it: "April 9" and "4월 9일" for 2025-04-09."""
+    if not (m := re.search(r"\d{4}-\d{2}-\d{2}", subject)):
+        return None
+    day = date.fromisoformat(m[0])
+    name = calendar.month_name[day.month]
+    return re.compile(
+        rf"\b(?:{name}|{name[:3]}\.?)\s?{day.day}\b"
+        rf"|(?<!\d){day.month}월(?:\s?{day.day}일)?|(?<!\d){day.day}일"
+    )
+
+
 def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> list[str]:
     problems: list[str] = []
     expected = {(lang, name) for lang in LANGS for name in max_length}
@@ -238,6 +251,7 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
     named = [facts.subject, *facts.numbers, *(h.title for h in facts.headlines), "S&P 500"]
     words = {n for text in named for n in _numbers_in(text)}
     values = [v for text in named for _, v in _amounts_in(text)] + [float(w) for w in words]
+    dates = _spoken_dates(facts.subject)
     for t in draft.texts:
         where = f"{t.lang}.{t.field}"
         if not t.text.strip():
@@ -247,6 +261,8 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
         if len(t.text) > max_length[t.field]:
             problems.append(f"{where} is longer than {max_length[t.field]} characters")
         rest = _COVID.sub(" ", t.text)
+        if dates:
+            rest = dates.sub(" ", rest)
         for amount, value in _amounts_in(t.text):
             rest = rest.replace(amount, " ", 1)
             if not any(math.isclose(value, v) for v in values):

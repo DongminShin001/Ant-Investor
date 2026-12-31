@@ -101,3 +101,9 @@ def test_without_a_headline_only_an_honest_unknown_or_the_market_passes() -> Non
     market = FACTS.model_copy(update={"scope": "market"})
     with_market = draft("The whole market rose.", "시장 전체가 올랐어요.", [])
     assert rule_problems(with_market, market, {"text": 120}) == []
+
+
+def test_the_day_may_be_written_as_people_say_it() -> None:
+    assert problems(draft("Tesla rose on December 22, 2026.", "12월 22일에 올랐어요.")) == []
+    assert problems(draft("Tesla rose on December 23."))
+    assert problems(draft("Tesla rose.", "11월 22일에 올랐어요."))
