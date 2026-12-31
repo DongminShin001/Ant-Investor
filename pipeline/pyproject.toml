@@ -1,7 +1,7 @@
 [project]
 name = "ant-pipeline"
 version = "0.1.0"
-description = "Ant Investor data + AI pipeline: fetch, detect changes, summarize in batches, cache."
+description = "Antvestor data + AI pipeline: fetch, detect changes, summarize in batches, cache."
 requires-python = ">=3.12"
 dependencies = [
   "httpx>=0.27",

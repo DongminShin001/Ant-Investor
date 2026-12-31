@@ -1,6 +1,6 @@
-# Ant Investor architecture
+# Antvestor architecture
 
-Ant Investor explains, in plain words, **why a stock went up or down today**, plus a
+Antvestor explains, in plain words, **why a stock went up or down today**, plus a
 small macro panel (Ant Mood Meter, key indicators, economic calendar). It has an
 **Easy** view for beginners and an **Advanced** view with the details.
 
@@ -264,7 +264,8 @@ To see the launch version with sample data: `SHOW_PRICES=off npm run dev`.
 - **Name and address.** The app's name is only in `src/i18n/brand.json`; the site, the email and the
   shorts read it from there. After a rename also check the Korean endings after the name (는/은,
   를/을), run `node shorts/cards.mjs` for the link pictures, and look at the logo. The address is
-  the `SITE_URL` setting (in Vercel and in GitHub).
+  `antvestor.com` (`www` forwards to it). The site takes it from Vercel by itself; set `SITE_URL` only
+  to override it. The morning email needs `SITE_URL` in GitHub.
 
 ## Status page
 
