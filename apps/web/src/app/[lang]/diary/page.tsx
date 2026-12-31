@@ -41,7 +41,7 @@ export default async function DiaryPage() {
     ),
   };
   return (
-    <Page narrow>
+    <Page>
       <PageTitle title={dict.me.diary.title} intro={dict.me.diary.intro} />
       <DiaryApp t={dict.me.diary} intl={LOCALE_META[locale].intl} facts={facts} />
     </Page>

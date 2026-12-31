@@ -29,41 +29,43 @@ export function DiaryApp({ t, intl, facts }: { t: T; intl: string; facts: Market
   const record = trackRecord(all);
 
   return (
-    <div className="space-y-5">
-      <Rules t={t} />
+    <div className="space-y-5 xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-start xl:gap-x-6 xl:space-y-0">
+      <div className="space-y-5">
+        <Rules t={t} />
 
-      {writing && today ? (
-        <EntryForm t={t} intl={intl} facts={facts} today={today} onDone={() => setWriting(false)} />
-      ) : (
-        <button type="button" onClick={() => setWriting(true)} className={`${PRIMARY} min-h-14 w-full text-[17px]`}>
-          <PenLine className="h-5 w-5" aria-hidden /> {t.write}
-        </button>
-      )}
+        {writing && today ? (
+          <EntryForm t={t} intl={intl} facts={facts} today={today} onDone={() => setWriting(false)} />
+        ) : (
+          <button type="button" onClick={() => setWriting(true)} className={`${PRIMARY} min-h-14 w-full text-[17px]`}>
+            <PenLine className="h-5 w-5" aria-hidden /> {t.write}
+          </button>
+        )}
 
-      {due && (
-        <section className="space-y-4 rounded-3xl border border-border bg-cream p-6">
-          <div className="space-y-1">
-            <h2 className="text-xl font-black">{t.lookBackTitle}</h2>
-            <p className="text-sm text-muted">{t.lookBackHint}</p>
-          </div>
-          <Note key={due.id} e={due} t={t} intl={intl} facts={facts} today={today} review />
-        </section>
-      )}
+        {due && (
+          <section className="space-y-4 rounded-3xl border border-border bg-cream p-6">
+            <div className="space-y-1">
+              <h2 className="text-xl font-black">{t.lookBackTitle}</h2>
+              <p className="text-sm text-muted">{t.lookBackHint}</p>
+            </div>
+            <Note key={due.id} e={due} t={t} intl={intl} facts={facts} today={today} review />
+          </section>
+        )}
 
-      {notes.length > 0 && (
-        <section className="space-y-4 rounded-3xl border border-border bg-panel p-6">
-          <div className="space-y-1">
-            <h2 className="text-xl font-black">{t.recordTitle}</h2>
-            <p className="text-sm text-faint">{t.recordHint}</p>
-          </div>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label={t.notes} value={String(record.notes)} />
-            <Stat label={t.plansKept} value={record.keptPct === null ? null : `${record.keptPct}%`} empty={t.plansKeptNone} />
-            <Stat label={t.scaredSells} value={String(record.scaredSells)} />
-            <Stat label={t.fomoBuys} value={String(record.fomoBuys)} />
-          </dl>
-        </section>
-      )}
+        {notes.length > 0 && (
+          <section className="space-y-4 rounded-3xl border border-border bg-panel p-6">
+            <div className="space-y-1">
+              <h2 className="text-xl font-black">{t.recordTitle}</h2>
+              <p className="text-sm text-faint">{t.recordHint}</p>
+            </div>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <Stat label={t.notes} value={String(record.notes)} />
+              <Stat label={t.plansKept} value={record.keptPct === null ? null : `${record.keptPct}%`} empty={t.plansKeptNone} />
+              <Stat label={t.scaredSells} value={String(record.scaredSells)} />
+              <Stat label={t.fomoBuys} value={String(record.fomoBuys)} />
+            </dl>
+          </section>
+        )}
+      </div>
 
       <section className="space-y-4">
         <h2 className="text-xl font-black sm:text-2xl">{t.listTitle}</h2>
@@ -92,7 +94,7 @@ export function DiaryApp({ t, intl, facts }: { t: T; intl: string; facts: Market
         )}
       </section>
 
-      <p className="px-1 text-xs leading-relaxed text-faint" aria-live="polite">
+      <p className="col-span-full px-1 text-xs leading-relaxed text-faint xl:pt-5" aria-live="polite">
         {cloud.status === "in" ? (cloud.sync === "error" ? t.syncError : t.synced) : t.deviceOnly} {t.notAdvice}
       </p>
     </div>

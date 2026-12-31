@@ -69,7 +69,7 @@ async function StockContent({ ticker }: { ticker: string }) {
   );
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8">
+    <div className="mx-auto w-full max-w-wide space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8 xl:px-10">
       <MarkToday />
       <StockJsonLd ticker={s.ticker} name={name} title={fmt(dict.seo[`${direction(s.changePct)}On`], { name, date: fmtDay(today.time, intl) })} day={today.basis === "none" ? undefined : today.time} />
       <StockTopBar locale={locale} dict={dict} />

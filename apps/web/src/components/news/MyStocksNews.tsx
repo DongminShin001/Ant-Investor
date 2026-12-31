@@ -26,8 +26,35 @@ export function MyStocksNews({ cards, locale, intl, labels }: { cards: NewsCard[
   const t = labels.my;
   const tickers = useMyIndex();
   const mine = cards.filter((c) => tickers.includes(c.ticker));
+  // Companies whose news could not be read are not counted as quiet.
+  const read = mine.filter((c) => c.day);
+  const inNews = read.filter((c) => c.text || c.headline).length;
+  const counts = [
+    { key: "news", n: inNews, label: t.inNews, bar: "bg-accent-bg" },
+    { key: "quiet", n: read.length - inNews, label: t.quiet, bar: "bg-ghost" },
+  ];
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${mine.length > 0 ? "xl:grid xl:grid-cols-2 xl:items-start xl:gap-6 xl:space-y-0" : ""}`}>
+      {read.length > 0 && (
+        <section className="col-span-full flex flex-wrap rounded-3xl border border-border bg-panel">
+          <p className="flex min-w-0 flex-[3_1_420px] items-center p-5 text-xl font-bold leading-snug sm:p-9 sm:text-[28px]">
+            {inNews === 0 ? t.briefNone : read.length === 1 ? t.briefOne : fmt(t.brief, { n: inNews, total: read.length })}
+          </p>
+          <div className="min-w-0 flex-[2_1_300px] space-y-4 border-t border-border p-5 sm:p-9 md:border-l md:border-t-0">
+            <div className="flex h-3.5 gap-1.5 overflow-hidden rounded-full" aria-hidden>
+              {counts.map((c) => c.n > 0 && <span key={c.key} className={c.bar} style={{ flex: c.n }} />)}
+            </div>
+            <dl className="flex gap-8">
+              {counts.map((c) => (
+                <div key={c.key} className="flex flex-col-reverse">
+                  <dt className="text-sm text-muted">{c.label}</dt>
+                  <dd className="num text-3xl font-bold">{c.n}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )}
       {mine.length > 0 && (
         <section className="space-y-4 rounded-3xl border border-border bg-panel p-5 sm:p-7">
           <h2 className="text-xl font-black sm:text-2xl">{t.listTitle}</h2>

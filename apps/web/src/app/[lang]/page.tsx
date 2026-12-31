@@ -50,7 +50,7 @@ export default async function TodayPage() {
   const [bigMove, indexData, cards] = await Promise.all([getContent("bigMove"), getIndexData(), getStockCards(dict)]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto w-full max-w-wide space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12 xl:px-10">
       {site}
       {/* On big-move days the home page leads with what happened (no separate tab). */}
       {bigMove?.active && <StormBanner storm={bigMove} locale={locale} intl={intl} dict={dict} />}
@@ -63,13 +63,12 @@ export default async function TodayPage() {
 
       <div className="flex flex-wrap items-start gap-6 sm:gap-8">
         <div className="min-w-0 flex-[999_1_600px] space-y-6 sm:space-y-8">
+          <WeekCards dict={dict} locale={locale} />
           <PastCard topic="wars" compact locale={locale} dict={dict} action={<MoreLink href={`/${locale}/then-vs-now`}>{dict.past.more}</MoreLink>} />
 
           <MoverList stocks={cards} dict={dict} locale={locale} intl={intl} />
 
           <WhyCard compact locale={locale} t={dict.play.why} start={dict.play.start} />
-
-          <WeekCards dict={dict} locale={locale} />
 
           {indexData && (
             <MyIndexTeaser
@@ -88,7 +87,7 @@ export default async function TodayPage() {
           )}
         </div>
 
-        <aside className="min-w-0 flex-[1_1_320px] space-y-3 md:space-y-4" aria-label={dict.home.dashboardTitle}>
+        <aside className="min-w-0 flex-[1_1_320px] space-y-3 xl:flex-[1_1_380px] md:space-y-4" aria-label={dict.home.dashboardTitle}>
           <MacroPanel dict={dict} locale={locale} />
           <CalendarPanel dict={dict} intl={intl} locale={locale} />
           <TodaysWord dict={dict} locale={locale} />

@@ -18,10 +18,10 @@ export function Swap({ easy, adv }: { easy: React.ReactNode; adv: React.ReactNod
   );
 }
 
-/** Page width and side padding used by every page. */
+/** Page width and side padding. Pages use the whole window; `narrow` is only for long text, quizzes and forms. */
 export function Page({ children, narrow = false }: { children: React.ReactNode; narrow?: boolean }) {
   return (
-    <div className={`mx-auto w-full ${narrow ? "max-w-3xl" : "max-w-6xl"} space-y-8 px-4 pb-16 pt-8 sm:px-8 sm:pt-12`}>
+    <div className={`mx-auto w-full ${narrow ? "max-w-3xl" : "max-w-wide xl:px-10"} space-y-8 px-4 pb-16 pt-8 sm:px-8 sm:pt-12`}>
       {children}
     </div>
   );
