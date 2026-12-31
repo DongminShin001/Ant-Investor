@@ -5,12 +5,13 @@ import { getContent } from "@/content";
 import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 const NEEDS_PRICES: readonly string[] = ["prices", "market"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.status.title, description: dict.status.intro };
+  return pageMeta({ path: "/status", title: dict.status.title, description: dict.status.intro });
 }
 
 const SOURCES = [

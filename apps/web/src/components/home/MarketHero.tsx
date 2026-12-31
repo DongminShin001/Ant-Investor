@@ -64,7 +64,8 @@ export async function MarketHero({
   return (
     <Card className="flex flex-wrap">
       <div className="flex min-w-0 flex-[3_1_520px] flex-col gap-4 p-5 sm:gap-6 sm:p-10">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Two lines on phones from the start: the age arrives late and must not push the page down. */}
+        <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
           <span className="text-sm font-bold text-accent">{fmt(h.weatherDate, { date })}</span>
           <DataAge iso={dateIso} intl={intl} dict={dict} />
         </div>

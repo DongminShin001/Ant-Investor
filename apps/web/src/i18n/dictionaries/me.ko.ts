@@ -1,3 +1,4 @@
+import brand from "../brand.json";
 import type { me as en } from "./me.en";
 
 export const me: typeof en = {
@@ -108,7 +109,7 @@ export const me: typeof en = {
   },
   invite: {
     title: "친구가 연속 기록을 함께하자고 해요",
-    body: "Ant Investor는 오늘 주식이 왜 움직였는지 쉬운 말로 알려줘요. 같은 날 들어오면 함께한 기록이 늘어나요.",
+    body: `${brand.ko}는 오늘 주식이 왜 움직였는지 쉬운 말로 알려줘요. 같은 날 들어오면 함께한 기록이 늘어나요.`,
     seesTitle: "친구에게 보이는 것",
     sees: "내 이름과 들어온 날.",
     neverTitle: "친구에게 절대 보이지 않는 것",

@@ -74,8 +74,10 @@ class Texts(BaseModel):
 
 
 def load_texts(lang: Lang) -> Texts:
-    path = MAP_PATH.parents[1] / "i18n/email" / f"{lang}.json"
-    return Texts.model_validate_json(path.read_text(encoding="utf-8"))
+    i18n = MAP_PATH.parents[1] / "i18n"
+    brand = json.loads((i18n / "brand.json").read_text(encoding="utf-8"))[lang]
+    texts = json.loads((i18n / "email" / f"{lang}.json").read_text(encoding="utf-8"))
+    return Texts(**{**texts, "brand": brand, "why": texts["why"].format(brand=brand)})
 
 
 @dataclass(frozen=True)

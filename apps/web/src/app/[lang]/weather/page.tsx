@@ -5,11 +5,12 @@ import { getContent } from "@/content";
 import { PricesLater } from "@/components/news/PricesLater";
 import { SHOW_PRICES } from "@/content/mode";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import type { Trend } from "@/lib/analysis";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { robots: SHOW_PRICES ? undefined : { index: false }, title: dict.weatherRules.title };
+  return pageMeta({ path: "/weather", title: dict.weatherRules.title, description: dict.weatherRules.intro, index: SHOW_PRICES });
 }
 
 const LEVELS: Trend[] = ["up", "side", "down"];

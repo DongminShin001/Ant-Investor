@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { AccountApp } from "@/components/account/AccountApp";
 import { Page, PageTitle } from "@/components/ui";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import { TERMS_READY } from "@/lib/terms";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.me.account.title };
+  return pageMeta({ path: "/account", title: dict.me.account.title, description: dict.meta.description, index: false });
 }
 
 export default async function AccountPage() {

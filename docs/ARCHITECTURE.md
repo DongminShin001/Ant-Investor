@@ -243,6 +243,29 @@ About 25 Ant Pro members at $5.99 cover $149, before payment fees.
 
 To see the launch version with sample data: `SHOW_PRICES=off npm run dev`.
 
+## Speed and search engines
+
+- **Text in the first HTML.** Pages are built ahead of time and their text is in `<main>` from the
+  start, so a phone shows it before any script runs and search engines and AI assistants can read
+  it. A `loading.tsx` above a page, or `<Suspense>` around its content, makes React send the text
+  hidden until a script moves it. Only `/my` and the daily question (`/play/why`) do that, on purpose.
+- **`pageMeta()`** (`src/lib/page-meta.ts`) makes the title, description, address, language links,
+  link picture and `noindex` of every page. Never return `robots` from a page yourself: even
+  `robots: undefined` removes the site-wide "hide sample data" setting (it did, on four pages,
+  until 2026-12-30).
+- **Hidden from search:** everything in sample mode; always the personal pages, the numbered quiz
+  questions and shared match results (they look alike), and stock pages with nothing on them.
+- **`/stock-market-today`** is one lasting page for "why is the stock market down today", with new
+  content every market day. It says up or down only when we have the closing price; without prices
+  it promises the news and says what is missing. No page per day and no page per question: Google
+  treats many thin pages as spam.
+- **`npm run pages:check`** (after a build, also in CI) reads every built page as a search engine
+  first sees it and fails when one of these rules is broken.
+- **Name and address.** The app's name is only in `src/i18n/brand.json`; the site, the email and the
+  shorts read it from there. After a rename also check the Korean endings after the name (는/은,
+  를/을), run `node shorts/cards.mjs` for the link pictures, and look at the logo. The address is
+  the `SITE_URL` setting (in Vercel and in GitHub).
+
 ## Status page
 
 Every run saves `dataStatus`: per job the last try, last success, the trading day it covers,

@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { IS_SAMPLE } from "@/content/mode";
-import { getStockNews } from "@/content/news";
+import { getStockNews, hasContent } from "@/content/news";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
 import { fmtDay } from "@/lib/format";
-import { pageAlternates } from "@/lib/site";
+import { pageMeta } from "@/lib/page-meta";
 import { MarkToday } from "../account/CloudSync";
 import { BasisBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { AddToIndexButton } from "../stock/AddToIndexButton";
 import { FilingsCard } from "../stock/FilingsCard";
 import { HealthCard } from "../stock/HealthCard";
+import { StockJsonLd } from "../stock/StockJsonLd";
 import { StockTopBar } from "../stock/StockTopBar";
 import { ReportButton } from "../stock/ReportButton";
 import { Card, SectionTitle, Swap } from "../ui";
@@ -25,11 +26,12 @@ export async function stockNewsMetadata(ticker: string): Promise<Metadata> {
   const { locale, dict } = await getI18n();
   const s = await getStockNews(ticker, locale);
   if (!s) return {};
-  return {
+  return pageMeta({
+    path: `/stock/${s.ticker}`,
     title: fmt(dict.news.seoTitle, { name: s.name, ticker: s.ticker }),
-    description: s.today ? `${fmtDay(s.today.time, LOCALE_META[locale].intl)}: ${s.today.easy}` : dict.news.description,
-    alternates: pageAlternates(`/stock/${s.ticker}`, locale),
-  };
+    description: s.today ? `${fmtDay(s.today.time, LOCALE_META[locale].intl)}: ${s.today.easy}` : fmt(dict.seo.stock, { name: s.name }),
+    index: hasContent(s),
+  });
 }
 
 /** The stock page of a site without prices: news in plain words, headlines, company health and filings. */
@@ -45,6 +47,7 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8">
       <MarkToday />
+      <StockJsonLd ticker={s.ticker} name={s.name} title={fmt(t.stockTitle, { name: s.name })} day={today?.time} />
       <StockTopBar locale={locale} dict={dict} />
 
       <div className="flex flex-wrap items-end justify-between gap-4 sm:gap-6">
@@ -75,7 +78,7 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
         )}
         {headlines ? (
           <div className="space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
               <h2 className="text-sm font-bold text-muted">{fmt(t.headlinesFor, { date: fmtDay(headlines.day, intl) })}</h2>
               {s.checkedAt && <UpdatedAgo iso={s.checkedAt} intl={intl} prefix={t.checked} staleLabel={IS_SAMPLE ? undefined : dict.common.stale} />}
             </div>

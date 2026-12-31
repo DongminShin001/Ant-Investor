@@ -2,7 +2,6 @@ import { ChevronLeft, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { DueTime } from "@/components/LocalTime";
 import { NotReady } from "@/components/ContentStatus";
 import { Chip, MoreLink, Page, PageTitle, Swap } from "@/components/ui";
@@ -10,6 +9,7 @@ import { getPiece } from "@/content";
 import { IS_SAMPLE } from "@/content/mode";
 import { fmt, LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { CALENDAR_KEYS, OFFICIAL_PAGES, type CalendarKey } from "@/lib/numbers";
 
@@ -24,17 +24,17 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/calendar/[
   const { event } = await params;
   const { dict } = await getI18n();
   const e = CALENDAR_KEYS.find((k) => k === event);
-  return e ? { title: dict.labels.calendar[e].name } : {};
+  if (!e) return {};
+  const { name, why } = dict.labels.calendar[e];
+  return pageMeta({ path: `/calendar/${e}`, title: fmt(dict.seo.calendar, { name }), description: why });
 }
 
-export default function EventPage({ params }: PageProps<"/[lang]/calendar/[event]">) {
-  return (
-    <Suspense fallback={<div className="mx-auto h-[70vh] w-full max-w-4xl animate-pulse px-4 py-6" />}>
-      {params.then(({ event }) => (
-        <EventContent eventKey={event} />
-      ))}
-    </Suspense>
-  );
+// Built ahead of time without <Suspense>, so the text is in the first HTML (see the stock page).
+export const ensureStatic = "navigation";
+
+export default async function EventPage({ params }: PageProps<"/[lang]/calendar/[event]">) {
+  const { event } = await params;
+  return <EventContent eventKey={event} />;
 }
 
 /** Result against the value before it, from the numbers alone. Null when there is nothing to compare. */

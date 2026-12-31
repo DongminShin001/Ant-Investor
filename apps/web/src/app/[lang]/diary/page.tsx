@@ -6,10 +6,11 @@ import { getContent } from "@/content";
 import { IS_SAMPLE } from "@/content/mode";
 import { LOCALE_META } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.me.diary.title };
+  return pageMeta({ path: "/diary", title: dict.me.diary.title, description: dict.me.diary.intro, index: false });
 }
 
 export default async function DiaryPage() {

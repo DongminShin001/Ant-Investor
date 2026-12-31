@@ -4,10 +4,11 @@ import { Page } from "@/components/ui";
 import { getContent } from "@/content";
 import { SHOW_PRICES } from "@/content/mode";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.start.steps[0] };
+  return pageMeta({ path: "/start", title: dict.start.steps[0], description: dict.meta.description, index: false });
 }
 
 export default async function StartPage() {

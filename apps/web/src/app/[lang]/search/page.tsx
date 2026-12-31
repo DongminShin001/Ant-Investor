@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { SearchBox } from "@/components/shell/SearchBox";
 import { getContent } from "@/content";
 import { getI18n } from "@/i18n/dictionaries";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
-  return { title: dict.nav.search };
+  return pageMeta({ path: "/search", title: dict.nav.search, description: dict.meta.description, index: false });
 }
 
 export default async function SearchPage() {

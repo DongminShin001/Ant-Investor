@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import { WhyLoading, WhyToday } from "@/components/play/WhyPage";
 import { Page } from "@/components/ui";
 import { getI18n } from "@/i18n/dictionaries";
-import { shareCard } from "@/lib/share-card";
+import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { locale, dict } = await getI18n();
-  return shareCard("why", locale, dict.play.why.title, dict.play.why.card);
+  const { dict } = await getI18n();
+  return pageMeta({ path: "/play/why", title: dict.play.why.title, description: dict.play.why.card, picture: "why" });
 }
 
 export default async function WhyTodayPage() {
