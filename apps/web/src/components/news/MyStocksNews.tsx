@@ -27,7 +27,7 @@ export function MyStocksNews({ cards, locale, intl, labels }: { cards: NewsCard[
   const tickers = useMyIndex();
   const mine = cards.filter((c) => tickers.includes(c.ticker));
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${mine.length > 0 ? "xl:grid xl:grid-cols-2 xl:items-start xl:gap-6 xl:space-y-0" : ""}`}>
       {mine.length > 0 && (
         <section className="space-y-4 rounded-3xl border border-border bg-panel p-5 sm:p-7">
           <h2 className="text-xl font-black sm:text-2xl">{t.listTitle}</h2>

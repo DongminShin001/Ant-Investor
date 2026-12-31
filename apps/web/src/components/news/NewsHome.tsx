@@ -47,9 +47,9 @@ async function EconomyNews({ dict, intl }: { dict: Dictionary; intl: string }) {
 
 function StockRow({ card: c, locale, intl, dict }: { card: NewsCard; locale: string; intl: string; dict: Dictionary }) {
   return (
-      <Link href={`/${locale}/stock/${c.ticker}`} className="group flex items-center gap-4 py-4">
-        <span className="min-w-0 flex-1 space-y-1.5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] md:gap-4 md:space-y-0">
-          <span className="flex min-w-0 items-baseline gap-2 md:flex-col md:gap-0">
+      <Link href={`/${locale}/stock/${c.ticker}`} className="@container group flex h-full items-start gap-4 py-4">
+        <span className="min-w-0 flex-1 space-y-1.5 @lg:grid @lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] @lg:gap-4 @lg:space-y-0">
+          <span className="flex min-w-0 items-baseline gap-2 @lg:flex-col @lg:gap-0">
             <span className="truncate text-[17px] font-bold">{c.name}</span>
             <span className="num text-sm text-faint">{c.ticker}</span>
           </span>
@@ -61,7 +61,7 @@ function StockRow({ card: c, locale, intl, dict }: { card: NewsCard; locale: str
             </span>
           </span>
         </span>
-        <ChevronRight className="hidden h-4 w-4 shrink-0 text-faint group-hover:text-foreground md:block" aria-hidden />
+        <ChevronRight className="mt-1 hidden h-4 w-4 shrink-0 text-faint group-hover:text-foreground md:block" aria-hidden />
       </Link>
   );
 }
@@ -94,16 +94,17 @@ export async function NewsHome() {
   const quiet = cards.filter((c) => c.day && !c.text && !c.headline);
   const unread = cards.filter((c) => !c.day);
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto w-full max-w-wide space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:grid-rows-[auto_auto_1fr] xl:gap-6 xl:space-y-0 xl:px-10">
       <HomeTitle dict={dict} />
       <EconomyNews dict={dict} intl={intl} />
 
-      <div className="flex flex-wrap items-start gap-6 sm:gap-8">
+      <div className="flex flex-wrap items-start gap-6 sm:gap-8 xl:contents">
         <div className="min-w-0 flex-[999_1_600px] space-y-6 sm:space-y-8">
-          <Card className="space-y-4 p-5 sm:p-8">
+          <Card className="space-y-4 max-md:p-5 md:border-0 md:bg-transparent">
             <SectionTitle title={t.stocksTitle} sub={t.stocksSub} />
             {cards.length === 0 && <NotReady dict={dict} />}
             <MoreList
+              tiles
               phone={PHONE_ROWS}
               labels={{ all: fmt(dict.common.showAll, { n: inNews.length }), less: dict.common.less }}
               items={inNews.map((c) => ({ key: c.ticker, node: <StockRow card={c} locale={locale} intl={intl} dict={dict} /> }))}
@@ -115,7 +116,7 @@ export async function NewsHome() {
           <WhyCard compact locale={locale} t={dict.play.why} start={dict.play.start} />
         </div>
 
-        <aside className="min-w-0 flex-[1_1_320px] space-y-3 md:space-y-4" aria-label={dict.home.dashboardTitle}>
+        <aside className="min-w-0 flex-[1_1_320px] space-y-3 md:space-y-4 xl:col-start-2 xl:row-span-2 xl:row-start-2" aria-label={dict.home.dashboardTitle}>
           <Link href={`/${locale}/my`} className="flex items-start gap-4 rounded-3xl border border-border bg-cream p-5 hover:border-foreground">
             <ListChecks className="h-7 w-7 shrink-0" aria-hidden />
             <span className="space-y-1.5">

@@ -82,8 +82,8 @@ async function EventContent({ eventKey }: { eventKey: string }) {
   const day = (iso: string) => new Date(iso).toLocaleDateString(intl, { month: "long", day: "numeric", timeZone: "America/New_York" });
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-7 px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
-      <Link href={`/${locale}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
+    <div className="mx-auto w-full max-w-wide space-y-7 px-4 pb-16 pt-6 sm:px-8 sm:pt-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-6 xl:space-y-0 xl:px-10">
+      <Link href={`/${locale}`} className="col-span-full inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
         <ChevronLeft className="h-4 w-4" aria-hidden /> {dict.notFound.back}
       </Link>
 
@@ -140,13 +140,13 @@ async function EventContent({ eventKey }: { eventKey: string }) {
       )}
 
       {WITH_NUMBERS.includes(key) && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-cream p-6 sm:px-8">
+        <section className="col-span-full flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-cream p-6 sm:px-8">
           <p className="text-lg font-bold">{dict.numbers.title}</p>
           <MoreLink href={`/${locale}/numbers`}>{dict.home2.indicesMore}</MoreLink>
         </section>
       )}
 
-      <p className="text-xs text-faint">
+      <p className="col-span-full text-xs text-faint">
         {IS_SAMPLE ? dict.common.sample : fmt(ev.retrieved, { date: day(calendar.updatedAt) })} · {dict.time.note} {dict.common.notAdvice}
       </p>
     </div>

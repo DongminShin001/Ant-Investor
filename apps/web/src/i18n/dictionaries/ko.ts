@@ -62,7 +62,6 @@ export const ko: Dictionary = {
     marketTitle: "오늘의 시장",
     weekTitle: "이번 주 큰 흐름",
     moversTitle: "오늘 왜 움직였을까?",
-    moversHint: "많이 움직인 순서대로",
     dashboardTitle: "시장 대시보드",
     todaysWord: "오늘의 용어",
     learnMore: "더 알아보기",

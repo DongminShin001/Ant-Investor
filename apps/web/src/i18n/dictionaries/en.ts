@@ -63,7 +63,6 @@ export const en = {
     marketTitle: "The market today",
     weekTitle: "This week's big picture",
     moversTitle: "Why did they move today?",
-    moversHint: "Biggest moves first",
     dashboardTitle: "Market dashboard",
     todaysWord: "Word of the day",
     learnMore: "Learn more",

@@ -21,7 +21,7 @@ export default async function MyIndexPage() {
     const cards = await getNewsCards(locale);
     const t = dict.news;
     return (
-      <Page narrow>
+      <Page>
         <PageTitle title={dict.nav.myIndex} intro={t.my.intro} />
         <MyLinks locale={locale} t={dict.me.links} />
         {cards.length === 0 ? (
@@ -39,7 +39,7 @@ export default async function MyIndexPage() {
   }
   const [data, cards] = await Promise.all([getIndexData(), getStockCards(dict)]);
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto w-full max-w-wide space-y-6 px-4 pb-16 pt-8 sm:px-8 sm:pt-12 xl:px-10">
       <div className="space-y-2.5">
         <h1 className="text-3xl font-black tracking-tight sm:text-[44px]">{dict.nav.myIndex}</h1>
         <p className="text-base leading-relaxed text-muted sm:text-lg">{dict.myIndex.intro}</p>

@@ -136,6 +136,11 @@ html[data-updown="red"] {
   --down: var(--blue);
 }
 
+@theme {
+  /* Widest a page gets: the whole window on a normal computer, with an end on very big screens. */
+  --container-wide: 120rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-panel: var(--panel);

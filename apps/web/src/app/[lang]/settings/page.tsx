@@ -12,7 +12,7 @@ export default async function SettingsPage() {
   const { locale, dict } = await getI18n();
   const s = dict.settings;
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 px-4 pb-16 pt-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto w-full max-w-wide space-y-6 px-4 pb-16 pt-8 sm:px-8 sm:pt-12 xl:px-10">
       <h1 className="text-3xl font-black tracking-tight sm:text-[44px]">{s.title}</h1>
       <div className="rounded-3xl border border-border bg-panel p-6 sm:p-8">
       <SettingsForm

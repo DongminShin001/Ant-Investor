@@ -52,7 +52,7 @@ without an explanation one tap away.
 - **Phone app later (Expo / React Native, Phase 5)** uses the same screens and tab
   structure, so designs should translate to native: no hover-only interactions,
   tap targets ≥ 44px, safe-area padding at the bottom.
-- **Desktop:** max content width ~1280px, main column + right side column (320px).
+- **Desktop:** pages fill the window (up to 1920px), main column + right side column (380px), stocks as cards side by side. Only long text, quizzes and small forms stay in a narrow column.
 
 ---
 

@@ -82,7 +82,7 @@ Web structure:
 - **Ant match** (`/play/match/[code]?ant=`): the friend's result travels in the link; nothing is stored on a server.
 - **Shorts:** `shorts/make-short.mjs` turns a question into a 30-second MP4 plus a title and description (needs `npm ci` in `apps/web` for the fonts, Playwright and ffmpeg; `--check` only tests that the words fit). All its words are in `shorts/text.json`. `shorts/cards.mjs` draws the link pictures in `apps/web/public/share`. The "Make a short" workflow runs it by hand on GitHub; nothing is uploaded to YouTube.
 - **Analysis:** `src/lib/analysis.ts` holds the rule-based "big picture" (trend-as-weather), "move check-up", value check and company health logic. It is meant to move into the Python pipeline in Phase 2; keep it pure and descriptive (no buy/sell wording).
-- **Layout:** mobile-first with a bottom tab bar below `md` (mirrors the planned Expo app), top nav above.
+- **Layout:** mobile-first with a bottom tab bar below `md` (mirrors the planned Expo app), top nav above. On computers pages fill the window (`max-w-wide`, set in `globals.css`): main column plus side column from `xl`, and lists of stocks as cards side by side (`<MoreList tiles>`), never one long centered column. `<Page narrow>` is only for long text, quizzes and small forms. Check a layout change at 390, 1280 and 1920 px.
 
 Cross-boundary contract: `StockSummary` in `pipeline/ant_pipeline/schemas.py` mirrors `apps/web/src/lib/types.ts` — **keep them in sync** when changing either (web uses camelCase and adds price/name/updatedAt fields). Pydantic models are strict (`extra="forbid"`); AI output that fails validation must be retried, then logged and alerted, never saved.
 

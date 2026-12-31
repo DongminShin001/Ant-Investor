@@ -40,14 +40,15 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
   const intl = LOCALE_META[locale].intl;
   const t = dict.news;
   const { today, headlines } = s;
+  const filings = <FilingsCard filings={s.filings} dict={dict} intl={intl} />;
   const correction = today && s.corrections.get(today.time);
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8">
+    <div className="mx-auto w-full max-w-wide space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8 xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-rows-[auto_auto_auto_1fr] xl:gap-6 xl:space-y-0 xl:px-10">
       <MarkToday />
       <StockTopBar locale={locale} dict={dict} />
 
-      <div className="flex flex-wrap items-end justify-between gap-4 sm:gap-6">
+      <div className="col-span-full flex flex-wrap items-end justify-between gap-4 sm:gap-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="num rounded-md bg-ink px-2.5 py-1 text-[15px] font-bold text-on-ink">{s.ticker}</span>
@@ -58,7 +59,7 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
         <AddToIndexButton ticker={s.ticker} labels={t.my} />
       </div>
 
-      <Card className="space-y-4 p-5 sm:space-y-5 sm:p-8">
+      <Card className="space-y-4 self-start p-5 sm:space-y-5 sm:p-8">
         {today && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -90,12 +91,15 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
         {today && <ReportButton ticker={s.ticker} day={today.time} locale={locale} labels={dict.trust.report} open={!IS_SAMPLE} />}
       </Card>
 
-      <HealthCard h={s.health} noHealth={s.noHealth} dict={dict} intl={intl} level="h2" />
-
-      <FilingsCard filings={s.filings} dict={dict} intl={intl} />
+      <div className="space-y-5 sm:space-y-7 xl:col-start-2 xl:row-span-2 xl:row-start-3 xl:space-y-6">
+        <HealthCard h={s.health} noHealth={s.noHealth} dict={dict} intl={intl} level="h2" />
+        {s.earlier.length > 0 && filings}
+      </div>
+      {/* With no earlier news to fill the left side, the filings go there. */}
+      {s.earlier.length === 0 && filings}
 
       {s.earlier.length > 0 && (
-        <Card className="space-y-4 p-5 sm:p-8">
+        <Card className="space-y-4 self-start p-5 sm:p-8">
           <SectionTitle title={t.earlier} />
           <ul className="divide-y divide-border">
             {s.earlier.slice(0, EARLIER_SHOWN).map((n) => (

@@ -49,7 +49,7 @@ export function SettingsForm({ locale, labels }: { locale: Locale; labels: Setti
     `min-h-12 rounded-2xl border p-3 text-left text-sm font-medium transition ${active ? "border-foreground bg-panel font-bold ring-1 ring-foreground" : "border-border bg-panel hover:border-foreground"}`;
 
   return (
-    <div className="space-y-8">
+    <div className="grid gap-8 lg:grid-cols-2 lg:gap-x-12">
       <div>
         <h2 className="mb-1 text-sm font-semibold">{labels.mode.viewMode}</h2>
         <p className="mb-3 text-xs text-muted">{labels.modeHint}</p>

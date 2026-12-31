@@ -23,7 +23,7 @@ function meaning(f: Filing, t: Dictionary["filings"]): string[] {
 export function FilingsCard({ filings, dict, intl }: { filings: Filing[] | null; dict: Dictionary; intl: string }) {
   const t = dict.filings;
   return (
-    <Card className="space-y-3 p-5 sm:p-8">
+    <Card className="space-y-3 self-start p-5 sm:p-8">
       <SectionTitle title={t.title} sub={t.hint} />
       {!filings ? (
         <NotReady dict={dict} />

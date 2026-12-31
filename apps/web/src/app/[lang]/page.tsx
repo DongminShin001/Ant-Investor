@@ -36,7 +36,7 @@ export default async function TodayPage() {
   const [bigMove, indexData, cards] = await Promise.all([getContent("bigMove"), getIndexData(), getStockCards(dict)]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12">
+    <div className="mx-auto w-full max-w-wide space-y-6 px-4 pb-16 pt-5 sm:space-y-8 sm:px-8 sm:pt-12 xl:px-10">
       {/* On big-move days the home page leads with what happened (no separate tab). */}
       {bigMove?.active && <StormBanner storm={bigMove} locale={locale} intl={intl} dict={dict} />}
 
