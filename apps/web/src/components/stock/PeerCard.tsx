@@ -1,7 +1,7 @@
 import { getContent } from "@/content";
 import { fmt, LOCALE_META, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { fmtNum, fmtSignedPct, fmtUsd } from "@/lib/format";
+import { fmtNum, fmtSignedPct, fmtUsd, fmtUsdShort } from "@/lib/format";
 import { comparePeers, type Comparison, type Factor } from "@/lib/peers";
 import { stockName } from "@/lib/universe";
 import { Card, Chip, SectionTitle, Swap } from "../ui";
@@ -51,16 +51,15 @@ export async function PeerCard({ ticker, locale, dict }: { ticker: string; local
 
   const format: Record<Factor, (n: number) => React.ReactNode> = {
     growth: (n) => fmtSignedPct(n, intl, 0),
-    margin: (n) => <Swap easy={fmtUsd(n, intl)} adv={`${fmtNum(n, intl, 1)}%`} />,
+    margin: (n) => <Swap easy={fmtUsdShort(Math.round(n), intl)} adv={`${fmtNum(n, intl, 1)}%`} />,
     debt: (n) => <Swap easy={fmtUsd(n, intl)} adv={fmtNum(n, intl)} />,
   };
-  const heading = (f: Factor) => {
-    const key = f === "debt" && owedIsEverything ? "owed" : f;
-    return { easy: t.easy[key], adv: dict.health[key] };
-  };
+  const wordKey = (f: Factor) => (f === "debt" && owedIsEverything ? "owed" : f);
   const sentence = (c: Comparison) => {
     const other = c.rows.length === 2 ? c.rows.find((r) => r.ticker !== ticker) : undefined;
-    const words = t.says[c.factor];
+    const words = t.says[wordKey(c.factor)];
+    // "Keeps less" would hide that nothing is left.
+    if (c.factor === "margin" && Math.round(c.value) < 0) return fmt(t.loses, { name: name(ticker), loss: fmtUsdShort(Math.round(-c.value), intl) });
     if (other && c.place !== "same") return fmt(c.value > c.middle ? words.pairMore : words.pairLess, { name: name(ticker), other: name(other.ticker) });
     return fmt(words[c.place], { name: name(ticker), n: c.of });
   };
@@ -77,17 +76,17 @@ export async function PeerCard({ ticker, locale, dict }: { ticker: string; local
       <SectionTitle title={fmt(t.title, { name: name(ticker) })} sub={group} />
       <div className="grid gap-x-10 gap-y-7 lg:grid-cols-2 xl:grid-cols-3">
         {found.factors.map((c, i) => {
-          const h = heading(c.factor);
+          const key = wordKey(c.factor);
           return (
             <div key={c.factor} className={`min-w-0 space-y-3 ${i === 0 ? "lg:col-span-2 xl:col-span-1" : ""}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold text-faint">
-                  <Swap easy={h.easy} adv={h.adv} />
+                  <Swap easy={t.easy[key]} adv={dict.health[key]} />
                 </h3>
                 {i === 0 && c.place !== "same" && <Chip tone="soft">{t.biggest}</Chip>}
               </div>
               <p className="text-[17px] font-bold leading-snug xl:min-h-12">{sentence(c)}</p>
-              <Bars bars={bars(c)} format={format[c.factor]} title={h.easy} />
+              <Bars bars={bars(c)} format={format[c.factor]} title={t.easy[key]} />
             </div>
           );
         })}
