@@ -168,6 +168,57 @@ export const en = {
       new: "This company joined the stock market recently. We need two years of its reports before we can grade it.",
     },
   },
+  // How a company differs from others in the same business (components/stock/PeerCard.tsx).
+  peers: {
+    title: "How is {name} different?",
+    groups: {
+      chips: "Next to other chip makers",
+      bigTech: "Next to other tech giants",
+      software: "Next to other software companies",
+      stores: "Next to other stores",
+      shows: "Next to another movies and TV company",
+      cards: "Next to another card network",
+      all: "We follow no close rival, so this is next to every company whose numbers we have",
+    },
+    middle: "Typical company",
+    biggest: "Biggest difference",
+    easy: {
+      growth: "How much sales grew in a year",
+      margin: "Kept from every $100 in sales",
+      debt: "Borrowed for every $1 that belongs to its owners",
+      owed: "Everything owed for every $1 that belongs to its owners",
+    },
+    says: {
+      growth: {
+        top: "{name} has the fastest sales growth of these {n}.",
+        above: "{name}'s sales are growing faster than usual for these {n}.",
+        same: "{name}'s sales are growing about as fast as usual for these {n}.",
+        below: "{name}'s sales are growing more slowly than usual for these {n}.",
+        bottom: "{name} has the slowest sales growth of these {n}.",
+        pairMore: "{name} has faster sales growth than {other}.",
+        pairLess: "{name} has slower sales growth than {other}.",
+      },
+      margin: {
+        top: "{name} keeps the most from its sales of these {n}.",
+        above: "{name} keeps more from its sales than usual for these {n}.",
+        same: "{name} keeps about as much from its sales as usual for these {n}.",
+        below: "{name} keeps less from its sales than usual for these {n}.",
+        bottom: "{name} keeps the least from its sales of these {n}.",
+        pairMore: "{name} keeps more from its sales than {other}.",
+        pairLess: "{name} keeps less from its sales than {other}.",
+      },
+      debt: {
+        top: "{name} owes the most for its size of these {n}.",
+        above: "{name} owes more for its size than usual for these {n}.",
+        same: "{name} owes about as much for its size as usual for these {n}.",
+        below: "{name} owes less for its size than usual for these {n}.",
+        bottom: "{name} owes the least for its size of these {n}.",
+        pairMore: "{name} owes more for its size than {other}.",
+        pairLess: "{name} owes less for its size than {other}.",
+      },
+    },
+    note: "From each company's newest report to the SEC, so the dates can differ by a few months. Our rules, not an AI, put the biggest difference first. A difference is not good or bad by itself, and this is not a buy or sell recommendation.",
+  },
   diag: {
     scope: {
       market: "The whole market moved: the S&P 500 went {market} and this stock {pct}. So this is mostly the market, not the company.",

@@ -167,6 +167,57 @@ export const ko: Dictionary = {
       new: "주식시장에 들어온 지 얼마 안 된 회사예요. 2년 치 보고서가 쌓여야 점수를 매길 수 있어요.",
     },
   },
+  // 같은 업종의 다른 회사와 무엇이 다른지 (components/stock/PeerCard.tsx).
+  peers: {
+    title: "{name}, 다른 회사와 무엇이 다를까요?",
+    groups: {
+      chips: "다른 반도체 회사와 비교",
+      bigTech: "다른 대형 기술 회사와 비교",
+      software: "다른 소프트웨어 회사와 비교",
+      stores: "다른 유통 회사와 비교",
+      shows: "다른 영화·TV 회사와 비교",
+      cards: "다른 카드 결제망 회사와 비교",
+      all: "가까운 경쟁사가 목록에 없어서, 숫자가 있는 모든 회사와 비교했어요",
+    },
+    middle: "보통 회사",
+    biggest: "가장 큰 차이",
+    easy: {
+      growth: "1년 동안 매출이 늘어난 정도",
+      margin: "$100어치를 팔아 남긴 돈",
+      debt: "주주 몫 $1마다 빌린 돈",
+      owed: "주주 몫 $1마다 갚아야 할 모든 돈",
+    },
+    says: {
+      growth: {
+        top: "{name}: {n}곳 중 매출 성장이 가장 빨라요.",
+        above: "{name}: {n}곳의 보통 수준보다 매출 성장이 빨라요.",
+        same: "{name}: 매출 성장이 {n}곳의 보통 수준과 비슷해요.",
+        below: "{name}: {n}곳의 보통 수준보다 매출 성장이 느려요.",
+        bottom: "{name}: {n}곳 중 매출 성장이 가장 느려요.",
+        pairMore: "{name}: {other}보다 매출 성장이 빨라요.",
+        pairLess: "{name}: {other}보다 매출 성장이 느려요.",
+      },
+      margin: {
+        top: "{name}: {n}곳 중 판 돈에서 가장 많이 남겨요.",
+        above: "{name}: {n}곳의 보통 수준보다 많이 남겨요.",
+        same: "{name}: 남기는 돈이 {n}곳의 보통 수준과 비슷해요.",
+        below: "{name}: {n}곳의 보통 수준보다 적게 남겨요.",
+        bottom: "{name}: {n}곳 중 판 돈에서 가장 적게 남겨요.",
+        pairMore: "{name}: {other}보다 판 돈에서 많이 남겨요.",
+        pairLess: "{name}: {other}보다 판 돈에서 적게 남겨요.",
+      },
+      debt: {
+        top: "{name}: {n}곳 중 회사 크기에 비해 갚을 돈이 가장 많아요.",
+        above: "{name}: 회사 크기에 비해 갚을 돈이 {n}곳의 보통 수준보다 많아요.",
+        same: "{name}: 회사 크기에 비해 갚을 돈이 {n}곳의 보통 수준과 비슷해요.",
+        below: "{name}: 회사 크기에 비해 갚을 돈이 {n}곳의 보통 수준보다 적어요.",
+        bottom: "{name}: {n}곳 중 회사 크기에 비해 갚을 돈이 가장 적어요.",
+        pairMore: "{name}: 회사 크기에 비해 갚을 돈이 {other}보다 많아요.",
+        pairLess: "{name}: 회사 크기에 비해 갚을 돈이 {other}보다 적어요.",
+      },
+    },
+    note: "각 회사가 SEC에 낸 가장 최근 보고서의 숫자라, 기준 날짜가 몇 달 다를 수 있어요. 가장 큰 차이는 AI가 아니라 우리 규칙이 골라요. 차이가 있다고 좋거나 나쁜 건 아니고, 사거나 팔라는 뜻도 아니에요.",
+  },
   diag: {
     scope: {
       market: "시장 전체가 움직였어요. S&P 500이 {market}, 이 종목이 {pct}예요. 회사보다는 시장 영향이 커요.",
