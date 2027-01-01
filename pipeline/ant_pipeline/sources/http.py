@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-from . import SourceError
+from . import NotFound, SourceError
 
 TRIES = 3
 
@@ -63,7 +63,8 @@ class Getter:
                 problem = f"HTTP {res.status_code}"
                 continue
             if res.is_error:
-                raise SourceError(f"{self._name}: HTTP {res.status_code}")
+                kind = NotFound if res.status_code == 404 else SourceError
+                raise kind(f"{self._name}: HTTP {res.status_code}")
             try:
                 data = read(res)
             except ValueError:

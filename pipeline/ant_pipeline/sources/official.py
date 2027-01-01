@@ -21,7 +21,7 @@ from typing import Any
 
 import httpx
 
-from . import RateRange, Series, SourceError, StressDay
+from . import NotFound, RateRange, Series, SourceError, StressDay
 from .http import Getter
 
 BLS = "https://api.bls.gov/publicAPI"
@@ -121,7 +121,12 @@ class Official:
                 "field_tdr_date_value": str(year),
                 "_format": "csv",
             }
-            text = self._treasury.text(TREASURY.format(year=year), params)
+            try:
+                text = self._treasury.text(TREASURY.format(year=year), params)
+            except NotFound:
+                if year == today.year and today.month == 1:
+                    continue
+                raise
             try:
                 found += [
                     (datetime.strptime(r["Date"], "%m/%d/%Y").date(), float(r["10 Yr"]))
