@@ -1,7 +1,7 @@
 import { getContent } from "@/content";
 import { fmt, LOCALE_META, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { fmtNum, fmtSignedPct, fmtUsd, fmtUsdShort } from "@/lib/format";
+import { fmtNum, fmtSignedPct, fmtUsd, fmtUsdWhole } from "@/lib/format";
 import { comparePeers, type Comparison, type Factor } from "@/lib/peers";
 import { stockName } from "@/lib/universe";
 import { Card, Chip, SectionTitle, Swap } from "../ui";
@@ -51,7 +51,7 @@ export async function PeerCard({ ticker, locale, dict }: { ticker: string; local
 
   const format: Record<Factor, (n: number) => React.ReactNode> = {
     growth: (n) => fmtSignedPct(n, intl, 0),
-    margin: (n) => <Swap easy={fmtUsdShort(Math.round(n), intl)} adv={`${fmtNum(n, intl, 1)}%`} />,
+    margin: (n) => <Swap easy={fmtUsdWhole(n, intl)} adv={`${fmtNum(n, intl, 1)}%`} />,
     debt: (n) => <Swap easy={fmtUsd(n, intl)} adv={fmtNum(n, intl)} />,
   };
   const wordKey = (f: Factor) => (f === "debt" && owedIsEverything ? "owed" : f);
@@ -59,7 +59,7 @@ export async function PeerCard({ ticker, locale, dict }: { ticker: string; local
     const other = c.rows.length === 2 ? c.rows.find((r) => r.ticker !== ticker) : undefined;
     const words = t.says[wordKey(c.factor)];
     // "Keeps less" would hide that nothing is left.
-    if (c.factor === "margin" && Math.round(c.value) < 0) return fmt(t.loses, { name: name(ticker), loss: fmtUsdShort(Math.round(-c.value), intl) });
+    if (c.factor === "margin" && Math.round(c.value) < 0) return fmt(t.loses, { name: name(ticker), loss: fmtUsdWhole(-c.value, intl) });
     if (other && c.place !== "same") return fmt(c.value > c.middle ? words.pairMore : words.pairLess, { name: name(ticker), other: name(other.ticker) });
     return fmt(words[c.place], { name: name(ticker), n: c.of });
   };
