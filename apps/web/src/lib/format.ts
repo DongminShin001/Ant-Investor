@@ -27,6 +27,10 @@ export const fmtDay = (time: string, intl: string) =>
     timeZone: "UTC",
   });
 
+/** The month of a day (YYYY-MM-DD): "Dec 2025". */
+export const fmtMonth = (day: string, intl: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString(intl, { month: "short", year: "numeric", timeZone: "UTC" });
+
 /** An ISO time as weekday + time in US Eastern (market time). */
 export const fmtMarketTime = (iso: string, intl: string) => {
   const d = new Date(iso);

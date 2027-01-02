@@ -52,7 +52,7 @@ without an explanation one tap away.
 - **Phone app later (Expo / React Native, Phase 5)** uses the same screens and tab
   structure, so designs should translate to native: no hover-only interactions,
   tap targets ≥ 44px, safe-area padding at the bottom.
-- **Desktop:** max content width ~1280px, main column + right side column (320px).
+- **Desktop:** pages fill the window (up to 1920px), a wide split card on top, then main column + right side column (380px), stocks as a table in one card. The look to match is the design canvas (https://claude.ai/artifact/CGRmBKjBnrQN7QBoYwccYN), also on the pages without prices. Only long text, quizzes and small forms stay in a narrow column.
 
 ---
 

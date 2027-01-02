@@ -2,8 +2,9 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { getContent } from "@/content";
 import { IS_SAMPLE, SHOW_PRICES } from "@/content/mode";
-import type { Locale } from "@/i18n/config";
+import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { OWNER } from "@/lib/owner";
 import { Logo } from "../Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { TopNav, type NavItem } from "./NavLinks";
@@ -25,7 +26,7 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
     <header className="sticky top-0 z-20">
       {IS_SAMPLE && <div className="bg-ink px-4 py-2 text-center text-xs text-on-ink">{dict.common.sampleBanner}</div>}
       <div className="border-b border-border bg-panel/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 lg:gap-6 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-wide items-center gap-3 px-4 lg:gap-6 sm:px-8 xl:px-10">
           <Link href={`/${locale}`} className="shrink-0" aria-label={dict.meta.title}>
             <Logo title={dict.meta.title} />
           </Link>
@@ -68,8 +69,8 @@ export async function Header({ locale, dict }: { locale: Locale; dict: Dictionar
 
 export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   return (
-    <footer className="border-t border-border px-4 pb-24 pt-8 text-xs text-faint sm:px-8 md:pb-10">
-      <div className="mx-auto max-w-6xl space-y-2">
+    <footer className="border-t border-border px-4 pb-24 pt-8 text-xs text-faint sm:px-8 md:pb-10 xl:px-10">
+      <div className="mx-auto max-w-[calc(var(--container-wide)-5rem)] space-y-2">
         <p className="max-w-3xl leading-relaxed">{SHOW_PRICES ? dict.footer.disclaimer : dict.news.disclaimer}</p>
         <p>
           <Link href={`/${locale}/stock-market-today`} className="underline hover:text-muted">
@@ -120,6 +121,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </a>
           </p>
         )}
+        <p>{fmt(dict.footer.copyright, { year: OWNER.since, owner: OWNER.name })}</p>
       </div>
     </footer>
   );

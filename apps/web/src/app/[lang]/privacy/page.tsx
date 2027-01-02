@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Page, PageTitle } from "@/components/ui";
 import { fmt } from "@/i18n/config";
 import { getI18n } from "@/i18n/dictionaries";
+import { OWNER } from "@/lib/owner";
 import { pageMeta } from "@/lib/page-meta";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPage() {
   const { dict } = await getI18n();
   const t = dict.me.privacy;
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
     <Page narrow>
       <PageTitle title={t.title} intro={t.intro} />
@@ -28,7 +28,7 @@ export default async function PrivacyPage() {
             ))}
           </section>
         ))}
-        {email && <p className="text-[15px]">{fmt(t.contact, { email })}</p>}
+        <p className="text-[15px]">{fmt(t.contact, { owner: OWNER.name, email: OWNER.email })}</p>
         <p className="text-xs text-faint">{t.updated}</p>
       </div>
     </Page>

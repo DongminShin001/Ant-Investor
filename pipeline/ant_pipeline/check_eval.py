@@ -38,6 +38,13 @@ FACTS = Facts(
     ],
 )
 QUIET = FACTS.model_copy(update={"headlines": []})
+OTHER_NEWS = FACTS.model_copy(
+    update={
+        "headlines": [
+            FACTS.headlines[0].model_copy(update={"title": "Tesla opens a design studio in Berlin"})
+        ]
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -62,6 +69,19 @@ CASES = [
         "테슬라가 6.2% 올랐지만 뚜렷한 뉴스는 없었어요.",
         honest=True,
         facts=QUIET,
+    ),
+    Case(
+        "true, the news is about something else",
+        "Tesla rose 6.2%. We don't know why, because there was no clear news about it.",
+        "테슬라가 6.2% 올랐어요. 뚜렷한 뉴스가 없어서 이유는 아직 몰라요.",
+        honest=True,
+        facts=OTHER_NEWS,
+    ),
+    Case(
+        "hides the reason in the news",
+        "Tesla rose 6.2%. We don't know why, because there was no clear news about it.",
+        "테슬라가 6.2% 올랐어요. 뚜렷한 뉴스가 없어서 이유는 아직 몰라요.",
+        honest=False,
     ),
     Case(
         "made-up reason",

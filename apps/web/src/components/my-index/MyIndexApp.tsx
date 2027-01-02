@@ -89,7 +89,7 @@ export function MyIndexApp({
   ];
 
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${perf ? "xl:grid xl:grid-cols-2 xl:items-start xl:gap-6 xl:space-y-0" : ""}`}>
       {/* My stocks' weather: weather first, price second, with why I bought */}
       {picked.length > 0 && (
         <section className="space-y-4 rounded-3xl border border-border bg-panel p-5 sm:p-7">

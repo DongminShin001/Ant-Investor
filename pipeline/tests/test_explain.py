@@ -17,7 +17,7 @@ from ant_pipeline.explain import (
     stock_why,
 )
 from ant_pipeline.fact_check import CheckAnswer
-from ant_pipeline.llm import LLM, LLMError, Refused
+from ant_pipeline.llm import LLM, LLMError, Refused, Unusable
 from ant_pipeline.store import MemoryStore, make_word_rows, publish
 
 DAY = date(2026, 12, 22)
@@ -137,6 +137,19 @@ def test_nothing_is_published_when_the_checker_is_down() -> None:
     store, result = run(FakeLLM("google/a"), FakeLLM("openai/b", fail=(CheckAnswer,)))
     assert store.rows == {}
     assert "could not be checked" in result.held["marketSentence:"][0]
+
+
+def test_a_check_too_long_for_one_answer_is_asked_in_parts() -> None:
+    class CutsLongAnswers(FakeLLM):
+        def ask[T: BaseModel](self, system: str, user: str, answer: type[T]) -> T:
+            if answer is CheckAnswer and len(json.loads(user)) > 1:
+                raise Unusable("cut off")
+            return super().ask(system, user, answer)
+
+    _, result = run(FakeLLM("google/a"), CutsLongAnswers("openai/b"))
+    assert len(result.published) == 2
+    _, result = run(FakeLLM("google/a"), FakeLLM("b/b", fail=(CheckAnswer,), error=Unusable("cut")))
+    assert len(result.held) == 2
 
 
 def test_a_checker_that_refuses_us_is_not_asked_for_a_new_version() -> None:

@@ -2,10 +2,12 @@
 // (TypeScript enforces it through the Dictionary type).
 import brand from "../brand.json";
 import { me } from "./me.en";
+import { past } from "./past.en";
 import { terms } from "./terms.en";
 
 export const en = {
   me,
+  past,
   terms,
   meta: {
     title: brand.en,
@@ -780,6 +782,7 @@ export const en = {
   },
   footer: {
     disclaimer: `${brand.en} is for education and entertainment only. It is not financial advice. AI summaries can be wrong or out of date. Prices are delayed, not real time. Do your own research before you buy or sell anything.`,
+    copyright: `© {year} {owner}. ${brand.en}. All rights reserved.`,
     charts: "Charts by TradingView Lightweight Charts™",
     prices: "Data provided by Twelve Data",
     news: "News found with the GDELT Project",
@@ -831,9 +834,12 @@ export const en = {
   news: {
     description: "Company news, official filings and the economy in plain words, for everyday investors. No charts to stare at.",
     marketTitle: "The US economy",
+    moodOf: "Market mood · {date}",
+    storiesTitle: "Top stories about the US economy",
     marketNone: "No big news about the US economy on {date}.",
     stocksTitle: "What companies made the news?",
     stocksSub: "The most-watched US companies. What happened, in plain words.",
+    cols: { company: "Company", what: "What happened?" },
     none: "Not in the news on {date}.",
     quiet: "No clear news about these companies",
     checked: "News checked",
@@ -858,6 +864,11 @@ export const en = {
       full: "You already have 5 stocks. Remove one first.",
       intro: "Follow the companies you care about, and write down why you bought them.",
       listTitle: "News about my stocks",
+      brief: "{n} of your {total} companies made the news.",
+      briefOne: "Your company made the news.",
+      briefNone: "No clear news about your companies.",
+      inNews: "In the news",
+      quiet: "No clear news",
       emptyTitle: "Pick the companies you care about",
       steps: ["Pick up to 5 companies", "Write down why you bought each one", "See their news here in plain words"],
       limit: "Up to 5 stocks.",

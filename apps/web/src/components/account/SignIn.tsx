@@ -7,8 +7,8 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { sendCode, verifyCode, type CodeError } from "@/lib/cloud";
 import { INPUT, PRIMARY, TEXT_BUTTON } from "./controls";
 
-/** Sign in or sign up: the same two steps, an email address and the code we send there. `terms` is the link text once the terms are in effect. */
-export function SignIn({ locale, t, terms }: { locale: string; t: Dictionary["me"]["account"]; terms: string | null }) {
+/** Sign in or sign up: the same two steps, an email address and the code we send there. `terms` is the text of the link to the terms. */
+export function SignIn({ locale, t, terms }: { locale: string; t: Dictionary["me"]["account"]; terms: string }) {
   const id = useId();
   const [email, setEmail] = useState("");
   const [age, setAge] = useState(false);
@@ -53,15 +53,11 @@ export function SignIn({ locale, t, terms }: { locale: string; t: Dictionary["me
           <div className="flex items-start gap-2.5 text-sm leading-relaxed">
             <input id={`${id}-age`} type="checkbox" required checked={age} onChange={(e) => setAge(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent-bg)]" />
             <span>
-              <label htmlFor={`${id}-age`}>{terms ? t.ageTerms : t.age}</label>{" "}
-              {terms && (
-                <>
-                  <Link href={`/${locale}/terms`} className="font-bold underline underline-offset-2">
-                    {terms}
-                  </Link>
-                  {" · "}
-                </>
-              )}
+              <label htmlFor={`${id}-age`}>{t.age}</label>{" "}
+              <Link href={`/${locale}/terms`} className="font-bold underline underline-offset-2">
+                {terms}
+              </Link>
+              {" · "}
               <Link href={`/${locale}/privacy`} className="font-bold underline underline-offset-2">
                 {t.privacy}
               </Link>

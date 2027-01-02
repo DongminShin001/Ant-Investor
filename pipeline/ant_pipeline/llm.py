@@ -31,6 +31,10 @@ class Refused(LLMError):
     """The provider will not answer this account, so asking again will not help today."""
 
 
+class Unusable(LLMError):
+    """It answered, but not with the JSON we asked for, often because the answer was cut off."""
+
+
 class LLM(Protocol):
     @property
     def name(self) -> str: ...
@@ -75,7 +79,7 @@ class _HttpLLM:
         except httpx.HTTPError as e:
             raise LLMError(f"{self.name}: {type(e).__name__}") from e
         except (KeyError, IndexError, TypeError, ValueError, ValidationError) as e:
-            raise LLMError(f"{self.name}: unusable answer ({type(e).__name__})") from e
+            raise Unusable(f"{self.name}: unusable answer ({type(e).__name__})") from e
 
     def _complete(self, system: str, user: str, schema: dict[str, Any]) -> str:
         raise NotImplementedError
@@ -164,7 +168,10 @@ class Gateway(_HttpLLM):
                 },
             },
         )
-        return str(data["choices"][0]["message"]["content"])
+        choice = data["choices"][0]
+        if choice.get("finish_reason") == "length":
+            raise Unusable(f"{self.name}: the answer was cut off")
+        return str(choice["message"]["content"])
 
 
 class FirstThatAnswers:

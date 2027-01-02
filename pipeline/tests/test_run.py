@@ -484,13 +484,15 @@ def test_headlines_that_explain_nothing_do_not_make_a_move_news_driven() -> None
             if isinstance(result, DraftBatch):
                 for d in result.drafts:
                     d.headline_ids = []
+                    for t in d.texts:
+                        t.text = "We don't know why." if t.lang == "en" else "이유는 아직 몰라요."
             return result
 
     store = MemoryStore()
     run(store, sources(World()), NIGHT)
     before = got(store, "stockMoveType", "TSLA")[0]
     assert (before["kind"], before["scope"]) == ("news", "stock")
-    ai: list[LLM] = [Honest(n, write=lambda _: "We don't know why.") for n in ("a/1", "b/2")]
+    ai: list[LLM] = [Honest(n) for n in ("a/1", "b/2")]
     run(store, sources(World(), ai), RETRY)
     assert got(store, "stockWhy", "TSLA", "en")[0]["basis"] == "none"
     assert got(store, "stockMoveType", "TSLA")[0]["kind"] != "news"

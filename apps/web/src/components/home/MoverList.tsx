@@ -11,6 +11,7 @@ import { MoreList } from "../MoreList";
 import { Card, SectionTitle, Swap } from "../ui";
 
 const PHONE_ROWS = 4;
+const DESKTOP_ROWS = 10;
 
 export function TickerAvatar({ ticker }: { ticker: string }) {
   return (
@@ -39,6 +40,7 @@ export function MoverList({ stocks, dict, locale, intl }: { stocks: CardData[]; 
       </div>
       <MoreList
         phone={PHONE_ROWS}
+        desktop={DESKTOP_ROWS}
         labels={{ all: fmt(dict.common.showAll, { n: sorted.length }), less: dict.common.less }}
         items={sorted.map((s) => ({
           key: s.ticker,

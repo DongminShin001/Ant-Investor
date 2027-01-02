@@ -6,7 +6,7 @@ import { DEFAULT_LOCALE, LOCALES } from "@/i18n/config";
 import { CALENDAR_KEYS } from "@/lib/numbers";
 import { languageUrls, siteUrl } from "@/lib/site";
 
-const PAGES = ["", "/stock-market-today", "/numbers", ...CALENDAR_KEYS.map((k) => `/calendar/${k}`), "/learn", "/play", "/play/why", "/play/ant", "/play/type", "/accuracy", ...(SHOW_PRICES ? ["/big-picture", "/big-moves", "/weather"] : [])];
+const PAGES = ["", "/stock-market-today", "/numbers", "/then-vs-now", ...CALENDAR_KEYS.map((k) => `/calendar/${k}`), "/learn", "/play", "/play/why", "/play/ant", "/play/type", "/accuracy", ...(SHOW_PRICES ? ["/big-picture", "/big-moves", "/weather"] : [])];
 
 /** Pages for search engines. Empty in sample mode: made-up data must never be found through search. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
