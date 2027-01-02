@@ -7,7 +7,7 @@ import { ModeToggle } from "../ModeToggle";
 export function StockTopBar({ locale, dict }: { locale: string; dict: Dictionary }) {
   const { easy, advanced, viewMode } = dict.common;
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="col-span-full flex items-center justify-between gap-3">
       <Link href={`/${locale}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted hover:text-foreground">
         <ChevronLeft className="h-4 w-4" aria-hidden /> {dict.nav.today}
       </Link>

@@ -4,23 +4,39 @@ import { getContent } from "@/content";
 import { IS_SAMPLE } from "@/content/mode";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { NotReady } from "./ContentStatus";
-import { MoodMeter } from "./MoodMeter";
 import { KeyNumbersHome } from "./numbers/KeyNumbersHome";
 import { DueTime, LocalDay } from "./LocalTime";
 import { Panel } from "./Panel";
-import { moodStep } from "@/lib/mood";
 import { Chip, MoreLink, Swap } from "./ui";
 
-/** Pinned "big numbers to know" (up to 4, chosen on /numbers). */
-export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string }) {
+async function numberItems(dict: Dictionary) {
   const [numbers, latestNotes] = await Promise.all([getContent("numbers"), getContent("numberNotes")]);
   const notes: typeof latestNotes = { ...dict.labels.numberNotes, ...latestNotes };
-  const items = numbers?.map((n) => ({
+  return numbers?.map((n) => ({
     key: n.key,
     name: dict.labels.numbers[n.key],
     note: notes[n.key],
     value: n.value,
   }));
+}
+
+/** The pinned numbers as a row of tiles across the page, for a home page without prices. */
+export async function NumberRow({ dict, locale }: { dict: Dictionary; locale: string }) {
+  const items = await numberItems(dict);
+  return (
+    <section className="space-y-1 sm:space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm text-faint">{dict.macro.title}</h2>
+        <MoreLink href={`/${locale}/numbers`}>{dict.home2.numbersMore}</MoreLink>
+      </div>
+      {items ? <KeyNumbersHome items={items} tiles /> : <NotReady dict={dict} />}
+    </section>
+  );
+}
+
+/** Pinned "big numbers to know" (up to 4, chosen on /numbers). */
+export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: string }) {
+  const items = await numberItems(dict);
   return (
     <Panel title={dict.macro.title} action={<MoreLink href={`/${locale}/numbers`}>{dict.home2.numbersMore}</MoreLink>}>
       {items ? <KeyNumbersHome items={items} /> : <NotReady dict={dict} />}
@@ -29,17 +45,6 @@ export async function MacroPanel({ dict, locale }: { dict: Dictionary; locale: s
 }
 
 const IMPACT_TONE = { high: "alert", medium: "soft", low: "neutral" } as const;
-
-/** How calm the markets are. The closed phone version already says it in the title. */
-export async function MoodPanel({ dict, intl }: { dict: Dictionary; intl: string }) {
-  const mood = await getContent("mood");
-  const { title, steps } = dict.mood;
-  return (
-    <Panel title={mood ? `${title}: ${steps[moodStep(mood.score)]}` : title}>
-      {mood ? <MoodMeter mood={mood} intl={intl} dict={dict} compact /> : <NotReady dict={dict} />}
-    </Panel>
-  );
-}
 
 /** The next date of each big report, in the reader's time zone, linking to its last result. */
 export async function CalendarPanel({ dict, intl, locale }: { dict: Dictionary; intl: string; locale: string }) {

@@ -12,6 +12,7 @@ from ant_pipeline.llm import (
     Gemini,
     LLMError,
     Refused,
+    Unusable,
     providers_from_env,
 )
 from ant_pipeline.store import Row, SupabaseStore
@@ -50,6 +51,12 @@ def test_gateway() -> None:
     assert llm.ask("sys", "user", Answer).ok
     assert json.loads(seen[0].content)["response_format"]["json_schema"]["strict"] is True
     assert seen[0].headers["authorization"] == "Bearer k"
+
+
+def test_an_answer_that_was_cut_off_is_not_used() -> None:
+    cut = {"choices": [{"finish_reason": "length", "message": {"content": '{"ok": true}'}}]}
+    with pytest.raises(Unusable, match="cut off"):
+        Gateway("k", "openai/m", client(httpx.Response(200, json=cut), [])).ask("s", "u", Answer)
 
 
 def test_a_refusal_says_why() -> None:

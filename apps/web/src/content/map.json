@@ -29,7 +29,8 @@
     "source": "GDELT headlines + the day's numbers",
     "updates": "once a day after the US close, with two retries",
     "maxAgeHours": 100,
-    "needsPrices": true
+    "needsPrices": true,
+    "brief": "Why did this stock move today? If the FACTS say whether it was the whole market or only this company, start with that. Then give the one reason that explains most of the move. In advanced, compare with the market's move that day if the FACTS give it."
   },
   "stockMoveType": {
     "where": ["/", "/my", "/stock/[ticker]", "/diary", "/streak"],
@@ -85,7 +86,8 @@
     "source": "stockHeadlines + stockFilings, only without a price licence",
     "updates": "once a day after the US close, with two retries, for stocks in the news",
     "maxAgeHours": null,
-    "needsPrices": false
+    "needsPrices": false,
+    "brief": "What happened at this company, and why might someone who knows it only by name care? Lead with what changed: a product, a deal, results, a lawsuit or a person."
   },
   "accuracyWeeks": {
     "where": ["/accuracy"],
@@ -133,7 +135,8 @@
     "source": "GDELT market headlines + the funds' moves",
     "updates": "once a day after the US close, with two retries",
     "maxAgeHours": 100,
-    "needsPrices": true
+    "needsPrices": true,
+    "brief": "What kind of day was it for the whole market, and what was the main reason? Compare the funds with each other when one moved very differently."
   },
   "marketHeadlines": {
     "where": ["/", "/stock-market-today"],
@@ -149,7 +152,8 @@
     "source": "marketHeadlines, only without a price licence",
     "updates": "once a day after the US close, with two retries",
     "maxAgeHours": 100,
-    "needsPrices": false
+    "needsPrices": false,
+    "brief": "What is the one thing to know about the US economy today? Prefer interest rates, prices in shops, jobs, oil, war and trade over single companies."
   },
   "weekTakeaways": {
     "where": ["/"],
@@ -157,7 +161,8 @@
     "source": "Market headlines + the week's moves + the calendar",
     "updates": "daily after the close",
     "maxAgeHours": 100,
-    "needsPrices": true
+    "needsPrices": true,
+    "brief": "What three things from this week will still matter next week? One about the market, one about what stood out, one about what is coming."
   },
   "mood": {
     "where": ["/"],
@@ -205,7 +210,8 @@
     "source": "Market headlines + weekMoves",
     "updates": "daily after the close",
     "maxAgeHours": 100,
-    "needsPrices": true
+    "needsPrices": true,
+    "brief": "What was each day of the week about? One reason a day, and never the same words twice."
   },
   "monthMoves": {
     "where": ["/big-picture"],
@@ -221,7 +227,8 @@
     "source": "Market headlines + monthMoves",
     "updates": "weekly for the current month; past months stay",
     "maxAgeHours": 192,
-    "needsPrices": true
+    "needsPrices": true,
+    "brief": "What will people remember this month for? The main event, not a list."
   },
   "yearMove": {
     "where": ["/big-picture"],
@@ -237,7 +244,8 @@
     "source": "Market headlines + yearMove",
     "updates": "monthly",
     "maxAgeHours": 768,
-    "needsPrices": true
+    "needsPrices": true,
+    "brief": "What was this year about, in one line a beginner would repeat to a friend?"
   },
   "bigMove": {
     "where": ["/", "/big-moves"],
@@ -253,7 +261,8 @@
     "source": "Market headlines + bigMove",
     "updates": "on big-move days",
     "maxAgeHours": null,
-    "needsPrices": true
+    "needsPrices": true,
+    "brief": "What happened on this big day, and, if the FACTS say so, is it the whole market or one part of it? Stay calm: facts, no drama."
   },
   "dataStatus": {
     "where": ["/status"],

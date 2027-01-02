@@ -36,3 +36,7 @@ themselves after a merge to `main`. See "Database changes" in `docs/ARCHITECTURE
 Adding a package? Read [docs/PACKAGES.md](docs/PACKAGES.md) first.
 
 Secrets: copy `.env.example` to `.env` for local runs. Never commit real keys.
+
+## Copyright
+
+© 2026 Dongmin Shin. All rights reserved. See [LICENSE](LICENSE).

@@ -46,49 +46,54 @@ export default async function MarketTodayPage() {
   const inNews = cards.filter((c) => c.text || c.headline).slice(0, STOCKS);
 
   return (
-    <Page narrow>
+    <Page>
       <PageTitle title={title} intro={day && fmt(m.latest, { date: fmtDay(day, intl) })} />
 
-      {SHOW_PRICES && (
-        <Card className="space-y-4 p-5 sm:p-8">
-          {sentence ? <p className="text-xl font-bold leading-snug sm:text-2xl">{sentence.text}</p> : <NotReady dict={dict} />}
-          <IndexRow locale={locale} intl={intl} dict={dict} />
-        </Card>
-      )}
-      <EconomyNews dict={dict} intl={intl} />
-      {!SHOW_PRICES && <p className="text-[15px] leading-relaxed text-muted">{m.honest}</p>}
+      <div className="space-y-8 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start xl:gap-6 xl:space-y-0">
+        <div className="space-y-8 xl:space-y-6">
+          {SHOW_PRICES && (
+            <Card className="space-y-4 p-5 sm:p-8">
+              {sentence ? <p className="text-xl font-bold leading-snug sm:text-2xl">{sentence.text}</p> : <NotReady dict={dict} />}
+              <IndexRow locale={locale} intl={intl} dict={dict} />
+            </Card>
+          )}
+          <EconomyNews dict={dict} locale={locale} intl={intl} />
+          {!SHOW_PRICES && <p className="text-[15px] leading-relaxed text-muted">{m.honest}</p>}
 
-      {inNews.length > 0 && (
-        <Card className="space-y-4 p-5 sm:p-8">
-          <SectionTitle title={dict.news.stocksTitle} action={<MoreLink href={`/${locale}`}>{dict.nav.today}</MoreLink>} />
-          <ul className="divide-y divide-border">
-            {inNews.map((c) => (
-              <li key={c.ticker}>
-                <StockRow card={c} locale={locale} intl={intl} dict={dict} />
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+          {inNews.length > 0 && (
+            <Card className="space-y-4 p-5 sm:p-8">
+              <SectionTitle title={dict.news.stocksTitle} action={<MoreLink href={`/${locale}`}>{dict.nav.today}</MoreLink>} />
+              <ul className="divide-y divide-border">
+                {inNews.map((c) => (
+                  <li key={c.ticker}>
+                    <StockRow card={c} locale={locale} intl={intl} dict={dict} />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
-      <Card className="space-y-5 p-5 sm:p-8">
-        <SectionTitle title={m.whyTitle} sub={m.whySub} />
-        <ol className="space-y-5">
-          {REASONS.map((r, i) => (
-            <li key={r} className="flex gap-4">
-              <StepNum n={i + 1} />
-              <div className="space-y-1">
-                <h3 className="text-lg font-bold">{m.reasons[r].title}</h3>
-                <p className="text-[15px] leading-relaxed text-muted">{m.reasons[r].body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="text-[15px] leading-relaxed">{m.unknown}</p>
-      </Card>
-
-      <CalendarPanel dict={dict} intl={intl} locale={locale} />
-      <MacroPanel dict={dict} locale={locale} />
+          <Card className="space-y-5 p-5 sm:p-8">
+            <SectionTitle title={m.whyTitle} sub={m.whySub} />
+            <ol className="space-y-5">
+              {REASONS.map((r, i) => (
+                <li key={r} className="flex gap-4">
+                  <StepNum n={i + 1} />
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-bold">{m.reasons[r].title}</h3>
+                    <p className="text-[15px] leading-relaxed text-muted">{m.reasons[r].body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="text-[15px] leading-relaxed">{m.unknown}</p>
+          </Card>
+        </div>
+        <aside className="space-y-3 md:space-y-4" aria-label={dict.home.dashboardTitle}>
+          <CalendarPanel dict={dict} intl={intl} locale={locale} />
+          <MacroPanel dict={dict} locale={locale} />
+        </aside>
+      </div>
       <p className="text-xs text-faint">{SHOW_PRICES ? dict.common.notAdvice : dict.news.notAdvice}</p>
     </Page>
   );

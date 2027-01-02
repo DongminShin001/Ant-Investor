@@ -136,6 +136,11 @@ html[data-updown="red"] {
   --down: var(--blue);
 }
 
+@theme {
+  /* Widest a page gets: the whole window on a normal computer, with an end on very big screens. */
+  --container-wide: 120rem;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-panel: var(--panel);
@@ -225,4 +230,37 @@ p {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Lines of a comparison chart, in this order. Checked for color blindness on the panel color of every theme;
+   four light ones are pale on white, so a chart always has its table of numbers too. */
+:root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+  }
+}
+html[data-theme="dark"],
+html[data-theme="warm"] {
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
 }

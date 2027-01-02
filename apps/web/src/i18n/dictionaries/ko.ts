@@ -1,10 +1,12 @@
 import brand from "../brand.json";
 import type { Dictionary } from "./en";
 import { me } from "./me.ko";
+import { past } from "./past.ko";
 import { terms } from "./terms.ko";
 
 export const ko: Dictionary = {
   me,
+  past,
   terms,
   meta: {
     title: brand.ko,
@@ -779,6 +781,7 @@ export const ko: Dictionary = {
   },
   footer: {
     disclaimer: `${brand.ko}는 교육과 재미를 위한 서비스이며 투자 조언이 아닙니다. AI 요약은 틀리거나 오래된 정보일 수 있습니다. 가격은 지연된 데이터이며 실시간이 아닙니다. 매매 전에 반드시 직접 확인하세요.`,
+    copyright: `© {year} {owner}. ${brand.ko}. 모든 권리 보유.`,
     charts: "차트: TradingView Lightweight Charts™",
     prices: "Data provided by Twelve Data",
     news: "뉴스 검색: GDELT Project",
@@ -830,9 +833,12 @@ export const ko: Dictionary = {
   news: {
     description: "회사 소식, 공식 공시, 경제 숫자를 쉬운 말로 알려드려요. 차트를 들여다볼 필요 없어요.",
     marketTitle: "미국 경제",
+    moodOf: "시장 분위기 · {date}",
+    storiesTitle: "미국 경제 주요 뉴스",
     marketNone: "{date}에는 미국 경제에 관한 큰 뉴스가 없었어요.",
     stocksTitle: "어떤 회사가 뉴스에 나왔나요?",
     stocksSub: "사람들이 가장 많이 보는 미국 회사들이에요. 무슨 일이 있었는지 쉽게 알려드려요.",
+    cols: { company: "회사", what: "무슨 일이 있었나요?" },
     none: "{date}에는 뉴스에 나오지 않았어요.",
     quiet: "뚜렷한 소식이 없는 회사",
     checked: "뉴스 확인",
@@ -857,6 +863,11 @@ export const ko: Dictionary = {
       full: "이미 5개를 골랐어요. 하나를 먼저 빼주세요.",
       intro: "관심 있는 회사의 소식을 모아 보고, 왜 샀는지 적어 두세요.",
       listTitle: "내 종목 소식",
+      brief: "내 회사 {total}곳 중 {n}곳이 뉴스에 나왔어요.",
+      briefOne: "내 회사가 뉴스에 나왔어요.",
+      briefNone: "내 회사에 관한 뚜렷한 소식은 없어요.",
+      inNews: "뉴스에 나옴",
+      quiet: "뚜렷한 소식 없음",
       emptyTitle: "관심 있는 회사를 골라 보세요",
       steps: ["회사를 5개까지 골라요", "왜 샀는지 적어요", "쉬운 말로 된 소식을 여기서 봐요"],
       limit: "5개까지 고를 수 있어요.",

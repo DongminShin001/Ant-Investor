@@ -11,7 +11,7 @@ import { BasisBadge } from "../Badges";
 import { NotReady } from "../ContentStatus";
 import { AddToIndexButton } from "../stock/AddToIndexButton";
 import { FilingsCard } from "../stock/FilingsCard";
-import { HealthCard } from "../stock/HealthCard";
+import { HealthStats } from "../stock/HealthCard";
 import { StockJsonLd } from "../stock/StockJsonLd";
 import { StockTopBar } from "../stock/StockTopBar";
 import { ReportButton } from "../stock/ReportButton";
@@ -42,10 +42,11 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
   const intl = LOCALE_META[locale].intl;
   const t = dict.news;
   const { today, headlines } = s;
+  const left = Boolean(headlines?.items.length || s.earlier.length);
   const correction = today && s.corrections.get(today.time);
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8">
+    <div className="mx-auto w-full max-w-wide space-y-5 px-4 pb-16 pt-3 sm:space-y-7 sm:px-8 sm:pt-8 xl:px-10">
       <MarkToday />
       <StockJsonLd ticker={s.ticker} name={s.name} title={fmt(t.stockTitle, { name: s.name })} day={today?.time} />
       <StockTopBar locale={locale} dict={dict} />
@@ -61,67 +62,76 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
         <AddToIndexButton ticker={s.ticker} labels={t.my} />
       </div>
 
-      <Card className="space-y-4 p-5 sm:space-y-5 sm:p-8">
-        {today && (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-bold text-accent">{fmtDay(today.time, intl)}</span>
-              <BasisBadge basis={today.basis} label={t.basis[today.basis]} />
-            </div>
-            <NewsText easy={today.easy} advanced={today.advanced} />
-            {correction && (
-              <p className="rounded-lg bg-soft p-3 text-sm text-on-soft">
-                <b>{fmt(dict.trust.corrected, { date: fmtDay(correction.correctedAt, intl) })}</b> · {dict.trust.before}: <s>{correction.said}</s>
-              </p>
-            )}
-          </>
-        )}
-        {headlines ? (
-          <div className="space-y-1">
-            <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
-              <h2 className="text-sm font-bold text-muted">{fmt(t.headlinesFor, { date: fmtDay(headlines.day, intl) })}</h2>
-              {s.checkedAt && <UpdatedAgo iso={s.checkedAt} intl={intl} prefix={t.checked} staleLabel={IS_SAMPLE ? undefined : dict.common.stale} />}
-            </div>
-            {!today && headlines.items.length > 0 && <p className="text-sm text-muted">{t.pending}</p>}
-            {headlines.items.length > 0 ? <HeadlineList items={headlines.items} intl={intl} dict={dict} /> : <p className="text-[15px] text-muted">{t.noHeadlines}</p>}
-          </div>
-        ) : (
-          !today && <NotReady dict={dict} />
-        )}
-        {today && <p className="text-xs leading-relaxed text-faint">{t.howMade}</p>}
-        <p className="text-xs text-faint">{t.notAdvice}</p>
-        {today && <ReportButton ticker={s.ticker} day={today.time} locale={locale} labels={dict.trust.report} open={!IS_SAMPLE} />}
+      <Card className="flex flex-wrap">
+        <div className="flex min-w-0 flex-[2_1_380px] flex-col justify-center gap-4 p-5 sm:gap-5 sm:p-10">
+          {today ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-bold text-accent">{fmtDay(today.time, intl)}</span>
+                <BasisBadge basis={today.basis} label={t.basis[today.basis]} />
+              </div>
+              <NewsText easy={today.easy} advanced={today.advanced} />
+              {correction && (
+                <p className="rounded-lg bg-soft p-3 text-sm text-on-soft">
+                  <b>{fmt(dict.trust.corrected, { date: fmtDay(correction.correctedAt, intl) })}</b> · {dict.trust.before}: <s>{correction.said}</s>
+                </p>
+              )}
+              <p className="text-xs leading-relaxed text-faint">{t.howMade}</p>
+              <ReportButton ticker={s.ticker} day={today.time} locale={locale} labels={dict.trust.report} open={!IS_SAMPLE} />
+            </>
+          ) : headlines ? (
+            <>
+              <span className="text-sm font-bold text-accent">{fmtDay(headlines.day, intl)}</span>
+              <p className="text-lg text-muted">{headlines.items.length > 0 ? t.pending : t.noHeadlines}</p>
+            </>
+          ) : (
+            <NotReady dict={dict} />
+          )}
+        </div>
+        <div className="min-w-0 flex-[3_1_480px] border-t border-border p-5 sm:p-10 xl:border-l xl:border-t-0">
+          <HealthStats h={s.health} noHealth={s.noHealth} dict={dict} intl={intl} />
+        </div>
       </Card>
 
-      <HealthCard h={s.health} noHealth={s.noHealth} dict={dict} intl={intl} level="h2" />
-
-      <FilingsCard filings={s.filings} dict={dict} intl={intl} />
-
-      {s.earlier.length > 0 && (
-        <Card className="space-y-4 p-5 sm:p-8">
-          <SectionTitle title={t.earlier} />
-          <ul className="divide-y divide-border">
-            {s.earlier.slice(0, EARLIER_SHOWN).map((n) => (
-              <li key={n.time} className="space-y-1 py-4">
-                <p className="text-[15px] font-medium leading-snug">
-                  <Swap easy={n.easy} adv={n.advanced} />
-                </p>
-                <p className="text-xs text-faint">
-                  {fmtDay(n.time, intl)}
-                  {n.headlineSource && (
-                    <>
-                      {" · "}
-                      <a href={n.headlineSource.url} className="underline hover:text-muted" target="_blank" rel="noopener noreferrer">
-                        {n.headlineSource.name}
-                      </a>
-                    </>
-                  )}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+      <div className={left ? "space-y-5 sm:space-y-7 xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start xl:gap-8 xl:space-y-0" : ""}>
+        {left && (
+          <div className="space-y-5 sm:space-y-7">
+            {headlines && headlines.items.length > 0 && (
+              <Card className="space-y-2 p-5 sm:p-8">
+                <SectionTitle
+                  title={fmt(t.headlinesFor, { date: fmtDay(headlines.day, intl) })}
+                  action={s.checkedAt && <UpdatedAgo iso={s.checkedAt} intl={intl} prefix={t.checked} staleLabel={IS_SAMPLE ? undefined : dict.common.stale} />}
+                />
+                <HeadlineList items={headlines.items} intl={intl} dict={dict} />
+              </Card>
+            )}
+            {s.earlier.length > 0 && (
+              <Card className="space-y-2 p-5 sm:p-8">
+                <SectionTitle title={t.earlier} />
+                <ol className="divide-y divide-border">
+                  {s.earlier.slice(0, EARLIER_SHOWN).map((n) => (
+                    <li key={n.time} className="space-y-1 py-4 sm:grid sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-5 sm:space-y-0">
+                      <span className="text-sm font-bold">{fmtDay(n.time, intl)}</span>
+                      <div className="space-y-1">
+                        <p className="text-[15px] leading-relaxed">
+                          <Swap easy={n.easy} adv={n.advanced} />
+                        </p>
+                        {n.headlineSource && (
+                          <a href={n.headlineSource.url} className="text-xs text-faint underline hover:text-muted" target="_blank" rel="noopener noreferrer">
+                            {n.headlineSource.name}
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </Card>
+            )}
+          </div>
+        )}
+        <FilingsCard filings={s.filings} dict={dict} intl={intl} />
+      </div>
+      <p className="text-xs text-faint">{t.notAdvice}</p>
     </div>
   );
 }

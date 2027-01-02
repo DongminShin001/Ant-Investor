@@ -164,8 +164,7 @@ export const me: typeof en = {
     closed: "계정은 아직 열리지 않았어요. 일기, 원칙, 연속 기록은 이 기기에 저장되고, 나중에 로그인하면 계정으로 옮겨져요.",
     email: "이메일",
     emailPlaceholder: "you@example.com",
-    age: "만 13세 이상이고, 다음 내용을 읽었어요:",
-    ageTerms: "만 13세 이상이고, 이용약관에 동의하며, 개인정보 안내를 읽었어요. 내용 보기:",
+    age: "만 13세 이상이고, 이용약관에 동의하며, 개인정보 안내를 읽었어요. 내용 보기:",
     privacy: "개인정보 안내",
     send: "이메일로 코드 받기",
     codeSent: "{email} 주소로 코드를 보냈어요.",
@@ -274,7 +273,7 @@ export const me: typeof en = {
       { h: "어린이", p: ["계정은 만 13세 이상만 만들 수 있어요."] },
       { h: "변경", p: ["중요한 내용이 바뀌면 여기에 알리고 날짜를 고칠게요."] },
     ],
-    contact: "문의: {email}",
+    contact: "운영자: {owner}. 문의: {email}",
     link: "개인정보 안내",
   },
 };

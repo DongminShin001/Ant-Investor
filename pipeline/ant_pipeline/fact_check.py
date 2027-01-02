@@ -10,11 +10,12 @@ Neither proves a text true. They make sure it says nothing our facts don't.
 
 from __future__ import annotations
 
+import calendar
 import json
 import math
 import re
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -135,6 +136,12 @@ _NO_NEWS = re.compile(
     r"|(뉴스|소식)(가|는|은|이|도)? ?(\S+ )?없",
     re.IGNORECASE,
 )
+_UNKNOWN = re.compile(
+    r"\b(?:(?:don['’]t|do not|didn['’]t|not) (?:\w+ )?(?:know|clear)|unclear|unknown|unexplained)\b"
+    r"|모르|몰라|모릅|알 수 없|알려지지 않|(?:분명|뚜렷|명확)하지 않",
+    re.IGNORECASE,
+)
+_HANGUL = re.compile(r"[가-힣]")
 _HEAVY_VOLUME = re.compile(
     r"(heavy|high|strong|surging|unusual) (trading )?volume|거래량이 (크게|많이|급)", re.IGNORECASE
 )
@@ -158,6 +165,7 @@ _EN_AMOUNT = re.compile(
     r"(\d[\d,]*(?:\.\d+)?)(?:[ -]?(thousand|million|billion|trillion|bn|mn|tn)|([KMBT]))\b",
     re.IGNORECASE,
 )
+_COVID = re.compile(r"(?:covid[- ]?|코로나 ?)19", re.IGNORECASE)  # a name, not a number
 _EN_UNIT = {"th": 1e3, "k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12}
 # "14억 4천만" is one amount. No space before a unit: "500 조정" is not 500 trillion.
 _KO_PART = r"\d[\d,]*(?:\.\d+)?(?:[천백십][조억만]?|[조억만])"
@@ -197,6 +205,18 @@ def _is_known(number: str, facts: Facts, words: set[str]) -> bool:
     return any(abs(round(abs(n), decimals) - value) < 1e-9 for n in facts.numbers.values())
 
 
+def _spoken_dates(subject: str) -> re.Pattern[str] | None:
+    """The subject's own date as people write it: "April 9" and "4월 9일" for 2025-04-09."""
+    if not (m := re.search(r"\d{4}-\d{2}-\d{2}", subject)):
+        return None
+    day = date.fromisoformat(m[0])
+    name = calendar.month_name[day.month]
+    return re.compile(
+        rf"\b(?:{name}|{name[:3]}\.?)\s?{day.day}\b"
+        rf"|(?<!\d){day.month}월(?:\s?{day.day}일)?|(?<!\d){day.day}일"
+    )
+
+
 def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> list[str]:
     problems: list[str] = []
     expected = {(lang, name) for lang in LANGS for name in max_length}
@@ -210,6 +230,14 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
             problems.append(f"cites headline {hid}, which does not exist")
     if not facts.about_move and not draft.headline_ids:
         problems.append("cites no headline, but must retell one")
+    # Only the whole market's move is a reason that needs no headline.
+    needs_headline = facts.about_move and facts.news_read and facts.scope not in ("market", "both")
+    if needs_headline and not draft.headline_ids:
+        problems += [
+            f"{t.lang}.{t.field} cites no headline, so it must say that the reason is unknown"
+            for t in draft.texts
+            if not (_NO_NEWS.search(t.text) or _UNKNOWN.search(t.text))
+        ]
     if not facts.news_read:
         if facts.about_move and not draft.headline_ids:
             problems.append("cites no headline, but the news could not be read")
@@ -223,13 +251,18 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
     named = [facts.subject, *facts.numbers, *(h.title for h in facts.headlines), "S&P 500"]
     words = {n for text in named for n in _numbers_in(text)}
     values = [v for text in named for _, v in _amounts_in(text)] + [float(w) for w in words]
+    dates = _spoken_dates(facts.subject)
     for t in draft.texts:
         where = f"{t.lang}.{t.field}"
         if not t.text.strip():
             problems.append(f"{where} is empty")
+        if t.lang == "en" and _HANGUL.search(t.text):
+            problems.append(f"{where} has Korean words in the English text")
         if len(t.text) > max_length[t.field]:
             problems.append(f"{where} is longer than {max_length[t.field]} characters")
-        rest = t.text
+        rest = _COVID.sub(" ", t.text)
+        if dates:
+            rest = dates.sub(" ", rest)
         for amount, value in _amounts_in(t.text):
             rest = rest.replace(amount, " ", 1)
             if not any(math.isclose(value, v) for v in values):
@@ -276,12 +309,15 @@ For each claim, list as evidence only the FACTS that state it: headline ids such
 names from "numbers" copied exactly,
 or "whole market or this stock". Use an empty list when no fact states the claim, even if
 you know from elsewhere that it is true, or it seems likely. A headline about the company does
-not support a cause it does not mention. A claim that contradicts a fact has no evidence.
-Saying that there was no clear news is supported by "no headlines" only when the item has no
-headlines that explain the move.
+not support a cause it does not mention. The same meaning in other words or another language
+counts as stated, and the sign of a change in "numbers" states whether the price rose or fell.
+A claim that contradicts a fact has no evidence.
+Saying that no news explains the move, or that the reason is not known, has the evidence
+"no clear news" when no headline of the item says why the price moved, even if it has headlines
+about other things. When a headline does explain the move, that claim has no evidence.
 Return one entry for every text, with the same id, lang and field."""
 
-NO_HEADLINES = "no headlines"
+NO_CLEAR_NEWS = "no clear news"
 
 
 def ai_problems(checker: LLM, items: Sequence[tuple[Draft, Facts]]) -> dict[str, list[str]]:
@@ -304,7 +340,7 @@ def ai_problems(checker: LLM, items: Sequence[tuple[Draft, Facts]]) -> dict[str,
     for draft, facts in items:
         known = {h.id for h in facts.headlines} | set(facts.numbers)
         if facts.news_read:
-            known.add(NO_HEADLINES)
+            known.add(NO_CLEAR_NEWS)
         if facts.scope:
             known.add(SCOPE_FACT)
         problems: list[str] = []

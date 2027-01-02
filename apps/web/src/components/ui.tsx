@@ -4,8 +4,8 @@ import Link from "next/link";
 import type { Trend } from "@/lib/analysis";
 import { WEATHER_ICON } from "./Badges";
 
-export function Card({ className = "", children }: { className?: string; children: React.ReactNode }) {
-  return <section className={`rounded-3xl border border-border bg-panel ${className}`}>{children}</section>;
+export function Card({ className = "", id, children }: { className?: string; id?: string; children: React.ReactNode }) {
+  return <section id={id} className={`rounded-3xl border border-border bg-panel ${className}`}>{children}</section>;
 }
 
 /** Easy and Advanced wording of the same thing. Both are in the page; the reader's choice shows one. */
@@ -18,10 +18,10 @@ export function Swap({ easy, adv }: { easy: React.ReactNode; adv: React.ReactNod
   );
 }
 
-/** Page width and side padding used by every page. */
+/** Page width and side padding. Pages use the whole window; `narrow` is only for long text, quizzes and forms. */
 export function Page({ children, narrow = false }: { children: React.ReactNode; narrow?: boolean }) {
   return (
-    <div className={`mx-auto w-full ${narrow ? "max-w-3xl" : "max-w-6xl"} space-y-8 px-4 pb-16 pt-8 sm:px-8 sm:pt-12`}>
+    <div className={`mx-auto w-full ${narrow ? "max-w-3xl" : "max-w-wide xl:px-10"} space-y-8 px-4 pb-16 pt-8 sm:px-8 sm:pt-12`}>
       {children}
     </div>
   );

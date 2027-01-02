@@ -9,7 +9,7 @@ def draft(en: str, ko: str = "테슬라가 올랐어요.", ids: list[str] | None
         DraftText(lang="en", field="text", text=en),
         DraftText(lang="ko", field="text", text=ko),
     ]
-    return Draft(id="x", texts=texts, headline_ids=ids or [])
+    return Draft(id="x", texts=texts, headline_ids=["h1"] if ids is None else ids)
 
 
 def problems(d: Draft) -> list[str]:
@@ -40,6 +40,8 @@ def test_supplied_and_rounded_numbers_pass(text: str) -> None:
         (draft("Tesla rose on heavy volume."), "volume"),
         (draft("Tesla rose. " * 20), "longer"),
         (draft(" "), "empty"),
+        (draft("Tesla fell on a 200억 달러 deal."), "Korean words"),
+        (draft("Tesla rose on hopes for lower rates.", ids=[]), "must say that the reason"),
     ],
 )
 def test_bad_text_is_caught(bad: Draft, reason: str) -> None:
@@ -86,3 +88,22 @@ def test_an_amount_with_the_wrong_size_is_caught(en: str, ko: str, wrong: str) -
 
 def test_a_word_that_starts_like_a_unit_is_not_one() -> None:
     assert problems(draft("The S&P 500 fell.", "S&P 500 조정이 왔어요.")) == []
+
+
+def test_covid_19_is_a_name_and_not_a_number() -> None:
+    assert problems(draft("Tesla rose after Covid-19 news.", "코로나19 소식에 올랐어요.")) == []
+    assert problems(draft("Tesla opened 19 stores."))
+
+
+def test_without_a_headline_only_an_honest_unknown_or_the_market_passes() -> None:
+    honest = draft("Tesla rose. We don't know why.", "테슬라가 올랐어요. 이유는 아직 몰라요.", [])
+    assert problems(honest) == []
+    market = FACTS.model_copy(update={"scope": "market"})
+    with_market = draft("The whole market rose.", "시장 전체가 올랐어요.", [])
+    assert rule_problems(with_market, market, {"text": 120}) == []
+
+
+def test_the_day_may_be_written_as_people_say_it() -> None:
+    assert problems(draft("Tesla rose on December 22, 2026.", "12월 22일에 올랐어요.")) == []
+    assert problems(draft("Tesla rose on December 23."))
+    assert problems(draft("Tesla rose.", "11월 22일에 올랐어요."))
