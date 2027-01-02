@@ -140,6 +140,17 @@ def test_ten_year_looks_back_a_year_in_early_january() -> None:
         source.ten_year(date(2027, 1, 5))
 
 
+def test_ten_year_before_the_new_years_file_exists() -> None:
+    old = text('Date,"3 Mo","10 Yr"\n12/31/2026,3.6,4.12\n12/30/2026,3.6,4.10\n')
+    gone = httpx.Response(404)
+    source, _ = official(gone, old, gone, gone, gone)
+    assert source.ten_year(date(2027, 1, 1))[-1] == (date(2026, 12, 31), 4.12)
+    with pytest.raises(SourceError, match="404"):  # last year's file must exist
+        source.ten_year(date(2027, 1, 1))
+    with pytest.raises(SourceError, match="404"):  # later in the year it is a real problem
+        source.ten_year(date(2027, 2, 1))
+
+
 def test_won_per_dollar_skips_holidays() -> None:
     def row(day: str, rate: str) -> str:
         return f'<tr><th id="r1">{day}</th>\n<td headers="a r1">  {rate}</td></tr>'

@@ -15,6 +15,10 @@ class SourceError(Exception):
     """A provider failed or sent something we do not trust. Never contains a key."""
 
 
+class NotFound(SourceError):
+    """The provider has nothing at this address."""
+
+
 @dataclass(frozen=True)
 class Bar:
     """One trading day."""
