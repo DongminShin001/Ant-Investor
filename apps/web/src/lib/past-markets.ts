@@ -209,7 +209,17 @@ const IN_THE_NEWS: [PastTopic | "oil", RegExp][] = [
   ["hikes", /\b(fed|fomc|powell|warsh)\b.*\b(rate (hikes?|increases?)|(raises?|raising|hikes?) (interest )?rates?)\b/i],
 ];
 
-/** The past comparison that fits today's news titles, or null. */
+/** Only the day's biggest stories count: one war story far down the list must not decide the page. */
+const TOP_STORIES = 3;
+
+/**
+ * The past comparison that fits today's news, or null. `titles` has the most important first: the
+ * first title that fits wins, and a title that fits two topics gets the one listed first above.
+ */
 export function topicInNews(titles: readonly string[]): PastTopic | "oil" | null {
-  return IN_THE_NEWS.find(([, words]) => titles.some((t) => words.test(t)))?.[0] ?? null;
+  for (const title of titles.slice(0, TOP_STORIES)) {
+    const fits = IN_THE_NEWS.find(([, words]) => words.test(title));
+    if (fits) return fits[0];
+  }
+  return null;
 }
