@@ -294,7 +294,8 @@ reason in them, the page says "We don't know why it moved", and the move is not 
 news-driven. `advice_in` in `fact_check.py` blocks advice and predictions in both languages.
 
 **The test before launch** (`python -m ant_pipeline.past_moves`, needs both AI keys) writes about
-19 real past moves in `evals/past_moves.json` and compares the reason with the known one. With
+19 real past moves in `evals/past_moves.json` and compares the reason with the known one. "Less exact" means the text
+names the right event without its key detail; it never counts as right. With
 headlines that do not explain the move, the right answer is "we don't know". It must pass
 before launch and before a prompt or model changes.
 

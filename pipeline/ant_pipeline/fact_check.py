@@ -256,8 +256,8 @@ def rule_problems(draft: Draft, facts: Facts, max_length: dict[str, int]) -> lis
         where = f"{t.lang}.{t.field}"
         if not t.text.strip():
             problems.append(f"{where} is empty")
-        if t.lang == "en" and _HANGUL.search(t.text):
-            problems.append(f"{where} has Korean words in the English text")
+        if t.lang == "en" and (korean := [w for w in t.text.split() if _HANGUL.search(w)]):
+            problems.append(f"{where} has Korean words in the English text: {' '.join(korean)}")
         if len(t.text) > max_length[t.field]:
             problems.append(f"{where} is longer than {max_length[t.field]} characters")
         rest = _COVID.sub(" ", t.text)
@@ -343,6 +343,8 @@ def ai_problems(checker: LLM, items: Sequence[tuple[Draft, Facts]]) -> dict[str,
             known.add(NO_CLEAR_NEWS)
         if facts.scope:
             known.add(SCOPE_FACT)
+        # Some checkers copy the whole headline instead of its id. Word for word is as good.
+        known |= {h.title for h in facts.headlines}
         problems: list[str] = []
         for t in draft.texts:
             where = f"{t.lang}.{t.field}"
@@ -353,6 +355,7 @@ def ai_problems(checker: LLM, items: Sequence[tuple[Draft, Facts]]) -> dict[str,
             # The checker only points at evidence; whether it exists is decided here.
             problems += [
                 f'{where}: nothing in the facts supports "{c.claim}"'
+                + (f" (the checker named {c.evidence})" if c.evidence else "")
                 for c in claims
                 if not c.evidence or not set(c.evidence) <= known
             ]

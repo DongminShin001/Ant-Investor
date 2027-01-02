@@ -133,6 +133,15 @@ def test_evidence_that_does_not_exist_is_not_accepted() -> None:
     assert len(result.held) == 2
 
 
+def test_a_headline_copied_word_for_word_counts_as_its_id() -> None:
+    title = FACTS.headlines[0].title
+    good, _ = run(FakeLLM("google/a"), FakeLLM("openai/b", evidence=lambda _: [title]))
+    assert good.rows
+    bad, result = run(FakeLLM("google/a"), FakeLLM("openai/b", evidence=lambda _: [title[:-1]]))
+    assert bad.rows == {}
+    assert "the checker named" in result.held["marketSentence:"][0]
+
+
 def test_nothing_is_published_when_the_checker_is_down() -> None:
     store, result = run(FakeLLM("google/a"), FakeLLM("openai/b", fail=(CheckAnswer,)))
     assert store.rows == {}
