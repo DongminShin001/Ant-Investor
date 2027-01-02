@@ -9,6 +9,7 @@ import { FilingsCard } from "@/components/stock/FilingsCard";
 import { BigPictureCard, ValueCard } from "@/components/stock/LongTermCards";
 import { stockNewsMetadata, StockNewsPage } from "@/components/news/StockNewsPage";
 import { HealthCard } from "@/components/stock/HealthCard";
+import { PeerCard } from "@/components/stock/PeerCard";
 import { StockJsonLd } from "@/components/stock/StockJsonLd";
 import { StockTopBar } from "@/components/stock/StockTopBar";
 import { StockView } from "@/components/StockView";
@@ -156,6 +157,8 @@ async function StockContent({ ticker }: { ticker: string }) {
         {s.valueCheck ? <ValueCard v={s.valueCheck} dict={dict} intl={intl} /> : <NotReady dict={dict} />}
         <HealthCard h={s.health} noHealth={s.noHealth} dict={dict} intl={intl} />
       </div>
+
+      <PeerCard ticker={s.ticker} locale={locale} dict={dict} />
 
       <FilingsCard filings={s.filings} dict={dict} intl={intl} />
 

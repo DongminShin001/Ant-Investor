@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getContent, getPiece } from "@/content";
 import { IS_SAMPLE } from "@/content/mode";
 import { getNewsCards, type NewsCard } from "@/content/news";
-import { fmt, LOCALE_META } from "@/i18n/config";
+import { fmt, LOCALE_META, type Locale } from "@/i18n/config";
 import { getI18n, type Dictionary } from "@/i18n/dictionaries";
 import { fmtDay, fmtMarketDay } from "@/lib/format";
 import { moodStep } from "@/lib/mood";
@@ -189,6 +189,22 @@ function QuietStocks({ cards, locale, title }: { cards: NewsCard[]; locale: stri
   );
 }
 
+/** The comparison that fits the day's news, or wars: one is going on now. */
+async function NewsPastCard({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const headlines = await getContent("marketHeadlines");
+  const topic = topicInNews(headlines?.items.map((i) => i.title) ?? []) ?? "wars";
+  return (
+    <PastCard
+      topic={topic === "oil" ? "wars" : topic}
+      of={topic === "oil" ? "oil" : "market"}
+      compact
+      locale={locale}
+      dict={dict}
+      action={<MoreLink href={`/${locale}/then-vs-now`}>{dict.past.more}</MoreLink>}
+    />
+  );
+}
+
 /** The home page of a site without prices: news, the economy, the daily question and lessons. */
 export async function NewsHome() {
   const { locale, dict } = await getI18n();
@@ -207,7 +223,7 @@ export async function NewsHome() {
       <div className="flex flex-wrap items-start gap-6 sm:gap-8">
         <div className="min-w-0 flex-[999_1_600px] space-y-6 sm:space-y-8">
           <StoryCards intl={intl} dict={dict} />
-          <PastCard topic="wars" compact locale={locale} dict={dict} action={<MoreLink href={`/${locale}/then-vs-now`}>{dict.past.more}</MoreLink>} />
+          <NewsPastCard locale={locale} dict={dict} />
           <Card className="space-y-4 p-5 sm:p-8">
             <SectionTitle title={t.stocksTitle} sub={t.stocksSub} />
             {cards.length === 0 && <NotReady dict={dict} />}

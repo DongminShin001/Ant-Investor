@@ -12,6 +12,7 @@ import { NotReady } from "../ContentStatus";
 import { AddToIndexButton } from "../stock/AddToIndexButton";
 import { FilingsCard } from "../stock/FilingsCard";
 import { HealthStats } from "../stock/HealthCard";
+import { PeerCard } from "../stock/PeerCard";
 import { StockJsonLd } from "../stock/StockJsonLd";
 import { StockTopBar } from "../stock/StockTopBar";
 import { ReportButton } from "../stock/ReportButton";
@@ -92,6 +93,8 @@ export async function StockNewsPage({ ticker }: { ticker: string }) {
           <HealthStats h={s.health} noHealth={s.noHealth} dict={dict} intl={intl} />
         </div>
       </Card>
+
+      <PeerCard ticker={s.ticker} locale={locale} dict={dict} />
 
       <div className={left ? "space-y-5 sm:space-y-7 xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start xl:gap-8 xl:space-y-0" : ""}>
         {left && (

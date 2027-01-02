@@ -69,3 +69,9 @@ test("news titles lead to the right comparison, or to none", () => {
   assert.equal(topic("Economists see lower odds of a recession"), "recessions");
   for (const t of ["Trade war fears return", "Netflix and Disney in a streaming war", "Olive oil maker goes public", "Retail sales grew less than expected", "Bank of Japan raises rates"]) assert.equal(topic(t), null, t);
 });
+
+test("the day's biggest stories decide the comparison", () => {
+  const [tariffs, war, cut] = ["New tariffs on Canadian steel start", "Stocks slide as Iran war enters tenth month", "Fed cuts rates by a quarter point"];
+  assert.equal(topicInNews([tariffs, cut, war]), "cuts"); // the order of the news, not of our list
+  assert.equal(topicInNews([tariffs, tariffs, tariffs, war]), null); // too far down
+});

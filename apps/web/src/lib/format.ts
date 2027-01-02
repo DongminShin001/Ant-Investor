@@ -3,6 +3,10 @@
 export const fmtUsd = (n: number, intl: string) =>
   new Intl.NumberFormat(intl, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol" }).format(n);
 
+/** Whole dollars: $66. */
+export const fmtUsdWhole = (n: number, intl: string) =>
+  new Intl.NumberFormat(intl, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
+
 /** Large amounts such as yearly sales: $103.6B. */
 export const fmtUsdShort = (n: number, intl: string) =>
   new Intl.NumberFormat(intl, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 1 }).format(n);

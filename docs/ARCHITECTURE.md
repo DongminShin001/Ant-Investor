@@ -137,6 +137,28 @@ content through the same models, so sample and real data cannot drift apart.
 
 Fixed content (buttons, Ant school, the quizzes) is the same in both modes.
 
+## Who decides what
+
+Each step has one owner, so a mistake is easy to find and the AI can never invent a number.
+
+| Step | Who | Example |
+|---|---|---|
+| 1. Collect | Data jobs | Headlines, company reports, economic numbers |
+| 2. Choose what matters | Our rules | Which headline is about the company, which difference from its rivals is biggest, which past event fits the news |
+| 3. Explain | Writer AI, with the section's `brief` from `map.json` | One or two sentences, only from the facts of step 1 |
+| 4. Check | Our rules, then a second AI from another company | See the next section |
+| 5. Show | The site, from the saved copy | The same text for every reader |
+
+Rules choose because they give the same answer every time, can be tested and cost nothing.
+
+- **Company comparison** (`src/lib/peers.ts`): sales growth, profit margin and debt next to companies in the
+  same business (groups set by hand), or next to every company with numbers when we follow no rival.
+  Gap = distance from the middle of the others, divided by how far companies usually are from the
+  middle. The biggest gap comes first. Loans are never compared with "everything owed". The sentences are fixed
+  text, so this works on days without news and without prices or AI.
+- **Past comparison** (`topicInNews` in `src/lib/past-markets.ts`): only the day's three biggest economy
+  stories count, in their order. The home page shows that chart, or wars when none fits.
+
 ## Is it made up? The fact check
 
 AI text is published only by `ant_pipeline/explain.py`:
